@@ -1,0 +1,3765 @@
+{
+ "schema": "agent-ready-implementation-plan/1",
+ "document": {
+  "id": "roadaccessibility-product-statement-and-implementation-plan",
+  "version": "v1",
+  "fileName": "02-CityMETER__roadaccessibility-product-statement-and-implementation-plan__v1__2026-12-25.md",
+  "date": "2026-12-25",
+  "edition": "public",
+  "title": {
+   "th": "CityMETER: Road Accessibility — Product Statement และแผนลงมือ",
+   "en": "CityMETER: Road Accessibility — product statement and implementation plan"
+  },
+  "status": "go_ahead_given_executing",
+  "statusNote": "แผนลงมือของชุดข้อมูล roadaccessibility ฉบับสาธารณะ · ณ วันที่ของเอกสารยังไม่มีข้อมูลรุ่นแรก",
+  "supersedes": null,
+  "changeLog": [
+   {
+    "version": "v1",
+    "date": "2026-12-25",
+    "change": "ฉบับแรก"
+   }
+  ],
+  "owner": "Montri",
+  "preparedBy": "Landometer · CityMETER",
+  "sources": [
+   {
+    "ref": "montri-th/road",
+    "commit": "9b9f60ac12a5c62a7d9508338b491c3015208e8b",
+    "observedAt": "2026-12-25",
+    "use": "แนวเส้นของหน่วยงาน ค่านับรถ และวิธีอ่าน OSM ที่ใช้อยู่"
+   },
+   {
+    "ref": "montri-th/citymeter",
+    "commit": "be3026574e5bc1eb85f75af41c11f55e40dc95a5",
+    "observedAt": "2026-12-25",
+    "use": "คู่มือเดโมใหม่ 1.2.0 ตัวตรวจ และรายชื่อเดโมของครอบครัว"
+   },
+   {
+    "ref": "montri-th/administrativearea",
+    "commit": "35344d8a54aa5ba05f5b21c891f5fe3312a0fbd9",
+    "observedAt": "2026-12-25",
+    "use": "ต้นแบบ “เขตปกครอง” ที่คู่มือเดโมใหม่ปักไว้ (รุ่น 0.7.0)"
+   }
+  ]
+ },
+ "decision": {
+  "ownerDecisions": [
+   {
+    "id": "OD-01",
+    "question": "ชื่อ รหัส และที่อยู่ของชุดข้อมูลกับเดโม และอนุญาตสร้าง repo ของเดโม",
+    "decision": "ใช้รหัส roadaccessibility ทุกที่ และสร้าง repo montri-th/roadaccessibility",
+    "status": "delegated",
+    "blocks": [
+     "RA-00",
+     "RA-20",
+     "RA-25"
+    ]
+   },
+   {
+    "id": "OD-02",
+    "question": "จัดชุดนี้ไว้กลุ่มใดในเมนูเดโมและทะเบียน",
+    "decision": "Living",
+    "status": "delegated",
+    "blocks": [
+     "RA-25"
+    ]
+   },
+   {
+    "id": "OD-03",
+    "question": "รับระบบประเภทถนนแบบใหม่หรือไม่",
+    "decision": "สองแกน 8 ประเภท ไม่มีป้ายทำเลดีหรือไม่ดี",
+    "status": "delegated",
+    "blocks": [
+     "RA-13",
+     "RA-14",
+     "RA-21"
+    ]
+   },
+   {
+    "id": "OD-04",
+    "question": "เผยแพร่ไฟล์รายเซลล์ที่คำนวณจาก OpenStreetMap ภายใต้สัญญา ODbL หรือไม่",
+    "decision": "เผยแพร่ภายใต้ ODbL พร้อมข้อความที่มา และแยกไฟล์ของหน่วยงาน",
+    "status": "delegated",
+    "blocks": [
+     "RA-17",
+     "RA-25"
+    ]
+   },
+   {
+    "id": "OD-05",
+    "question": "รันงานคำนวณทั้งประเทศที่ไหน และรับไฟล์ OpenStreetMap ทางใด",
+    "decision": "GitHub Actions ของ repo เดโม",
+    "status": "delegated",
+    "blocks": [
+     "RA-02",
+     "RA-03"
+    ]
+   },
+   {
+    "id": "OD-06",
+    "question": "ใช้ต้นแบบเดโมแบบใด",
+    "decision": "ต้นแบบ “เขตปกครอง” ที่คู่มือเดโมใหม่ปักไว้",
+    "status": "delegated",
+    "blocks": [
+     "RA-20"
+    ]
+   },
+   {
+    "id": "OD-07",
+    "question": "คำถามแรกของหน้าเดโม",
+    "decision": "ทำเลนี้เข้าถึงทางถนนได้ง่ายแค่ไหน และเข้าทางไหน",
+    "status": "delegated",
+    "blocks": [
+     "RA-22",
+     "RA-24"
+    ]
+   },
+   {
+    "id": "OD-08",
+    "question": "ส่งใบขอเปลี่ยนเข้าแชท Yolk MCP เมื่อผ่านด่าน G1 และให้ Yolk ใช้ค่าเหล่านี้อย่างไร",
+    "decision": "ส่งใบขอเปลี่ยนเมื่อผ่านด่าน G1 และให้ Yolk ใช้เพื่ออธิบายเท่านั้น",
+    "status": "delegated",
+    "blocks": [
+     "RA-32",
+     "RA-33"
+    ]
+   }
+  ]
+ },
+ "repo": {
+  "name": "montri-th/roadaccessibility",
+  "exists": false,
+  "createdBy": "งาน RA-00",
+  "template": {
+   "repo": "montri-th/administrativearea",
+   "commit": "35344d8a54aa5ba05f5b21c891f5fe3312a0fbd9",
+   "archetype": "areas",
+   "starter": "montri-th/citymeter:docs/new-demo/STARTER.md (1.2.0)"
+  },
+  "defaultBranch": "main",
+  "review": "GitHub pull request หนึ่งงานต่อหนึ่ง pull request · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+  "qualityGates": [
+   "npm test",
+   "node <hub>/scripts/check-trend.mjs data/trend/*.json [--areas data/area-index.json]",
+   "node <hub>/scripts/check-new-demo.mjs . --family <a family demo>",
+   "python3 -I -m pytest pipeline/tests"
+  ],
+  "publish": "GitHub Pages แล้วพอร์ทัล citymeter.pages.dev ดึงไปเผยแพร่ตามรอบ",
+  "otherRepos": [
+   {
+    "ref": "montri-th/road",
+    "commit": "9b9f60ac12a5c62a7d9508338b491c3015208e8b",
+    "observedAt": "2026-12-25",
+    "use": "แนวเส้นของหน่วยงาน ค่านับรถ และวิธีอ่าน OSM ที่ใช้อยู่"
+   },
+   {
+    "ref": "montri-th/citymeter",
+    "commit": "be3026574e5bc1eb85f75af41c11f55e40dc95a5",
+    "observedAt": "2026-12-25",
+    "use": "คู่มือเดโมใหม่ 1.2.0 ตัวตรวจ และรายชื่อเดโมของครอบครัว"
+   },
+   {
+    "ref": "montri-th/administrativearea",
+    "commit": "35344d8a54aa5ba05f5b21c891f5fe3312a0fbd9",
+    "observedAt": "2026-12-25",
+    "use": "ต้นแบบ “เขตปกครอง” ที่คู่มือเดโมใหม่ปักไว้ (รุ่น 0.7.0)"
+   }
+  ]
+ },
+ "surfaces": [
+  {
+   "id": "S-PIPELINE",
+   "name": "งานคำนวณ (pipeline/ และ GitHub Actions)",
+   "rules": [
+    "ผลต้องซ้ำได้ไบต์เดิมจากอินพุตเดิม",
+    "บันทึก SHA-256 ของอินพุตและผล",
+    "ไม่เก็บไฟล์ OSM ดิบทั้งประเทศใน repo"
+   ]
+  },
+  {
+   "id": "S-RELEASE",
+   "name": "ไฟล์รุ่นข้อมูล (data/)",
+   "rules": [
+    "ไม่เกิน 250 ไฟล์นับแบบพอร์ทัล และไม่เกิน 25 MiB ต่อไฟล์",
+    "ไฟล์ที่มาจาก OSM แยกจากค่าของหน่วยงาน",
+    "มี manifest และ SHA-256"
+   ]
+  },
+  {
+   "id": "S-DEMO",
+   "name": "หน้าเดโม /roadaccessibility/",
+   "rules": [
+    "ไทยและอังกฤษ จอแคบและ desktop",
+    "ทุกตัวเลขมี dataset · source · date · boundary",
+    "ไม่มีข้อมูลไม่แสดงเป็นศูนย์",
+    "มีทางอ่านแบบไม่ใช่แผนที่"
+   ]
+  },
+  {
+   "id": "S-FAMILY",
+   "name": "รายชื่อเดโมของครอบครัว (ชุดกลาง หน้ารวม ระบบเผยแพร่ catalog)",
+   "rules": [
+    "แก้ทุกจุดในรอบเดียวตามสกิล citymeter-demo-family-sync",
+    "ไฟล์ชุดกลางเป็นไบต์เดียวกันทุกเดโม",
+    "ตรวจบนหน้าจริง"
+   ]
+  },
+  {
+   "id": "S-YOLK",
+   "name": "Yolk MCP (ผ่านใบขอเปลี่ยน)",
+   "rules": [
+    "ฝั่ง Yolk เป็นผู้นำเข้าและตัดสินวิธีเก็บ",
+    "ค่าจากแบบจำลองติดป้ายประมาณการ แยกจากเกรด A–C",
+    "ยังไม่เปลี่ยนอันดับจนกว่าเจ้าของตัดสิน"
+   ]
+  },
+  {
+   "id": "S-DOCS",
+   "name": "เอกสารใน repo (docs/access-plan/ และเอกสารวิธีจัดทำข้อมูล)",
+   "rules": [
+    "ฉบับสาธารณะตัดข้อค้นพบภายในออก",
+    "ไม่มีลิงก์ Drive รหัสชีต หรือ path ในเครื่อง"
+   ]
+  }
+ ],
+ "facts": [
+  {
+   "id": "F-11",
+   "label": "Project evidence",
+   "publication": "public",
+   "statement": "ประเทศไทยมีเซลล์ H3 ระดับ 7 จำนวน 85,631 เซลล์ ระดับ 8 จำนวน 599,381 ระดับ 9 จำนวน 4,195,624 และระดับ 10 ราว 29.4 ล้านเซลล์",
+   "source": "วัดด้วย h3 4.5.1 จากขอบ 77 จังหวัดของเดโม Road (ระดับ 10 คิดจากระดับ 9 คูณ 7)",
+   "observedAt": "2026-12-25",
+   "boundary": "ขอบจังหวัดแบบลดจุด · พื้นที่รวมจากเซลล์ 517,885 ตร.กม."
+  },
+  {
+   "id": "F-12",
+   "label": "Project evidence",
+   "publication": "public",
+   "statement": "แนวถนนสายหลักและสายรอง 144,337 กม. แตะเซลล์ระดับ 9 เพียง 444,324 เซลล์ (10.6%) และระดับ 10 จำนวน 1,188,335 เซลล์ (4.0%)",
+   "source": "วัดจากไฟล์แนวเส้นของเดโม Road: ทล. ปีงบ 2568 · ทช. ปีงบ 2569 · ทางพิเศษ · OSM ชั้น C1–C5 ที่เดโมเก็บ",
+   "observedAt": "2026-12-25",
+   "boundary": "ทั้งประเทศ · ไม่รวมถนนย่อยชั้น C6 จึงเป็นขอบล่าง"
+  },
+  {
+   "id": "F-13",
+   "label": "Project evidence",
+   "publication": "public",
+   "statement": "เซลล์ระดับ 7 จำนวน 40,119 จาก 85,631 เซลล์ (46.9%) ไม่มีถนนสายหลักหรือสายรองผ่านเลย · ระดับ 6 คือ 19.0% · ระดับ 5 คือ 4.5%",
+   "source": "แหล่งเดียวกับ F-12",
+   "observedAt": "2026-12-25",
+   "boundary": "ทั้งประเทศ · ไม่รวมถนนย่อยชั้น C6"
+  },
+  {
+   "id": "F-14",
+   "label": "Project evidence",
+   "publication": "public",
+   "statement": "สัดส่วนเซลล์ระดับ 9 ที่มีถนนสายหลักหรือสายรองต่างกันมากรายจังหวัด: ต่ำสุดตาก 4.2% และแม่ฮ่องสอน 4.6% · สูงสุดนนทบุรี 37.0% · ค่ากลางขอนแก่น 11.9%",
+   "source": "แหล่งเดียวกับ F-12",
+   "observedAt": "2026-12-25",
+   "boundary": "77 จังหวัด · ไม่รวมถนนย่อยชั้น C6"
+  },
+  {
+   "id": "F-15",
+   "label": "Observed fact",
+   "publication": "public",
+   "statement": "ไฟล์ OSM ที่ทีมวิจัยตรวจมีเส้นทางสำหรับรถ 2,822,539 เส้น เป็นชั้น C1–C5 เพียง 146,266 เส้น (166,392 กม.) ส่วนที่เหลือราว 2.68 ล้านเส้นเป็นถนนย่อยและทางบริการ ซึ่งยังไม่ได้นำมานับเซลล์",
+   "source": "ไฟล์ data/road.json ของเดโม Road (OSM ถึง 24 พ.ย. 2569 และผลตรวจรายจังหวัด 3 ธ.ค. 2569)",
+   "observedAt": "2026-12-25",
+   "boundary": "ทั้งประเทศ"
+  },
+  {
+   "id": "F-16",
+   "label": "Observed fact",
+   "publication": "public",
+   "statement": "เส้นทางสำหรับรถใน OSM กระจุกตัว: 10 จังหวัดแรกมี 38.2% ของทั้งประเทศ และจำนวนเส้นต่อเซลล์ระดับ 8 ต่างกันตั้งแต่ 0.60 (แม่ฮ่องสอน) ถึง 117.8 (กรุงเทพมหานคร) ค่ากลาง 3.25",
+   "source": "ไฟล์ data/road.json ของเดโม Road หารด้วยจำนวนเซลล์ที่วัดใน F-11",
+   "observedAt": "2026-12-25",
+   "boundary": "77 จังหวัด"
+  },
+  {
+   "id": "F-17",
+   "label": "Observed fact",
+   "publication": "public",
+   "statement": "ความยาวถนนทางการปี 2568 รวม 707,147 กม. เป็นทางหลวงท้องถิ่น 602,152 กม. (85.2%)",
+   "source": "สำนักงานนโยบายและแผนการขนส่งและจราจร · ระยะทางถนน ปี 2560–2568 (อ่านผ่านไฟล์ของเดโม Road)",
+   "observedAt": "2026-12-25",
+   "boundary": "ทั้งประเทศ · ปี 2568"
+  },
+  {
+   "id": "F-20",
+   "label": "Observed fact",
+   "publication": "public",
+   "statement": "คู่มือเดโมใหม่ 1.2.0 ให้งบ 250 ไฟล์ต่อเดโมใหม่ และกำหนดต้นแบบ “เขตปกครอง” สำหรับชุดข้อมูลของพื้นที่ · เดโม Road ใช้ 117 ไฟล์ แต่ไม่ผ่านรายการไฟล์บังคับ (ขาด handoff/product-brief.json)",
+   "source": "montri-th/citymeter: docs/new-demo/STARTER.md, starter.json และ scripts/check-new-demo.mjs รันกับเดโม Road",
+   "observedAt": "2026-12-25",
+   "boundary": "commit ที่ระบุในแหล่งอ้างอิง"
+  }
+ ],
+ "externalSources": [
+  {
+   "id": "X-01",
+   "title": "OpenStreetMap — Copyright and License",
+   "url": "https://www.openstreetmap.org/copyright",
+   "used": "ข้อมูล OSM ใช้สัญญา ODbL ต้องแสดงที่มา และถ้าดัดแปลงหรือต่อยอดข้อมูล เผยแพร่ผลได้ภายใต้สัญญาเดียวกันเท่านั้น",
+   "checkedOn": "2026-12-25"
+  },
+  {
+   "id": "X-02",
+   "title": "Geofabrik — Our Download Server",
+   "url": "https://www.geofabrik.de/data/download.html",
+   "used": "มีไฟล์รายประเทศและไฟล์ส่วนต่างรายวัน · ข้อมูลที่มาจาก OSM บนเซิร์ฟเวอร์ใช้สัญญา ODbL 1.0",
+   "checkedOn": "2026-12-25"
+  },
+  {
+   "id": "X-03",
+   "title": "Cloudflare Pages — Limits",
+   "url": "https://developers.cloudflare.com/pages/platform/limits/",
+   "used": "แผนไม่เสียเงินรับได้ 20,000 ไฟล์ต่อไซต์ และไฟล์เดียวไม่เกิน 25 MiB",
+   "checkedOn": "2026-12-25"
+  },
+  {
+   "id": "X-04",
+   "title": "H3 — Hierarchical grid functions",
+   "url": "https://h3geo.org/docs/api/hierarchy",
+   "used": "มีฟังก์ชัน cellToChildPos และ childPosToCell สำหรับอ้างเซลล์ลูกด้วยลำดับภายในเซลล์แม่",
+   "checkedOn": "2026-12-25"
+  },
+  {
+   "id": "X-05",
+   "title": "SciPy — scipy.sparse.csgraph.dijkstra",
+   "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csgraph.dijkstra.html",
+   "used": "มีพารามิเตอร์ limit (หยุดเมื่อเกินระยะ) และ min_only (ระยะถึงต้นทางที่ใกล้ที่สุดจากหลายต้นทาง)",
+   "checkedOn": "2026-12-25"
+  },
+  {
+   "id": "X-06",
+   "title": "GitHub Docs — GitHub-hosted runners reference",
+   "url": "https://docs.github.com/actions/reference/github-hosted-runners-reference",
+   "used": "เครื่อง Linux มาตรฐานสำหรับ repo สาธารณะมี 4 ซีพียู หน่วยความจำ 16 GB พื้นที่ 14 GB และใช้ได้โดยไม่คิดเงิน",
+   "checkedOn": "2026-12-25"
+  }
+ ],
+ "dataContracts": {
+  "dataset": {
+   "id": "roadaccessibility",
+   "registryId": "research.TH.roadaccessibility",
+   "displayName": "Road Accessibility Thailand — การเข้าถึงทำเลตามโครงข่ายถนน"
+  },
+  "layers": [
+   {
+    "layer_id": "L10_FRONTAGE",
+    "name_th": "หน้าถนน",
+    "name_en": "Frontage",
+    "h3_resolution": "10",
+    "row_unit": "เซลล์ × รุ่นข้อมูล",
+    "stored_when": "เฉพาะเซลล์ที่มีถนนในแหล่งข้อมูล",
+    "question_th": "จุดนี้ติดถนนแบบไหน ลึกจากถนนสายหลักเท่าไร เข้าออกได้กี่ทาง",
+    "first_release": "0.1.0",
+    "status": "planned",
+    "note": "เซลล์กว้างราว 143 ม. ในไทย · ขอบเขตรุ่นแรกตัดสินจากผลนับจริง (ด่าน G0)"
+   },
+   {
+    "layer_id": "L9_FABRIC",
+    "name_th": "ย่านถนน",
+    "name_en": "Road fabric",
+    "h3_resolution": "9",
+    "row_unit": "เซลล์ × รุ่นข้อมูล",
+    "stored_when": "เฉพาะเซลล์ที่มีถนนในแหล่งข้อมูล",
+    "question_th": "ถนนรอบทำเลทะลุถึงกันแค่ไหน และมีถนนสายหลักระดับใด",
+    "first_release": "0.1.0",
+    "status": "planned",
+    "note": "รหัสเซลล์ระดับเดียวกับ RoadDNA ใน production (res 9) · ค่าจัดประเภทคิดจากเซลล์และ 6 เซลล์รอบ"
+   },
+   {
+    "layer_id": "REACH",
+    "name_th": "การไปถึงตามถนน",
+    "name_en": "Network reach",
+    "h3_resolution": "9",
+    "row_unit": "เซลล์ × รัศมี × รุ่นข้อมูล",
+    "stored_when": "ตามระดับงานที่กำหนดในแท็บ 08",
+    "question_th": "ในวงกลมรัศมี 1, 3, 5 กม. ไปถึงได้จริงตามถนนกี่ส่วน และถูกตัดด้านไหน",
+    "first_release": "0.1.0 (พื้นที่นำร่อง) → 0.2.0 (ทั่วประเทศ)",
+    "status": "planned",
+    "note": "เป็นค่าจากแบบจำลองโครงข่าย ไม่ใช่เวลาเดินทางจริง"
+   },
+   {
+    "layer_id": "L8_INDEX",
+    "name_th": "ดัชนีมีถนนและระยะถึงถนน",
+    "name_en": "Occupancy and distance index",
+    "h3_resolution": "8 (และ 5–7)",
+    "row_unit": "เซลล์ × รุ่นข้อมูล",
+    "stored_when": "ทุกเซลล์ในขอบเขตประเทศ เก็บเป็นไฟล์เดียว",
+    "question_th": "ตรงนี้มีถนนในแหล่งข้อมูลไหม ถ้าไม่มี ถนนที่ใกล้ที่สุดห่างราวเท่าไร",
+    "first_release": "0.1.0",
+    "status": "planned",
+    "note": "ใช้ตอบพื้นที่ห่างไกลโดยไม่ต้องเก็บเซลล์ว่างทีละเซลล์"
+   },
+   {
+    "layer_id": "L7_OVERVIEW",
+    "name_th": "ภาพรวมประเทศ",
+    "name_en": "Overview",
+    "h3_resolution": "7",
+    "row_unit": "เซลล์ × รุ่นข้อมูล",
+    "stored_when": "เฉพาะเซลล์ที่มีถนนในแหล่งข้อมูล",
+    "question_th": "ภาพรวมความหนาแน่นและชั้นของถนนทั้งประเทศ",
+    "first_release": "0.1.0",
+    "status": "planned",
+    "note": "ใช้ตอนซูมออกและสรุปรายพื้นที่"
+   },
+   {
+    "layer_id": "AREA_ROLLUP",
+    "name_th": "สรุปรายเขตปกครอง",
+    "name_en": "Area roll-up",
+    "h3_resolution": "ไม่ใช้เซลล์",
+    "row_unit": "พื้นที่ × รุ่นข้อมูล",
+    "stored_when": "ทุกจังหวัด อำเภอ ตำบล",
+    "question_th": "พื้นที่นี้มีถนนแบบใดเป็นสัดส่วนเท่าไร",
+    "first_release": "0.1.0",
+    "status": "planned",
+    "note": "รวมจากค่าของเซลล์เองเท่านั้น (ค่าที่บวกกันได้)"
+   },
+   {
+    "layer_id": "YOLK_PACK",
+    "name_th": "ชุดนำเข้า Yolk",
+    "name_en": "Yolk import pack",
+    "h3_resolution": "9 และ 10",
+    "row_unit": "ไฟล์ย่อยตามเซลล์แม่",
+    "stored_when": "ตามที่ฝั่ง Yolk เลือกเก็บ",
+    "question_th": "จากพิกัดหนึ่งจุด อ่านค่าการเข้าถึงได้ในการอ่านไฟล์ไม่เกินสองครั้ง",
+    "first_release": "หลังด่าน G1",
+    "status": "planned",
+    "note": "ส่งเป็นใบขอเปลี่ยนให้แชท Yolk ตามขั้นตอนเดิม"
+   }
+  ],
+  "fields": [
+   {
+    "field_id": "RA-F-001",
+    "layer_id": "L10_FRONTAGE",
+    "field_name": "frontage_type",
+    "label_th": "ประเภทหน้าถนน",
+    "unit": "รหัส F1–F7",
+    "definition_th": "ประเภทถนนที่ดีที่สุดซึ่งเข้าถึงได้และแตะเซลล์ ตามลำดับในแท็บ 04",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "enum",
+    "additive_across_cells": "no",
+    "lds_scale_id": "categorical (ตรวจรหัสกับ LDS ตอนลงมือ)",
+    "evidence_label": "Observed fact (ชั้นถนนตามแหล่ง) + Inference (ทะลุหรือตันจากการคำนวณ)",
+    "yolk_axis": "เข้า",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-002",
+    "layer_id": "L10_FRONTAGE",
+    "field_name": "frontage_mask",
+    "label_th": "ประเภทหน้าถนนทั้งหมดในเซลล์",
+    "unit": "บิต",
+    "definition_th": "บิตของทุกประเภท F1–F7 ที่แตะเซลล์",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "bitmask",
+    "additive_across_cells": "no",
+    "lds_scale_id": "",
+    "evidence_label": "Observed fact + Inference",
+    "yolk_axis": "เข้า",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-003",
+    "layer_id": "L10_FRONTAGE",
+    "field_name": "top_class",
+    "label_th": "ชั้นถนนสูงสุดในเซลล์",
+    "unit": "รหัส C1–C6, S, U",
+    "definition_th": "ชั้นถนนสูงสุดตามตารางเทียบในแท็บ 03 ที่แตะเซลล์",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "enum",
+    "additive_across_cells": "no",
+    "lds_scale_id": "",
+    "evidence_label": "Observed fact",
+    "yolk_axis": "ผ่าน",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-004",
+    "layer_id": "L10_FRONTAGE",
+    "field_name": "depth_from_main_m",
+    "label_th": "ลึกจากถนนสายหลัก",
+    "unit": "เมตร",
+    "definition_th": "ระยะตามถนนจากเซลล์ถึงถนนสายหลัก (C2–C4) ที่ใกล้ที่สุด · 0 เมื่อเซลล์ติดถนนสายหลัก",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "integer",
+    "additive_across_cells": "no",
+    "lds_scale_id": "pending_lds_check (LDS 0.9.7 ไม่มีสเกลระยะทางโดยตรง)",
+    "evidence_label": "Inference (แบบจำลองโครงข่าย)",
+    "yolk_axis": "เข้า",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-005",
+    "layer_id": "L10_FRONTAGE",
+    "field_name": "dead_end_depth_m",
+    "label_th": "ลึกในซอยตัน",
+    "unit": "เมตร",
+    "definition_th": "ระยะตามถนนจากเซลล์ถึงถนนที่ทะลุได้ที่ใกล้ที่สุด · 0 เมื่ออยู่บนถนนที่ทะลุได้",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "integer",
+    "additive_across_cells": "no",
+    "lds_scale_id": "pending_lds_check",
+    "evidence_label": "Inference (แบบจำลองโครงข่าย)",
+    "yolk_axis": "ออก",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-006",
+    "layer_id": "L10_FRONTAGE",
+    "field_name": "single_entrance",
+    "label_th": "กลุ่มถนนทางเข้าออกทางเดียว",
+    "unit": "ใช่/ไม่ใช่",
+    "definition_th": "เซลล์อยู่หลังช่วงถนนเดียวที่ถ้าตัดออกแล้วกลุ่มถนนนั้นหลุดจากโครงข่าย และถนนหลังช่วงนั้นยาวรวมไม่เกินค่าในแท็บ 08",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "boolean",
+    "additive_across_cells": "no",
+    "lds_scale_id": "",
+    "evidence_label": "Inference (แบบจำลองโครงข่าย)",
+    "yolk_axis": "ออก",
+    "status": "proposed",
+    "note": "หมู่บ้านจัดสรรประตูเดียวเข้าเงื่อนไขนี้แม้ถนนข้างในเป็นวง"
+   },
+   {
+    "field_id": "RA-F-007",
+    "layer_id": "L10_FRONTAGE",
+    "field_name": "enclave_len_km",
+    "label_th": "ความยาวถนนหลังทางเข้าเดียว",
+    "unit": "กม.",
+    "definition_th": "ความยาวถนนรวมของกลุ่มถนนที่อยู่หลังทางเข้าออกทางเดียว",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "decimal",
+    "additive_across_cells": "no",
+    "lds_scale_id": "",
+    "evidence_label": "Inference",
+    "yolk_axis": "ออก",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-008",
+    "layer_id": "L10_FRONTAGE",
+    "field_name": "divided_main",
+    "label_th": "ถนนสายหลักแบบทางคู่หรือเดินรถทางเดียว",
+    "unit": "ใช่/ไม่ใช่",
+    "definition_th": "ถนนสายหลักในเซลล์ถูกบันทึกเป็นเดินรถทางเดียวในแหล่ง (ทางคู่มีเกาะกลางหรือถนนวันเวย์) จึงเข้าจากอีกฝั่งโดยตรงไม่ได้",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "boolean",
+    "additive_across_cells": "no",
+    "lds_scale_id": "",
+    "evidence_label": "Observed fact (แท็ก oneway ของแหล่ง)",
+    "yolk_axis": "สวนกระแส",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-009",
+    "layer_id": "L10_FRONTAGE",
+    "field_name": "next_junction_m",
+    "label_th": "ระยะถึงทางแยกถัดไป",
+    "unit": "เมตร",
+    "definition_th": "ระยะตามถนนสายหลักจากเซลล์ถึงทางแยกสามทางขึ้นไปที่ใกล้ที่สุด",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "integer",
+    "additive_across_cells": "no",
+    "lds_scale_id": "pending_lds_check",
+    "evidence_label": "Inference (แบบจำลองโครงข่าย)",
+    "yolk_axis": "สวนกระแส",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-010",
+    "layer_id": "L10_FRONTAGE",
+    "field_name": "dist_to_interchange_m",
+    "label_th": "ระยะถึงทางขึ้นลงทางควบคุมการเข้าออก",
+    "unit": "เมตร",
+    "definition_th": "ระยะตามถนนถึงทางขึ้นลงทางด่วนหรือมอเตอร์เวย์ที่ใกล้ที่สุด · เกินเพดานในแท็บ 08 ให้สถานะ beyond_cap",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "integer",
+    "additive_across_cells": "no",
+    "lds_scale_id": "pending_lds_check",
+    "evidence_label": "Inference (แบบจำลองโครงข่าย)",
+    "yolk_axis": "ผ่าน",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-011",
+    "layer_id": "L10_FRONTAGE",
+    "field_name": "counted_link_ref",
+    "label_th": "รหัสช่วงทางที่มีการนับรถ",
+    "unit": "รหัสอ้างอิง",
+    "definition_th": "รหัสระเบียนของชุด Road ที่มีปริมาณจราจรตามรายงานของหน่วยงานและแนวผ่านเซลล์ · ค่าปริมาณอ่านจากชุด Road ไม่คัดลอก",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "text",
+    "additive_across_cells": "no",
+    "lds_scale_id": "",
+    "evidence_label": "Observed fact (ของชุด Road)",
+    "yolk_axis": "ผ่าน",
+    "status": "proposed",
+    "note": "ว่างหมายถึงไม่มีช่วงทางที่หน่วยงานนับในเซลล์ ไม่ใช่ไม่มีรถ"
+   },
+   {
+    "field_id": "RA-F-020",
+    "layer_id": "L9_FABRIC",
+    "field_name": "len_m_c1 … len_m_u",
+    "label_th": "ความยาวถนนในเซลล์ แยกชั้น",
+    "unit": "เมตร",
+    "definition_th": "ความยาวถนนที่ตัดตามขอบเซลล์ แยก C1–C6, S, U (แปดช่อง)",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "integer",
+    "additive_across_cells": "yes",
+    "lds_scale_id": "density.area เมื่อหารด้วยพื้นที่เซลล์",
+    "evidence_label": "Observed fact (ตามแหล่ง)",
+    "yolk_axis": "",
+    "status": "proposed",
+    "note": "บวกข้ามเซลล์ได้ เพราะเซลล์ไม่ทับกัน"
+   },
+   {
+    "field_id": "RA-F-021",
+    "layer_id": "L9_FABRIC",
+    "field_name": "junctions3 / junctions4",
+    "label_th": "ทางแยกในเซลล์",
+    "unit": "แห่ง",
+    "definition_th": "จำนวนทางแยกสามทาง และสี่ทางขึ้นไป ที่จุดอยู่ในเซลล์ หลังรวมจุดที่ห่างกันไม่เกินค่าในแท็บ 08 เป็นแยกเดียว",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "integer",
+    "additive_across_cells": "yes",
+    "lds_scale_id": "count",
+    "evidence_label": "Observed fact + Inference (การรวมจุด)",
+    "yolk_axis": "วนในย่าน",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-022",
+    "layer_id": "L9_FABRIC",
+    "field_name": "dead_ends",
+    "label_th": "ปลายตันในเซลล์",
+    "unit": "แห่ง",
+    "definition_th": "จำนวนปลายถนนตันที่จุดอยู่ในเซลล์ ไม่นับปลายที่ขอบข้อมูล",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "integer",
+    "additive_across_cells": "yes",
+    "lds_scale_id": "count",
+    "evidence_label": "Observed fact (ตามแหล่ง)",
+    "yolk_axis": "ออก",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-030",
+    "layer_id": "L9_FABRIC",
+    "field_name": "win_junction_density",
+    "label_th": "ทางแยกต่อตารางกิโลเมตร (รอบทำเล)",
+    "unit": "แห่ง/ตร.กม.",
+    "definition_th": "ทางแยกในหน้าต่าง หารด้วยพื้นที่หน้าต่าง",
+    "numerator": "ทางแยกสามทางขึ้นไปในเซลล์และ 6 เซลล์รอบ",
+    "denominator": "พื้นที่ของเซลล์และ 6 เซลล์รอบ (ตร.กม.)",
+    "value_type": "decimal",
+    "additive_across_cells": "no",
+    "lds_scale_id": "density.area",
+    "evidence_label": "Inference (คำนวณ)",
+    "yolk_axis": "วนในย่าน",
+    "status": "proposed",
+    "note": "ห้ามบวกข้ามเซลล์ เพราะหน้าต่างทับกัน"
+   },
+   {
+    "field_id": "RA-F-031",
+    "layer_id": "L9_FABRIC",
+    "field_name": "win_dead_end_share",
+    "label_th": "สัดส่วนปลายตัน (รอบทำเล)",
+    "unit": "%",
+    "definition_th": "ปลายตัน หารด้วยปลายตันบวกทางแยก ในหน้าต่าง",
+    "numerator": "ปลายตันในหน้าต่าง",
+    "denominator": "ปลายตัน + ทางแยกในหน้าต่าง",
+    "value_type": "decimal",
+    "additive_across_cells": "no",
+    "lds_scale_id": "pending_lds_check",
+    "evidence_label": "Inference (คำนวณ)",
+    "yolk_axis": "ออก",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-032",
+    "layer_id": "L9_FABRIC",
+    "field_name": "win_four_way_share",
+    "label_th": "สัดส่วนสี่แยก (รอบทำเล)",
+    "unit": "%",
+    "definition_th": "ทางแยกสี่ทางขึ้นไป หารด้วยทางแยกทั้งหมด ในหน้าต่าง",
+    "numerator": "ทางแยกสี่ทางขึ้นไปในหน้าต่าง",
+    "denominator": "ทางแยกทั้งหมดในหน้าต่าง",
+    "value_type": "decimal",
+    "additive_across_cells": "no",
+    "lds_scale_id": "pending_lds_check",
+    "evidence_label": "Inference (คำนวณ)",
+    "yolk_axis": "วนในย่าน",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-033",
+    "layer_id": "L9_FABRIC",
+    "field_name": "win_road_density",
+    "label_th": "ความยาวถนนต่อตารางกิโลเมตร (รอบทำเล)",
+    "unit": "กม./ตร.กม.",
+    "definition_th": "ความยาวถนน C1–C6 ในหน้าต่าง หารด้วยพื้นที่หน้าต่าง",
+    "numerator": "ความยาวถนน C1–C6 ในหน้าต่าง (กม.)",
+    "denominator": "พื้นที่หน้าต่าง (ตร.กม.)",
+    "value_type": "decimal",
+    "additive_across_cells": "no",
+    "lds_scale_id": "density.area",
+    "evidence_label": "Inference (คำนวณ)",
+    "yolk_axis": "",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-034",
+    "layer_id": "L9_FABRIC",
+    "field_name": "win_exits",
+    "label_th": "ทางออกจากย่าน",
+    "unit": "เส้น",
+    "definition_th": "จำนวนถนน C2–C5 ที่ตัดขอบหน้าต่าง",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "integer",
+    "additive_across_cells": "no",
+    "lds_scale_id": "count",
+    "evidence_label": "Inference (คำนวณ)",
+    "yolk_axis": "ออก",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-035",
+    "layer_id": "L9_FABRIC",
+    "field_name": "t_level",
+    "label_th": "ระดับถนนสายหลักที่เข้าถึง",
+    "unit": "T0–T3",
+    "definition_th": "ตามกติกาในแท็บ 05 แกน T",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "enum",
+    "additive_across_cells": "no",
+    "lds_scale_id": "ลำดับ 4 ชั้น (ตรวจรหัสกับ LDS ตอนลงมือ)",
+    "evidence_label": "Inference (จัดชั้นตามกติกา)",
+    "yolk_axis": "ผ่าน",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-036",
+    "layer_id": "L9_FABRIC",
+    "field_name": "p_level",
+    "label_th": "ระดับความทะลุถึงกัน",
+    "unit": "P0–P3",
+    "definition_th": "ตามกติกาในแท็บ 05 แกน P",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "enum",
+    "additive_across_cells": "no",
+    "lds_scale_id": "ลำดับ 4 ชั้น (ตรวจรหัสกับ LDS ตอนลงมือ)",
+    "evidence_label": "Inference (จัดชั้นตามกติกา)",
+    "yolk_axis": "วนในย่าน",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-037",
+    "layer_id": "L9_FABRIC",
+    "field_name": "fabric_type",
+    "label_th": "ประเภทย่านถนน",
+    "unit": "FT1–FT8",
+    "definition_th": "ตำแหน่งของเซลล์บนแกน T และ P ตามตารางในแท็บ 06",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "enum",
+    "additive_across_cells": "no",
+    "lds_scale_id": "categorical 8 ประเภท ต้องมีสัญลักษณ์หรือลายกำกับ (ตรวจรหัสกับ LDS ตอนลงมือ)",
+    "evidence_label": "Inference (จัดประเภทตามกติกา)",
+    "yolk_axis": "",
+    "status": "proposed",
+    "note": "ไม่มีป้ายดีหรือไม่ดี"
+   },
+   {
+    "field_id": "RA-F-038",
+    "layer_id": "L9_FABRIC",
+    "field_name": "flag_junction",
+    "label_th": "มีทางแยกของถนนสายหลัก",
+    "unit": "ใช่/ไม่ใช่",
+    "definition_th": "ในเซลล์มีจุดที่ถนนสายหลัก (C2–C4) สองสายขึ้นไปมาบรรจบ หรือมีทางขึ้นลงทางควบคุมการเข้าออก",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "boolean",
+    "additive_across_cells": "no",
+    "lds_scale_id": "",
+    "evidence_label": "Observed fact + Inference",
+    "yolk_axis": "ผ่าน",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-039",
+    "layer_id": "L9_FABRIC",
+    "field_name": "flag_access_controlled",
+    "label_th": "มีทางควบคุมการเข้าออกผ่าน",
+    "unit": "ใช่/ไม่ใช่",
+    "definition_th": "มีถนนชั้น C1 ผ่านเซลล์ ซึ่งเป็นแนวกั้นการข้ามฝั่งถ้าไม่มีจุดข้าม",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "boolean",
+    "additive_across_cells": "no",
+    "lds_scale_id": "",
+    "evidence_label": "Observed fact",
+    "yolk_axis": "สวนกระแส",
+    "status": "proposed",
+    "note": "แนวกั้นจากทางรถไฟและทางน้ำอยู่ระยะต่อยอด"
+   },
+   {
+    "field_id": "RA-F-040",
+    "layer_id": "L9_FABRIC",
+    "field_name": "window_state",
+    "label_th": "สถานะหน้าต่าง",
+    "unit": "รหัส",
+    "definition_th": "complete หรือ edge (หน้าต่างชนขอบประเทศ ชายฝั่ง หรือขอบข้อมูล)",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "enum",
+    "additive_across_cells": "no",
+    "lds_scale_id": "",
+    "evidence_label": "Observed fact",
+    "yolk_axis": "",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-050",
+    "layer_id": "REACH",
+    "field_name": "reach_share_1km / _3km / _5km",
+    "label_th": "ส่วนของวงรัศมีที่ไปถึงได้ตามถนน",
+    "unit": "%",
+    "definition_th": "ในบรรดาเซลล์ที่มีถนนซึ่งอยู่ในวงกลมรัศมี R รอบเซลล์นี้ มีกี่ส่วนที่ขับมาถึงเซลล์นี้ได้ภายในระยะตามถนนไม่เกิน R (คิดทิศทางเดินรถ)",
+    "numerator": "เซลล์ที่มีถนน (res 9) ที่ศูนย์กลางอยู่ในวงกลมรัศมี R และมีระยะตามถนนถึงเซลล์นี้ไม่เกิน R",
+    "denominator": "เซลล์ที่มีถนน (res 9) ทั้งหมดที่ศูนย์กลางอยู่ในวงกลมรัศมี R",
+    "value_type": "decimal",
+    "additive_across_cells": "no",
+    "lds_scale_id": "li.accessibility (น้ำหนักรุ่นแรกคือเซลล์ที่มีถนน ไม่ใช่ประชากร · ต้องยืนยันกับ LDS ก่อนใช้)",
+    "evidence_label": "Inference (แบบจำลองโครงข่าย)",
+    "yolk_axis": "วนในย่าน",
+    "status": "proposed",
+    "note": "โครงข่ายแบบตารางสมบูรณ์ได้ราว 64% ไม่ใช่ 100% จึงต้องอ่านคู่กับค่าเทียบ"
+   },
+   {
+    "field_id": "RA-F-051",
+    "layer_id": "REACH",
+    "field_name": "oneway_penalty_1km / _3km",
+    "label_th": "ผลของการเดินรถทางเดียวและเกาะกลาง",
+    "unit": "จุดร้อยละ",
+    "definition_th": "ส่วนที่ไปถึงได้เมื่อไม่คิดทิศทางเดินรถ ลบด้วยส่วนที่ไปถึงได้เมื่อคิดทิศทาง",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "decimal",
+    "additive_across_cells": "no",
+    "lds_scale_id": "pending_lds_check",
+    "evidence_label": "Inference (แบบจำลองโครงข่าย)",
+    "yolk_axis": "สวนกระแส",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-052",
+    "layer_id": "REACH",
+    "field_name": "reach_sector_1km (6 ทิศ)",
+    "label_th": "ส่วนที่ไปถึงได้แยกทิศ",
+    "unit": "%",
+    "definition_th": "ค่าเดียวกับ reach_share_1km แยกเป็นหกทิศรอบเซลล์ เพื่อเห็นว่าด้านใดถูกตัด",
+    "numerator": "เหมือน RA-F-050 เฉพาะเซลล์ในทิศนั้น",
+    "denominator": "เหมือน RA-F-050 เฉพาะเซลล์ในทิศนั้น",
+    "value_type": "decimal ×6",
+    "additive_across_cells": "no",
+    "lds_scale_id": "li.accessibility (เงื่อนไขเดียวกับ RA-F-050)",
+    "evidence_label": "Inference (แบบจำลองโครงข่าย)",
+    "yolk_axis": "เข้า",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-053",
+    "layer_id": "REACH",
+    "field_name": "detour_index_3km",
+    "label_th": "ดัชนีอ้อม",
+    "unit": "เท่า",
+    "definition_th": "ระยะตามถนนเฉลี่ย หารด้วยระยะเส้นตรงเฉลี่ย ไปยังเซลล์ที่ไปถึงได้ในรัศมี 3 กม.",
+    "numerator": "ผลรวมระยะตามถนนถึงเซลล์ที่ไปถึงได้",
+    "denominator": "ผลรวมระยะเส้นตรงถึงเซลล์ชุดเดียวกัน",
+    "value_type": "decimal",
+    "additive_across_cells": "no",
+    "lds_scale_id": "pending_lds_check",
+    "evidence_label": "Inference (แบบจำลองโครงข่าย)",
+    "yolk_axis": "วนในย่าน",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-054",
+    "layer_id": "REACH",
+    "field_name": "reach_state",
+    "label_th": "สถานะค่าการไปถึง",
+    "unit": "รหัส",
+    "definition_th": "measured · not_yet (ยังไม่คำนวณในรุ่นนี้) · few_targets (เซลล์ที่มีถนนในวงน้อยกว่าค่าในแท็บ 08) · split (ในเซลล์มีถนนสองส่วนที่ไม่เชื่อมกัน)",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "enum",
+    "additive_across_cells": "no",
+    "lds_scale_id": "",
+    "evidence_label": "Observed fact",
+    "yolk_axis": "",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-060",
+    "layer_id": "L8_INDEX",
+    "field_name": "road_state",
+    "label_th": "สถานะถนนในเซลล์",
+    "unit": "รหัส",
+    "definition_th": "road (มีถนน C1–C6) · service_or_track_only (มีเฉพาะทางบริการหรือทางลูกรัง) · no_road_in_source (ไม่มีถนนในแหล่งข้อมูล) · outside (นอกขอบเขตประเทศ)",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "enum",
+    "additive_across_cells": "no",
+    "lds_scale_id": "สถานะ ไม่ใช้สเกลตัวเลข",
+    "evidence_label": "Observed fact (ตามแหล่ง ณ วันที่ของไฟล์)",
+    "yolk_axis": "",
+    "status": "proposed",
+    "note": "no_road_in_source ไม่ใช่ศูนย์ และไม่ยืนยันว่าไม่มีถนนจริง"
+   },
+   {
+    "field_id": "RA-F-061",
+    "layer_id": "L8_INDEX",
+    "field_name": "ring_dist_any_km",
+    "label_th": "ระยะโดยประมาณถึงถนนที่ใกล้ที่สุด",
+    "unit": "กม. (ขั้นละราว 1 กม.)",
+    "definition_th": "จำนวนวงเซลล์ res 8 จากเซลล์นี้ถึงเซลล์ที่มีถนนที่ใกล้ที่สุด คูณความกว้างเซลล์",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "integer",
+    "additive_across_cells": "no",
+    "lds_scale_id": "pending_lds_check",
+    "evidence_label": "Inference (ระยะตามตารางเซลล์ ไม่ใช่ระยะตามถนน)",
+    "yolk_axis": "",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-062",
+    "layer_id": "L8_INDEX",
+    "field_name": "ring_dist_main_km",
+    "label_th": "ระยะโดยประมาณถึงถนนสายหลักที่ใกล้ที่สุด",
+    "unit": "กม. (ขั้นละราว 1 กม.)",
+    "definition_th": "เหมือน RA-F-061 แต่นับถึงเซลล์ที่มีถนน C2–C4",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "integer",
+    "additive_across_cells": "no",
+    "lds_scale_id": "pending_lds_check",
+    "evidence_label": "Inference (ระยะตามตารางเซลล์ ไม่ใช่ระยะตามถนน)",
+    "yolk_axis": "",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-070",
+    "layer_id": "L9_FABRIC",
+    "field_name": "agency_line_without_osm",
+    "label_th": "แนวของหน่วยงานที่ไม่พบในแหล่งหลัก",
+    "unit": "ใช่/ไม่ใช่",
+    "definition_th": "ในเซลล์มีแนวของกรมทางหลวง กรมทางหลวงชนบท หรือทางพิเศษจากชุด Road แต่ไม่มีถนน OpenStreetMap ภายในระยะที่กำหนดในแท็บ 08",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "boolean",
+    "additive_across_cells": "no",
+    "lds_scale_id": "",
+    "evidence_label": "Observed fact (เทียบสองแหล่ง)",
+    "yolk_axis": "",
+    "status": "proposed",
+    "note": "ใช้เตือนว่าแหล่งหลักอาจขาดถนน"
+   },
+   {
+    "field_id": "RA-F-071",
+    "layer_id": "AREA_ROLLUP",
+    "field_name": "osm_vs_official_length_ratio",
+    "label_th": "ความยาวในแหล่งหลักเทียบความยาวทางการ",
+    "unit": "เท่า",
+    "definition_th": "ความยาวถนน OpenStreetMap ของจังหวัด หารด้วยความยาวทางการของชั้นที่นิยามใกล้กัน",
+    "numerator": "ความยาวถนนในแหล่งหลักของจังหวัด (กม.)",
+    "denominator": "ความยาวทางการของจังหวัดจากแหล่งที่ระบุในแท็บ 07 (กม.)",
+    "value_type": "decimal",
+    "additive_across_cells": "no",
+    "lds_scale_id": "confidence (ต้องยืนยันกับ LDS)",
+    "evidence_label": "Benchmark interpretation (77 จังหวัด)",
+    "yolk_axis": "",
+    "status": "proposed",
+    "note": "นิยามสองแหล่งไม่ตรงกันทั้งหมด ใช้ชี้จุดที่ต้องตรวจ ไม่ใช่วัดความครบ"
+   },
+   {
+    "field_id": "RA-F-072",
+    "layer_id": "AREA_ROLLUP",
+    "field_name": "cells_by_state / km_by_class / share_by_fabric_type",
+    "label_th": "สรุปรายพื้นที่",
+    "unit": "เซลล์ · กม. · %",
+    "definition_th": "จำนวนเซลล์แยกสถานะ ความยาวแยกชั้น และสัดส่วนเซลล์แยกประเภทย่านถนน ของจังหวัด อำเภอ ตำบล",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "table",
+    "additive_across_cells": "yes (เฉพาะจำนวนและความยาว)",
+    "lds_scale_id": "count และ density.area ตามชนิดค่า",
+    "evidence_label": "Observed fact + Inference",
+    "yolk_axis": "",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "field_id": "RA-F-012",
+    "layer_id": "L10_FRONTAGE",
+    "field_name": "main_axis_bearing_deg / main_axis_offset_m",
+    "label_th": "แนวและตำแหน่งของถนนสายหลักแบบทางคู่",
+    "unit": "องศา · เมตร",
+    "definition_th": "ทิศของแนวกลางถนนสายหลักแบบทางคู่ที่ผ่านเซลล์ (0–179 องศาจากทิศเหนือ) และระยะตั้งฉากจากศูนย์กลางเซลล์ถึงแนวกลางนั้น ใช้บอกว่าจุดหนึ่งอยู่ฝั่งใดของถนน และฝั่งนั้นรับรถที่วิ่งไปทิศใดตามกติกาขับชิดซ้าย · มีค่าเฉพาะเซลล์ที่ divided_main เป็นใช่",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "integer ×2",
+    "additive_across_cells": "no",
+    "lds_scale_id": "",
+    "evidence_label": "Observed fact (เรขาคณิตของแหล่ง) + Inference (กติกาขับชิดซ้าย)",
+    "yolk_axis": "เข้า",
+    "status": "proposed",
+    "note": "ใช้กับจุดที่ผู้ใช้มีในมือ ไม่ใช้จัดอันดับย่านหรือศูนย์"
+   },
+   {
+    "field_id": "RA-F-055",
+    "layer_id": "REACH",
+    "field_name": "reach_by_side_1km / _3km",
+    "label_th": "ส่วนของวงรัศมีที่ไปถึงได้ แยกฝั่งถนน",
+    "unit": "% (สองค่าต่อรัศมี)",
+    "definition_th": "ค่าเดียวกับ RA-F-050 แต่คิดแยกสำหรับแต่ละฝั่งของถนนสายหลักแบบทางคู่ที่ผ่านเซลล์ โดยรถต้องมาถึงบนฝั่งนั้น",
+    "numerator": "เหมือน RA-F-050 โดยปลายทางคือฝั่งนั้นของถนน",
+    "denominator": "เหมือน RA-F-050",
+    "value_type": "decimal ×2",
+    "additive_across_cells": "no",
+    "lds_scale_id": "li.accessibility (เงื่อนไขเดียวกับ RA-F-050)",
+    "evidence_label": "Inference (แบบจำลองโครงข่าย)",
+    "yolk_axis": "สวนกระแส",
+    "status": "proposed",
+    "note": "ไม่ใช่ยอดรถรายฝั่ง · มีค่าเฉพาะเซลล์ที่ divided_main เป็นใช่"
+   },
+   {
+    "field_id": "RA-F-056",
+    "layer_id": "REACH",
+    "field_name": "side_gap_3km",
+    "label_th": "ผลต่างระหว่างสองฝั่งถนน",
+    "unit": "จุดร้อยละ",
+    "definition_th": "ผลต่างของ reach_by_side_3km สองฝั่ง ค่าน้อยแปลว่าสองฝั่งเป็นตลาดเดียวกันโดยประมาณ ค่ามากแปลว่าเป็นสองตลาด",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "decimal",
+    "additive_across_cells": "no",
+    "lds_scale_id": "pending_lds_check",
+    "evidence_label": "Inference (แบบจำลองโครงข่าย)",
+    "yolk_axis": "สวนกระแส",
+    "status": "proposed",
+    "note": ""
+   }
+  ],
+  "roadClassMap": [
+   {
+    "osm_tag": "highway=motorway",
+    "class_id": "C1",
+    "class_label_th": "ทางควบคุมการเข้าออก (ทางด่วน มอเตอร์เวย์)",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes (ความยาว)",
+    "in_default_reach": "yes",
+    "counts_as_main": "no",
+    "roaddna_class_label": "C1 (Motorway)",
+    "status": "proposed",
+    "note": "ไม่ถือเป็นหน้าถนนที่เข้าถึงได้"
+   },
+   {
+    "osm_tag": "highway=motorway_link",
+    "class_id": "C1",
+    "class_label_th": "ทางขึ้นลงทางควบคุมการเข้าออก",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes (ความยาว)",
+    "in_default_reach": "yes",
+    "counts_as_main": "no",
+    "roaddna_class_label": "C1 (Motorway)",
+    "status": "proposed",
+    "note": "ใช้เป็นจุดวัดระยะถึงทางขึ้นลง"
+   },
+   {
+    "osm_tag": "highway=trunk",
+    "class_id": "C2",
+    "class_label_th": "ถนนสายหลักระดับประเทศ",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes",
+    "in_default_reach": "yes",
+    "counts_as_main": "yes",
+    "roaddna_class_label": "C2 (Trunk)",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "osm_tag": "highway=trunk_link",
+    "class_id": "C2",
+    "class_label_th": "ทางเชื่อมของถนนสายหลักระดับประเทศ",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes (ความยาว)",
+    "in_default_reach": "yes",
+    "counts_as_main": "no",
+    "roaddna_class_label": "C2 (Trunk)",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "osm_tag": "highway=primary",
+    "class_id": "C3",
+    "class_label_th": "ถนนสายหลักระดับภูมิภาค",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes",
+    "in_default_reach": "yes",
+    "counts_as_main": "yes",
+    "roaddna_class_label": "C3 (Primary)",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "osm_tag": "highway=primary_link",
+    "class_id": "C3",
+    "class_label_th": "ทางเชื่อมของถนนสายหลักระดับภูมิภาค",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes (ความยาว)",
+    "in_default_reach": "yes",
+    "counts_as_main": "no",
+    "roaddna_class_label": "C3 (Primary)",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "osm_tag": "highway=secondary",
+    "class_id": "C4",
+    "class_label_th": "ถนนสายหลักรอง",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes",
+    "in_default_reach": "yes",
+    "counts_as_main": "yes",
+    "roaddna_class_label": "C4 (Secondary)",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "osm_tag": "highway=secondary_link",
+    "class_id": "C4",
+    "class_label_th": "ทางเชื่อมของถนนสายหลักรอง",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes (ความยาว)",
+    "in_default_reach": "yes",
+    "counts_as_main": "no",
+    "roaddna_class_label": "C4 (Secondary)",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "osm_tag": "highway=tertiary",
+    "class_id": "C5",
+    "class_label_th": "ถนนสายรอง",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes",
+    "in_default_reach": "yes",
+    "counts_as_main": "no",
+    "roaddna_class_label": "C5 (Tertiary)",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "osm_tag": "highway=tertiary_link",
+    "class_id": "C5",
+    "class_label_th": "ทางเชื่อมของถนนสายรอง",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes (ความยาว)",
+    "in_default_reach": "yes",
+    "counts_as_main": "no",
+    "roaddna_class_label": "C5 (Tertiary)",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "osm_tag": "highway=unclassified",
+    "class_id": "C6",
+    "class_label_th": "ถนนย่อย",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes",
+    "in_default_reach": "yes",
+    "counts_as_main": "no",
+    "roaddna_class_label": "C6 (Local/Other)",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "osm_tag": "highway=residential",
+    "class_id": "C6",
+    "class_label_th": "ถนนในย่านพักอาศัย ซอย",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes",
+    "in_default_reach": "yes",
+    "counts_as_main": "no",
+    "roaddna_class_label": "C6 (Local/Other)",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "osm_tag": "highway=living_street",
+    "class_id": "C6",
+    "class_label_th": "ถนนในชุมชน",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes",
+    "in_default_reach": "yes",
+    "counts_as_main": "no",
+    "roaddna_class_label": "C6 (Local/Other)",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "osm_tag": "highway=road",
+    "class_id": "C6",
+    "class_label_th": "ถนนที่แหล่งยังไม่ระบุชั้น",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes",
+    "in_default_reach": "yes",
+    "counts_as_main": "no",
+    "roaddna_class_label": "C6 (Local/Other)",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "osm_tag": "highway=service",
+    "class_id": "S",
+    "class_label_th": "ทางบริการ ทางเข้าอาคาร ช่องจอด",
+    "in_graph": "yes",
+    "in_fabric_measures": "no",
+    "in_default_reach": "yes",
+    "counts_as_main": "no",
+    "roaddna_class_label": "ไม่ระบุใน repo",
+    "status": "proposed",
+    "note": "ไม่นับเป็นทางแยกหรือปลายตัน เพื่อไม่ให้ลานจอดบิดค่า"
+   },
+   {
+    "osm_tag": "highway=track",
+    "class_id": "U",
+    "class_label_th": "ทางลูกรัง ทางเกษตร ทางป่า",
+    "in_graph": "yes",
+    "in_fabric_measures": "no",
+    "in_default_reach": "no",
+    "counts_as_main": "no",
+    "roaddna_class_label": "ไม่ระบุใน repo",
+    "status": "proposed",
+    "note": "นับในดัชนีมีถนนเป็นสถานะแยก"
+   },
+   {
+    "osm_tag": "highway=pedestrian / footway / path / cycleway / steps / bridleway / corridor",
+    "class_id": "X",
+    "class_label_th": "ทางเดินและทางจักรยาน",
+    "in_graph": "no",
+    "in_fabric_measures": "no",
+    "in_default_reach": "no",
+    "counts_as_main": "no",
+    "roaddna_class_label": "ไม่ระบุใน repo",
+    "status": "proposed",
+    "note": "อยู่นอกรุ่นแรก · ใช้เมื่อทำการเดิน 400 ม."
+   },
+   {
+    "osm_tag": "highway=construction / proposed / platform / raceway / busway / bus_guideway / escape / rest_area / services",
+    "class_id": "X",
+    "class_label_th": "ไม่ใช่ถนนที่ใช้ได้ทั่วไป",
+    "in_graph": "no",
+    "in_fabric_measures": "no",
+    "in_default_reach": "no",
+    "counts_as_main": "no",
+    "roaddna_class_label": "ไม่ระบุใน repo",
+    "status": "proposed",
+    "note": ""
+   },
+   {
+    "osm_tag": "access=no · motor_vehicle=no · vehicle=no",
+    "class_id": "X",
+    "class_label_th": "ห้ามรถผ่าน",
+    "in_graph": "no",
+    "in_fabric_measures": "no",
+    "in_default_reach": "no",
+    "counts_as_main": "no",
+    "roaddna_class_label": "ไม่ระบุใน repo",
+    "status": "proposed",
+    "note": "ตัดออกจากโครงข่าย"
+   },
+   {
+    "osm_tag": "access=private",
+    "class_id": "ชั้นเดิม + ธง private",
+    "class_label_th": "ถนนส่วนบุคคล",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes",
+    "in_default_reach": "yes",
+    "counts_as_main": "ตามชั้นเดิม",
+    "roaddna_class_label": "ไม่ระบุใน repo",
+    "status": "proposed",
+    "note": "เก็บสัดส่วนไว้เตือน เพราะแหล่งบันทึกแท็กนี้ไม่ทั่วถึง"
+   },
+   {
+    "osm_tag": "oneway=yes · oneway=-1 · junction=roundabout",
+    "class_id": "ชั้นเดิม + ทิศทาง",
+    "class_label_th": "เดินรถทางเดียว วงเวียน",
+    "in_graph": "yes",
+    "in_fabric_measures": "yes",
+    "in_default_reach": "yes",
+    "counts_as_main": "ตามชั้นเดิม",
+    "roaddna_class_label": "ไม่ระบุใน repo",
+    "status": "proposed",
+    "note": "ใช้ทิศทางในการคิดระยะตามถนน"
+   },
+   {
+    "osm_tag": "area=yes",
+    "class_id": "X",
+    "class_label_th": "ลานที่วาดเป็นพื้นที่",
+    "in_graph": "no",
+    "in_fabric_measures": "no",
+    "in_default_reach": "no",
+    "counts_as_main": "no",
+    "roaddna_class_label": "ไม่ระบุใน repo",
+    "status": "proposed",
+    "note": ""
+   }
+  ],
+  "frontageTypes": [
+   {
+    "frontage_type": "F1",
+    "name_th": "ทางควบคุมการเข้าออก",
+    "name_en": "Access-controlled road",
+    "rule_th": "ในเซลล์มีเฉพาะถนนชั้น C1",
+    "what_it_means_for_a_site_th": "มองเห็นจากถนนได้ แต่เปิดหน้าร้านติดถนนนี้ไม่ได้",
+    "status": "proposed"
+   },
+   {
+    "frontage_type": "F2",
+    "name_th": "ถนนสายหลักแบบทางคู่หรือเดินรถทางเดียว",
+    "name_en": "Main road, divided or one-way",
+    "rule_th": "มีถนน C2–C4 ที่แหล่งบันทึกเป็นเดินรถทางเดียว",
+    "what_it_means_for_a_site_th": "รถเข้าได้จากฝั่งเดียว อีกฝั่งต้องกลับรถหรืออ้อม",
+    "status": "proposed"
+   },
+   {
+    "frontage_type": "F3",
+    "name_th": "ถนนสายหลักที่รถสวนกันได้",
+    "name_en": "Main road, two-way",
+    "rule_th": "มีถนน C2–C4 ที่ไม่ได้บันทึกเป็นเดินรถทางเดียว",
+    "what_it_means_for_a_site_th": "รถเข้าได้จากสองทิศ",
+    "status": "proposed"
+   },
+   {
+    "frontage_type": "F4",
+    "name_th": "ถนนสายรอง",
+    "name_en": "Collector road",
+    "rule_th": "ชั้นสูงสุดที่เข้าถึงได้คือ C5",
+    "what_it_means_for_a_site_th": "ถนนเชื่อมระหว่างถนนสายหลักกับซอย",
+    "status": "proposed"
+   },
+   {
+    "frontage_type": "F5",
+    "name_th": "ซอยหรือถนนย่อยที่ทะลุได้",
+    "name_en": "Through local street",
+    "rule_th": "ชั้นสูงสุดคือ C6 และอยู่บนโครงข่ายที่ออกได้มากกว่าหนึ่งทาง",
+    "what_it_means_for_a_site_th": "มีรถและคนผ่านไปที่อื่นได้",
+    "status": "proposed"
+   },
+   {
+    "frontage_type": "F6",
+    "name_th": "ซอยตันหรือกลุ่มถนนทางเข้าเดียว",
+    "name_en": "Dead-end or single-entrance street",
+    "rule_th": "ชั้นสูงสุดคือ C6 และอยู่บนกิ่งตัน หรือหลังทางเข้าออกทางเดียว",
+    "what_it_means_for_a_site_th": "ผู้มาถึงต้องตั้งใจมา ไม่มีคนผ่านทาง",
+    "status": "proposed"
+   },
+   {
+    "frontage_type": "F7",
+    "name_th": "ทางบริการ ทางส่วนบุคคล หรือทางลูกรัง",
+    "name_en": "Service, private or unpaved way",
+    "rule_th": "มีเฉพาะชั้น S หรือ U",
+    "what_it_means_for_a_site_th": "เข้าถึงผ่านทางที่ไม่ใช่ถนนทั่วไป",
+    "status": "proposed"
+   }
+  ],
+  "fabricAxes": [
+   {
+    "axis": "T",
+    "level": "T3",
+    "name_th": "มีถนนสายหลักระดับประเทศ",
+    "rule_th": "ในหน้าต่างมีถนนชั้น C2",
+    "basis_th": "ชั้นถนนตามแหล่ง · ไม่นับ C1 เพราะเข้าออกโดยตรงไม่ได้",
+    "status": "proposed"
+   },
+   {
+    "axis": "T",
+    "level": "T2",
+    "name_th": "มีถนนสายหลักของเมือง",
+    "rule_th": "ในหน้าต่างมีถนนชั้น C3 หรือ C4 และไม่มี C2",
+    "basis_th": "ชั้นถนนตามแหล่ง",
+    "status": "proposed"
+   },
+   {
+    "axis": "T",
+    "level": "T1",
+    "name_th": "มีถนนสายรอง",
+    "rule_th": "ชั้นสูงสุดในหน้าต่างคือ C5",
+    "basis_th": "ชั้นถนนตามแหล่ง",
+    "status": "proposed"
+   },
+   {
+    "axis": "T",
+    "level": "T0",
+    "name_th": "มีเฉพาะถนนย่อย",
+    "rule_th": "ในหน้าต่างมีเฉพาะ C6, S หรือ U",
+    "basis_th": "ชั้นถนนตามแหล่ง",
+    "status": "proposed"
+   },
+   {
+    "axis": "P",
+    "level": "P0",
+    "name_th": "ถนนเส้นเดียว แทบไม่มีโครงข่าย",
+    "rule_th": "ทางแยกในหน้าต่างน้อยกว่า 3 แห่ง",
+    "basis_th": "ต่ำกว่านี้สัดส่วนไม่นิ่งพอจะอ่าน (สมมติฐาน รอปรับจากข้อมูลทั่วประเทศ)",
+    "status": "proposed"
+   },
+   {
+    "axis": "P",
+    "level": "P1",
+    "name_th": "ตัน แบบก้างปลา",
+    "rule_th": "สัดส่วนปลายตันในหน้าต่างตั้งแต่ 50% ขึ้นไป",
+    "basis_th": "ค่าตั้งต้นจากชุดต้นแบบของกรุงเทพฯ · รอปรับครั้งเดียวจากข้อมูลทั่วประเทศ",
+    "status": "proposed"
+   },
+   {
+    "axis": "P",
+    "level": "P3",
+    "name_th": "ทะลุถึงกันแบบตาราง",
+    "rule_th": "สัดส่วนปลายตันต่ำกว่า 25% และสัดส่วนสี่แยกตั้งแต่ 10% และทางแยกตั้งแต่ 28.5 แห่งต่อ ตร.กม.",
+    "basis_th": "ค่าตั้งต้นจากชุดต้นแบบของกรุงเทพฯ · รอปรับครั้งเดียวจากข้อมูลทั่วประเทศ",
+    "status": "proposed"
+   },
+   {
+    "axis": "P",
+    "level": "P2",
+    "name_th": "ทะลุได้บางส่วน",
+    "rule_th": "มีทางแยกตั้งแต่ 3 แห่ง และไม่เข้าเงื่อนไข P1 หรือ P3",
+    "basis_th": "ส่วนที่เหลือของแกน",
+    "status": "proposed"
+   }
+  ],
+  "fabricTypes": [
+   {
+    "fabric_type": "FT1",
+    "name_th": "ทางผ่าน",
+    "name_en": "Through road",
+    "t_levels": "T2, T3",
+    "p_levels": "P0",
+    "reading_th": "ถนนสายหลักผ่านพื้นที่ที่แทบไม่มีถนนแยก เช่น ทางเลี่ยงเมือง ทางหลวงนอกเมือง",
+    "nearest_roaddna_archetype": "ARTERIAL_EDGE นอกเมือง หรือ LINEAR_VILLAGE_ROAD บางส่วน",
+    "status": "proposed"
+   },
+   {
+    "fabric_type": "FT2",
+    "name_th": "ถนนใหญ่ ซอยตัน",
+    "name_en": "Main road with dead-end streets",
+    "t_levels": "T2, T3",
+    "p_levels": "P1",
+    "reading_th": "ติดถนนสายหลัก แต่ซอยส่วนใหญ่ตัน ต้องออกทางถนนใหญ่",
+    "nearest_roaddna_archetype": "ARTERIAL_EDGE ร่วมกับ CUL_DE_SAC_ENCLAVE",
+    "status": "proposed"
+   },
+   {
+    "fabric_type": "FT3",
+    "name_th": "ถนนใหญ่ ซอยทะลุ",
+    "name_en": "Main road with connected streets",
+    "t_levels": "T2, T3",
+    "p_levels": "P2, P3",
+    "reading_th": "ติดถนนสายหลัก และถนนย่อยเชื่อมถึงกัน มีทางเลือกเข้าออก",
+    "nearest_roaddna_archetype": "ARTERIAL_EDGE หรือ URBAN_GRID",
+    "status": "proposed"
+   },
+   {
+    "fabric_type": "FT4",
+    "name_th": "แกนสายรอง",
+    "name_en": "Collector spine",
+    "t_levels": "T1",
+    "p_levels": "P1, P2",
+    "reading_th": "ถนนสายรองเป็นแกน มีซอยแตกออก",
+    "nearest_roaddna_archetype": "COLLECTOR_SPINE",
+    "status": "proposed"
+   },
+   {
+    "fabric_type": "FT5",
+    "name_th": "ตารางเมือง",
+    "name_en": "Street grid",
+    "t_levels": "T0, T1",
+    "p_levels": "P3",
+    "reading_th": "ถนนตัดกันเป็นตาราง เดินทางในย่านได้หลายเส้นทาง",
+    "nearest_roaddna_archetype": "URBAN_GRID",
+    "status": "proposed"
+   },
+   {
+    "fabric_type": "FT6",
+    "name_th": "ซอยลึกที่ทะลุได้",
+    "name_en": "Connected inner streets",
+    "t_levels": "T0",
+    "p_levels": "P2",
+    "reading_th": "อยู่ในซอยที่ไม่มีถนนสายรอง แต่ยังออกได้หลายทาง",
+    "nearest_roaddna_archetype": "SOI_MAZE",
+    "status": "proposed"
+   },
+   {
+    "fabric_type": "FT7",
+    "name_th": "ซอยตัน หมู่บ้านทางเข้าเดียว",
+    "name_en": "Dead-end enclave",
+    "t_levels": "T0",
+    "p_levels": "P1",
+    "reading_th": "อยู่ในกลุ่มถนนที่ส่วนใหญ่ตัน",
+    "nearest_roaddna_archetype": "CUL_DE_SAC_ENCLAVE",
+    "status": "proposed"
+   },
+   {
+    "fabric_type": "FT8",
+    "name_th": "ถนนเส้นเดียว",
+    "name_en": "Single road",
+    "t_levels": "T0, T1",
+    "p_levels": "P0",
+    "reading_th": "มีถนนย่อยหรือสายรองเส้นเดียวผ่าน พบมากนอกเมือง",
+    "nearest_roaddna_archetype": "LINEAR_VILLAGE_ROAD",
+    "status": "proposed"
+   }
+  ],
+  "parameters": [
+   {
+    "parameter_id": "h3_res_frontage",
+    "value": "10",
+    "unit": "ระดับ H3",
+    "applies_to": "L10_FRONTAGE",
+    "basis_th": "เซลล์กว้างราว 143 ม. ใกล้ระยะที่บอกได้ว่าติดถนนเส้นไหน",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "h3_res_fabric",
+    "value": "9",
+    "unit": "ระดับ H3",
+    "applies_to": "L9_FABRIC, REACH",
+    "basis_th": "ระดับเดียวกับ RoadDNA ใน production จึงเทียบและย้ายข้อมูลกันได้",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "h3_res_index",
+    "value": "8",
+    "unit": "ระดับ H3",
+    "applies_to": "L8_INDEX",
+    "basis_th": "เซลล์กว้างราว 1 กม. พอสำหรับบอกระยะถึงถนนในพื้นที่ห่างไกล",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "h3_res_overview",
+    "value": "7",
+    "unit": "ระดับ H3",
+    "applies_to": "L7_OVERVIEW",
+    "basis_th": "ทั้งประเทศมี 85,631 เซลล์ แสดงบนแผนที่ระดับประเทศได้",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "fabric_window",
+    "value": "เซลล์ + 6 เซลล์รอบ",
+    "unit": "เซลล์",
+    "applies_to": "L9_FABRIC",
+    "basis_th": "ได้พื้นที่ราว 0.86 ตร.กม. ต่อการจัดประเภท ลดค่าที่แกว่งในเซลล์ที่มีถนนน้อย",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "line_sample_step_m",
+    "value": "20",
+    "unit": "เมตร",
+    "applies_to": "ทุกชั้น",
+    "basis_th": "ค่าเดียวกับที่เดโม Road ใช้เทียบแนวเส้น",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "junction_merge_tolerance_m",
+    "value": "20",
+    "unit": "เมตร",
+    "applies_to": "L9_FABRIC",
+    "basis_th": "รวมจุดตัดของทางคู่และวงเวียนเป็นแยกเดียว (สมมติฐาน รอปรับ)",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "main_road_classes",
+    "value": "C2, C3, C4",
+    "unit": "ชั้นถนน",
+    "applies_to": "L10_FRONTAGE, L9_FABRIC",
+    "basis_th": "ถนนสายหลักที่เปิดหน้าร้านติดถนนได้",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "single_entrance_max_km",
+    "value": "5",
+    "unit": "กม.",
+    "applies_to": "L10_FRONTAGE",
+    "basis_th": "กันไม่ให้ทั้งตำบลที่ห้อยจากถนนเส้นเดียวถูกเรียกว่าทางเข้าเดียว (สมมติฐาน รอปรับ)",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "interchange_distance_cap_km",
+    "value": "30",
+    "unit": "กม.",
+    "applies_to": "L10_FRONTAGE",
+    "basis_th": "เกินนี้ถือว่าไกลจากทางควบคุมการเข้าออก (สมมติฐาน)",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "reach_radii_m",
+    "value": "1000; 3000; 5000",
+    "unit": "เมตร",
+    "applies_to": "REACH",
+    "basis_th": "ตรงกับรัศมีที่ Yolk ใช้ (เครื่องมือของ Yolk รับ 400, 800, 1000, 2000, 3000, 5000)",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "reach_weight",
+    "value": "เซลล์ res 9 ที่มีถนน",
+    "unit": "",
+    "applies_to": "REACH",
+    "basis_th": "รุ่นแรกยังไม่มีตารางประชากรรายเซลล์ที่อนุมัติ จึงถ่วงด้วยเซลล์ที่มีถนน",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "reach_direction",
+    "value": "ขาเข้า คิดทิศทางเดินรถ · และแบบไม่คิดทิศทางเพื่อหาผลต่าง",
+    "unit": "",
+    "applies_to": "REACH",
+    "basis_th": "ลูกค้าเดินทางมาหาทำเล · ผลต่างบอกผลของทางคู่และวันเวย์",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "reach_min_targets",
+    "value": "7",
+    "unit": "เซลล์",
+    "applies_to": "REACH",
+    "basis_th": "ต่ำกว่านี้สัดส่วนไม่นิ่ง ให้สถานะ few_targets (สมมติฐาน รอปรับ)",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "agency_line_match_m",
+    "value": "50",
+    "unit": "เมตร",
+    "applies_to": "L9_FABRIC",
+    "basis_th": "ระยะที่ถือว่าแนวของหน่วยงานกับถนนในแหล่งหลักเป็นเส้นเดียวกัน (สมมติฐาน รอปรับ)",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "partition",
+    "value": "จังหวัด + แนวกันชน 5,000 ม.",
+    "unit": "",
+    "applies_to": "การคำนวณ",
+    "basis_th": "แต่ละส่วนคำนวณแยกและเริ่มใหม่ได้ · กันชนเท่ารัศมีใหญ่สุด",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "p0_max_junctions",
+    "value": "น้อยกว่า 3",
+    "unit": "แห่งในหน้าต่าง",
+    "applies_to": "L9_FABRIC",
+    "basis_th": "ดูแท็บ 05",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "p1_min_dead_end_share",
+    "value": "0.50",
+    "unit": "สัดส่วน",
+    "applies_to": "L9_FABRIC",
+    "basis_th": "ดูแท็บ 05",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "p3_max_dead_end_share",
+    "value": "0.25",
+    "unit": "สัดส่วน",
+    "applies_to": "L9_FABRIC",
+    "basis_th": "ดูแท็บ 05",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "p3_min_four_way_share",
+    "value": "0.10",
+    "unit": "สัดส่วน",
+    "applies_to": "L9_FABRIC",
+    "basis_th": "ดูแท็บ 05",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "p3_min_junction_density",
+    "value": "28.5",
+    "unit": "แห่ง/ตร.กม.",
+    "applies_to": "L9_FABRIC",
+    "basis_th": "ดูแท็บ 05",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "yolk_shard_parent_res",
+    "value": "5",
+    "unit": "ระดับ H3",
+    "applies_to": "YOLK_PACK",
+    "basis_th": "ไฟล์ย่อยละหนึ่งเซลล์แม่ พร้อมเซลล์ขอบหนึ่งวง เพื่ออ่านครั้งเดียวต่อจุด (ฝั่ง Yolk เลือกได้ระหว่าง 4 กับ 5)",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "demo_file_budget",
+    "value": "250",
+    "unit": "ไฟล์",
+    "applies_to": "เดโมเว็บ",
+    "basis_th": "งบต่อเดโมใหม่ตามคู่มือเดโมใหม่ของครอบครัว CityMETER",
+    "status": "recorded"
+   },
+   {
+    "parameter_id": "demo_max_file_mib",
+    "value": "25",
+    "unit": "MiB",
+    "applies_to": "เดโมเว็บ",
+    "basis_th": "ขนาดสูงสุดต่อไฟล์ของ Cloudflare Pages",
+    "status": "recorded"
+   },
+   {
+    "parameter_id": "osm_snapshot",
+    "value": "",
+    "unit": "วันที่ของไฟล์",
+    "applies_to": "ทุกชั้น",
+    "basis_th": "กำหนดในงาน RA-02 แล้วบันทึกพร้อม SHA-256 ในแท็บ 07",
+    "status": "open"
+   },
+   {
+    "parameter_id": "traffic_side",
+    "value": "ซ้าย",
+    "unit": "",
+    "applies_to": "L10_FRONTAGE, REACH",
+    "basis_th": "ไทยขับชิดซ้าย ฝั่งของร้านคือฝั่งซ้ายของทิศที่รถวิ่ง",
+    "status": "recorded"
+   },
+   {
+    "parameter_id": "side_reach_scope",
+    "value": "เฉพาะเซลล์ที่ divided_main เป็นใช่",
+    "unit": "",
+    "applies_to": "REACH",
+    "basis_th": "เรื่องฝั่งถนนเป็นเรื่องของจุดที่จะเซ็น จึงคิดเฉพาะเซลล์ที่มีถนนสายหลักแบบทางคู่",
+    "status": "proposed"
+   }
+  ],
+  "valueStates": [
+   {
+    "state": "measured",
+    "meaning": "มีค่าที่วัดหรือคำนวณได้"
+   },
+   {
+    "state": "no_road_in_source",
+    "meaning": "ไม่มีถนนในแหล่งข้อมูล ณ วันที่ของไฟล์ · ไม่ใช่ศูนย์ และไม่ยืนยันว่าไม่มีถนนจริง"
+   },
+   {
+    "state": "service_or_track_only",
+    "meaning": "มีเฉพาะทางบริการหรือทางลูกรัง"
+   },
+   {
+    "state": "not_yet",
+    "meaning": "รุ่นนี้ยังไม่ได้คำนวณค่านี้ให้เซลล์นี้"
+   },
+   {
+    "state": "few_targets",
+    "meaning": "เซลล์ที่มีถนนในวงรัศมีน้อยเกินกว่าจะอ่านสัดส่วนได้"
+   },
+   {
+    "state": "split",
+    "meaning": "ในเซลล์มีถนนสองส่วนที่ไม่เชื่อมกัน ค่าของสองฝั่งต่างกัน"
+   },
+   {
+    "state": "edge",
+    "meaning": "หน้าต่างชนขอบประเทศ ชายฝั่ง หรือขอบข้อมูล"
+   },
+   {
+    "state": "beyond_cap",
+    "meaning": "ไกลเกินเพดานที่กำหนด"
+   },
+   {
+    "state": "outside",
+    "meaning": "นอกขอบเขตประเทศ"
+   }
+  ],
+  "yolkStoppability": [
+   {
+    "axis_th": "เข้า",
+    "proposed_fields": "frontage_type, divided_main, main_axis_bearing_deg, depth_from_main_m, reach_sector_1km",
+    "reading_sketch_th": "ติดถนนแบบใด เข้าได้กี่ทิศ ลึกจากถนนสายหลักเท่าไร",
+    "evidence_label": "Hypothesis",
+    "status": "proposed"
+   },
+   {
+    "axis_th": "ออก",
+    "proposed_fields": "dead_end_depth_m, single_entrance, enclave_len_km, win_exits",
+    "reading_sketch_th": "ออกสู่ถนนสายหลักได้กี่ทาง และต้องย้อนทางเดิมหรือไม่",
+    "evidence_label": "Hypothesis",
+    "status": "proposed"
+   },
+   {
+    "axis_th": "ผ่าน",
+    "proposed_fields": "t_level, top_class, counted_link_ref, dist_to_interchange_m",
+    "reading_sketch_th": "หน้าทำเลเป็นเส้นทางที่คนใช้ผ่านไปที่อื่นหรือไม่ · ใช้ค่านับรถของหน่วยงานเมื่อมีในเซลล์ ไม่ประมาณจำนวนรถเอง",
+    "evidence_label": "Hypothesis",
+    "status": "proposed"
+   },
+   {
+    "axis_th": "วนในย่าน",
+    "proposed_fields": "p_level, win_junction_density, win_dead_end_share, reach_share_1km",
+    "reading_sketch_th": "ถนนรอบทำเลเชื่อมถึงกันแค่ไหน",
+    "evidence_label": "Hypothesis",
+    "status": "proposed"
+   },
+   {
+    "axis_th": "สวนกระแส",
+    "proposed_fields": "divided_main, next_junction_m, oneway_penalty_1km, reach_by_side_3km, side_gap_3km, flag_access_controlled",
+    "reading_sketch_th": "ลูกค้าจากอีกฝั่งถนนต้องอ้อมมากแค่ไหน",
+    "evidence_label": "Hypothesis",
+    "status": "proposed"
+   }
+  ],
+  "yolkLensReading": [
+   {
+    "yolk_lens": "quick_beverage",
+    "what_matters_th": "ลูกค้าเดินหรือขี่จักรยานยนต์แวะ จึงต้องอยู่บนทางที่คนผ่านและเข้าได้ทันที",
+    "fields_used": "frontage_type, p_level, t_level, dead_end_depth_m",
+    "evidence_label": "Hypothesis",
+    "validation_plan_th": "เทียบกับตำแหน่งสาขาของแบรนด์ที่ Yolk มีทะเบียน ก่อนใช้ประกอบคำแนะนำ",
+    "status": "proposed"
+   },
+   {
+    "yolk_lens": "salon",
+    "what_matters_th": "ลูกค้าประจำในย่าน ตั้งใจมา จึงขึ้นกับการไปถึงในระยะใกล้มากกว่าหน้าถนน",
+    "fields_used": "reach_share_1km, reach_share_3km, frontage_type",
+    "evidence_label": "Hypothesis",
+    "validation_plan_th": "เทียบกับตำแหน่งร้านในทะเบียนของ Yolk",
+    "status": "proposed"
+   },
+   {
+    "yolk_lens": "fitness",
+    "what_matters_th": "มาเป็นประจำหลังเลิกงาน ส่วนใหญ่ใช้รถ",
+    "fields_used": "reach_share_3km, t_level, single_entrance",
+    "evidence_label": "Hypothesis",
+    "validation_plan_th": "เทียบกับตำแหน่งสาขาในทะเบียนของ Yolk · ไม่มีข้อมูลที่จอดรถ",
+    "status": "proposed"
+   },
+   {
+    "yolk_lens": "family",
+    "what_matters_th": "มาเป็นครอบครัวด้วยรถและใช้เวลานาน",
+    "fields_used": "reach_share_5km, frontage_type, dead_end_depth_m",
+    "evidence_label": "Hypothesis",
+    "validation_plan_th": "เทียบกับตำแหน่งสถานที่ในทะเบียนของ Yolk",
+    "status": "proposed"
+   },
+   {
+    "yolk_lens": "car_dependent",
+    "what_matters_th": "ต้องเห็นจากถนนและเลี้ยวเข้าได้",
+    "fields_used": "frontage_type, divided_main, next_junction_m, oneway_penalty_3km, t_level",
+    "evidence_label": "Hypothesis",
+    "validation_plan_th": "เทียบกับตำแหน่งปั๊มน้ำมัน ศูนย์บริการรถ และร้านไดรฟ์ทรูในทะเบียนของ Yolk",
+    "status": "proposed"
+   },
+   {
+    "yolk_lens": "delivery_kitchen",
+    "what_matters_th": "ส่งออกจากครัวไปหาลูกค้า หน้าถนนไม่สำคัญ",
+    "fields_used": "reach_share_3km, reach_share_5km, single_entrance, dead_end_depth_m",
+    "evidence_label": "Hypothesis",
+    "validation_plan_th": "ใช้ค่าการไปถึงขาออกเมื่อมี · เทียบกับตำแหน่งครัวที่ Yolk มี",
+    "status": "proposed"
+   },
+   {
+    "yolk_lens": "other",
+    "what_matters_th": "แสดงค่าที่วัดได้ ไม่ตีความ",
+    "fields_used": "ทุกช่อง",
+    "evidence_label": "Observed fact + Inference ตามช่อง",
+    "validation_plan_th": "ไม่มี",
+    "status": "proposed"
+   }
+  ],
+  "lockedRules": [
+   "ประเภทย่านถนนมาจากแกน T และ P ตามตารางในชีตวิจัยเท่านั้น และไม่มีป้ายดีหรือไม่ดี",
+   "ค่าของเซลล์เอง (ความยาว จำนวนทางแยก ปลายตัน) บวกข้ามเซลล์ได้ · ค่าของหน้าต่างและค่าการไปถึงห้ามบวก",
+   "เกณฑ์เป็นค่าคงที่ที่มีรุ่นและวันที่ ไม่คำนวณใหม่จากเปอร์เซ็นไทล์ของแต่ละรุ่นข้อมูล",
+   "no_road_in_source ไม่ใช่ศูนย์ และต้องแสดงคู่กับวันที่ของไฟล์แหล่ง",
+   "ค่าปริมาณจราจรอ่านจากชุด Road ด้วยรหัสอ้างอิง ไม่คัดลอกและไม่ประมาณเอง",
+   "ระยะเส้นตรงใช้สูตรและรัศมีโลกเดียวกับ Yolk (6,371,008.8 ม.) เพื่อให้วงรัศมีตรงกัน",
+   "ค่าที่แยกฝั่งถนนใช้กับจุดที่ผู้ใช้มีในมือเท่านั้น ไม่ใช้จัดอันดับย่านหรือศูนย์ และไม่ใช่ยอดรถรายฝั่ง"
+  ],
+  "measuredPlanningNumbers": {
+   "observedAt": "2026-12-25",
+   "boundary": "77 จังหวัด ขอบแบบลดจุด · ไม่รวมถนนย่อยชั้น C6",
+   "res7": 85631,
+   "res8": 599381,
+   "res9": 4195624,
+   "res10": 29369368,
+   "res11": 205585576,
+   "bb_km": 144337,
+   "bb9": 444324,
+   "bb10": 1188335,
+   "bb8": 154298,
+   "bb7": 45512,
+   "empty7": 40119,
+   "official_km": 707147,
+   "local_km": 602152,
+   "est9_lo": 957477,
+   "est9_hi": 2208420,
+   "est10_lo": 3783944,
+   "est10_hi": 5821941
+  }
+ },
+ "problems": [
+  {
+   "id": "P-01",
+   "summary": "ชุดต้นแบบครอบคลุมพื้นที่จำกัด ชุดนี้ต้องครอบคลุมทั่วประเทศ",
+   "facts": []
+  },
+  {
+   "id": "P-02",
+   "summary": "ทุกเซลล์ที่มีถนนต้องได้ประเภทที่อ่านได้",
+   "facts": []
+  },
+  {
+   "id": "P-03",
+   "summary": "ความเหมาะของทำเลขึ้นกับประเภทธุรกิจ จึงไม่ใช้ป้ายดีหรือไม่ดี",
+   "facts": []
+  },
+  {
+   "id": "P-04",
+   "summary": "เกณฑ์ต้องเป็นค่าคงที่ที่ตรวจย้อนได้ และวิธีคำนวณต้องอยู่ใน repo",
+   "facts": []
+  },
+  {
+   "id": "P-05",
+   "summary": "ป้ายเดียวต่อเซลล์กว้าง 378 ม. แยกหน้าถนนใหญ่กับในซอยไม่ได้",
+   "facts": [
+    "F-11"
+   ]
+  },
+  {
+   "id": "P-06",
+   "summary": "การนับด้วยวงกลมเส้นตรงไม่บอกว่ามาถึงทำเลได้จริงแค่ไหน และยังไม่มีข้อมูลเรื่องฝั่งถนน",
+   "facts": []
+  },
+  {
+   "id": "P-07",
+   "summary": "พื้นที่ส่วนใหญ่ของประเทศไม่มีถนน การเก็บหรือคำนวณทุกเซลล์จึงสิ้นเปลือง",
+   "facts": [
+    "F-12",
+    "F-13",
+    "F-14"
+   ]
+  },
+  {
+   "id": "P-08",
+   "summary": "ยังไม่รู้ขนาดจริงเมื่อรวมถนนย่อย",
+   "facts": [
+    "F-15"
+   ]
+  },
+  {
+   "id": "P-09",
+   "summary": "พอร์ทัลมีเพดานจำนวนไฟล์ และเดโมใหม่มีงบ 250 ไฟล์",
+   "facts": [
+    "F-20"
+   ]
+  },
+  {
+   "id": "P-10",
+   "summary": "ข้อมูลที่คำนวณจาก OSM มีเงื่อนไขสัญญา ODbL และต้องไม่ปนกับข้อมูลของหน่วยงาน",
+   "facts": []
+  },
+  {
+   "id": "P-11",
+   "summary": "ชื่อ กลุ่ม และรหัสของชุดข้อมูลต้องตรงกันทุกที่",
+   "facts": []
+  },
+  {
+   "id": "P-12",
+   "summary": "สเกลสีของบางค่าต้องตรวจกับ design system ก่อนใช้",
+   "facts": []
+  },
+  {
+   "id": "P-13",
+   "summary": "ความครบของถนนใน OSM นอกเมืองยังไม่ทราบ “ไม่มีถนนในแหล่ง” จึงไม่เท่ากับไม่มีถนนจริง",
+   "facts": [
+    "F-15",
+    "F-17"
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "id": "PH-0",
+   "name": "ตั้งต้นและวัดขนาดจริง",
+   "goal": "มี repo ชีตวิจัย และตัวเลขขนาดจริงทั้งประเทศก่อนลงแรงสร้าง"
+  },
+  {
+   "id": "PH-1",
+   "name": "ชั้นข้อมูลทั่วประเทศ",
+   "goal": "ได้รุ่นข้อมูลแรกที่ทำซ้ำได้ ตรวจกับตัวอย่าง และเจ้าของรับประเภทถนน"
+  },
+  {
+   "id": "PH-2",
+   "name": "เดโมเว็บ",
+   "goal": "หน้า /roadaccessibility/ ขึ้นบนพอร์ทัลและอยู่ในเมนูทุกหน้า"
+  },
+  {
+   "id": "PH-3",
+   "name": "Yolk MCP",
+   "goal": "Yolk ตอบเรื่องการเข้าถึงด้วยค่าที่วัดได้แทนค่าคงที่"
+  },
+  {
+   "id": "PH-4",
+   "name": "ต่อยอด",
+   "goal": "งานที่ต้องมีคำตัดสินหรือข้อมูลเพิ่ม ทำทีละเรื่องเมื่อเจ้าของสั่ง"
+  }
+ ],
+ "gates": [
+  {
+   "id": "G0",
+   "phase": "PH-0",
+   "name": "รู้ขนาดจริง",
+   "requires": [
+    "RA-00",
+    "RA-01",
+    "RA-02",
+    "RA-03"
+   ],
+   "nonBlockingInPhase": [],
+   "criteria": [
+    "receipts/census.json มีจำนวนเซลล์ที่มีถนนระดับ 7–10 ทั้งประเทศ แยกชั้นถนน พร้อม SHA-256 ของไฟล์ OSM",
+    "receipts/timing.json มีเวลาคำนวณจริงของสามจังหวัด (หนาแน่น กลาง เบาบาง)",
+    "ตัดสินขอบเขต L10 ของรุ่นแรก รูปแบบไฟล์ และระดับงานของ REACH แล้วบันทึกในแท็บ 08 ของชีตวิจัย"
+   ],
+   "signoff": "Claude ตรวจตามเกณฑ์และรายงานตัวเลขให้เจ้าของ"
+  },
+  {
+   "id": "G1",
+   "phase": "PH-1",
+   "name": "รุ่นข้อมูลแรก",
+   "requires": [
+    "RA-10",
+    "RA-11",
+    "RA-12",
+    "RA-13",
+    "RA-14",
+    "RA-15",
+    "RA-16",
+    "RA-17"
+   ],
+   "nonBlockingInPhase": [],
+   "criteria": [
+    "รันซ้ำจากอินพุตเดิมได้ไฟล์ไบต์เดิม",
+    "ประเภทหน้าถนนตรงกับตัวอย่างที่คนตรวจตามเกณฑ์ที่เจ้าของรับ (ข้อเสนอ: ไม่ต่ำกว่า 90% ของตัวอย่าง)",
+    "มีตารางเทียบกับ RoadDNA ของกรุงเทพฯ ในแท็บ 12 ของชีตวิจัย",
+    "ไม่มีค่าที่ขาดข้อมูลถูกเก็บเป็นศูนย์ และผ่านงบไฟล์ 250 ไฟล์",
+    "เดินตาม OD-03 และ OD-04 ตามที่บันทึกไว้ และรายงานผลเทียบกับ RoadDNA ให้เจ้าของ"
+   ],
+   "signoff": "Claude ตรวจตามเกณฑ์และรายงานเจ้าของ · เจ้าของกลับคำเรื่องประเภทถนนและการเผยแพร่ไฟล์ได้"
+  },
+  {
+   "id": "G2",
+   "phase": "PH-2",
+   "name": "เดโมขึ้นจริง",
+   "requires": [
+    "RA-20",
+    "RA-21",
+    "RA-22",
+    "RA-23",
+    "RA-24",
+    "RA-25"
+   ],
+   "nonBlockingInPhase": [],
+   "criteria": [
+    "ตัวตรวจเดโมใหม่ของหน้ารวมผ่านทุกข้อ",
+    "ตรวจหน้าจริงไทยและอังกฤษ ที่ desktop และ 393 px",
+    "เมนูของทุกหน้าบน citymeter.pages.dev ตรงกับหน้า “ดูเดโมทั้งหมด”",
+    "จำนวนไฟล์ของพอร์ทัลยังต่ำกว่าเส้นเตือน"
+   ],
+   "signoff": "Claude ส่งรายการ pull request ทั้งชุดและผลตรวจให้เจ้าของก่อนรวมงาน"
+  },
+  {
+   "id": "G3",
+   "phase": "PH-3",
+   "name": "Yolk ใช้ค่าที่วัดได้",
+   "requires": [
+    "RA-30",
+    "RA-31",
+    "RA-32",
+    "RA-33"
+   ],
+   "nonBlockingInPhase": [],
+   "criteria": [
+    "ค่าที่ Yolk ตอบเท่ากับค่าในชุดนำเข้า 100% ที่จุดทดสอบ",
+    "สามจุดทดสอบเดิมได้ค่าการเข้าถึงต่างกันตามถนนจริง",
+    "จุดที่ไม่มีถนนในแหล่งตอบว่าไม่มีในแหล่งข้อมูล ไม่ตอบศูนย์",
+    "ค่าจากแบบจำลองมีป้ายประมาณการ"
+   ],
+   "signoff": "Claude ตรวจบนระบบจริงและรายงานเจ้าของ"
+  },
+  {
+   "id": "G4",
+   "phase": "PH-4",
+   "name": "ต่อยอด",
+   "requires": [],
+   "nonBlockingInPhase": [
+    "RA-40",
+    "RA-41",
+    "RA-42",
+    "RA-43",
+    "RA-44"
+   ],
+   "criteria": [
+    "แต่ละงานเริ่มเมื่อเจ้าของสั่งและมีข้อมูลที่งานนั้นต้องใช้"
+   ],
+   "signoff": "เจ้าของสั่งรายงาน"
+  }
+ ],
+ "tasks": [
+  {
+   "id": "RA-00",
+   "phase": "PH-0",
+   "priority": "P1",
+   "estimateDays": 0.5,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [
+    "OD-01"
+   ],
+   "title": {
+    "th": "ตั้ง repo และวางแผนนี้ไว้ใน repo (ฉบับสาธารณะ)",
+    "en": "Create the repository and put the public copy of this plan in it"
+   },
+   "problemRefs": [
+    "P-04"
+   ],
+   "dependsOn": [],
+   "surfaces": [
+    "S-DOCS"
+   ],
+   "readFirst": [
+    "montri-th/citymeter:docs/new-demo/STARTER.md",
+    "montri-th/citymeter:docs/new-demo/starter.json",
+    "montri-th/road:docs/traffic-plan/README.md"
+   ],
+   "repoPaths": [
+    "docs/access-plan/README.md",
+    "docs/access-plan/plan.json",
+    "docs/access-plan/SOURCES.md",
+    "docs/access-plan/CHANGELOG.md",
+    "AGENTS.md",
+    "README.md",
+    "LICENSE-DATA.md"
+   ],
+   "steps": [
+    "สร้าง repo สาธารณะ montri-th/roadaccessibility ตามคำสั่งให้ลงมือของเจ้าของ (12:51 น.) และขั้นของคู่มือเดโมใหม่ โดยยังไม่เปิด GitHub Pages",
+    "ให้ builder ของแผนสร้าง plan.json ฉบับสาธารณะ (ตัด facts ที่ publication = internal และข้อมูลของชีตวิจัย) ห้ามพิมพ์ JSON เอง · README.md เขียนสรุปแผนสำหรับ repo โดยไม่มีข้อค้นพบภายใน",
+    "SOURCES.md: ตารางแหล่งที่เผยแพร่ได้ พร้อม commit หรือ SHA-256 และวันที่ตรวจ · CHANGELOG.md: v1 · 2026-12-25 · ฉบับแรก",
+    "AGENTS.md: หนึ่งย่อหน้าว่างานของ repo นี้ทำตาม docs/access-plan/ และกติกาข้อมูลของ CityMETER",
+    "LICENSE-DATA.md: ข้อความที่มาของ OpenStreetMap และสัญญาของไฟล์ข้อมูลตามทางที่เลือกใน OD-04 (ODbL 1.0 · ไฟล์ของหน่วยงานแยกต่างหาก)"
+   ],
+   "acceptance": [
+    "plan.json ใน repo เท่ากับไฟล์สาธารณะของ builder ทุกไบต์ (SHA-256 ตรง)",
+    "ไม่มี fact ที่ publication = internal ใน repo",
+    "ไม่มีลิงก์ Drive หรือรหัสชีตในไฟล์ใด"
+   ],
+   "verify": [
+    "sha256sum docs/access-plan/plan.json เทียบกับไฟล์สาธารณะของ builder",
+    "grep -rnE \"docs\\.google|drive\\.google\" . --exclude-dir=.git ต้องไม่พบ"
+   ],
+   "doNot": [
+    "ห้ามแก้ plan.json ด้วยมือ",
+    "ห้ามเปิด GitHub Pages ของ repo ก่อนงาน RA-25",
+    "ห้ามใส่ข้อค้นพบจาก production หรือ Yolk ใน repo สาธารณะ"
+   ],
+   "prompt": "งานนี้คืองาน RA-00 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-00 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · งานนี้ไม่มีโค้ดของเดโม มีเฉพาะเอกสารและโครง repo · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-01",
+   "phase": "PH-0",
+   "priority": "P1",
+   "estimateDays": 0.5,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [],
+   "title": {
+    "th": "Research master และการผูกทะเบียน (ChatGPT ทำ Claude ตรวจ)",
+    "en": "Research master and registry binding (ChatGPT builds, Claude verifies)"
+   },
+   "problemRefs": [
+    "P-11"
+   ],
+   "dependsOn": [],
+   "surfaces": [
+    "S-DOCS"
+   ],
+   "readFirst": [
+    "montri-th/road:DATA_METHOD.md"
+   ],
+   "repoPaths": [
+    "(Google Sheets) CityMETER Road Accessibility Thailand — Research Master 2026-12-25",
+    "(Google Sheets) CityMETER Dataset Registry: R01_DATASETS, R07_SETUP, Datasets, R03_RELATIONS"
+   ],
+   "steps": [
+    "Claude สร้างไฟล์ตั้งต้นจากสคริปต์เดียวกับแผนนี้ และตรวจว่าไฟล์ใน Drive เท่ากับไฟล์ที่สร้างทุกช่อง",
+    "ChatGPT สร้างโฟลเดอร์ใน Hub ทำสำเนาเป็น Research Master และเพิ่มแถวในทะเบียนตามใบสั่งงาน 02-CityMETER__roadaccessibility-research-master-chatgpt-brief__v1__2026-12-25.md",
+    "รอบ 2: ChatGPT เพิ่มช่องข้อมูลเรื่องฝั่งถนนและแท็บ 18_CATCHMENT_MODULES จากไฟล์ส่วนเพิ่ม",
+    "Claude ส่งออกชีตใหม่แล้วเทียบกับไฟล์ตั้งต้นทุกช่อง และอ่านแถวของทะเบียนกลับด้วยรหัส",
+    "บันทึกผลตรวจต่อท้ายใบสั่งงานใน Drive"
+   ],
+   "acceptance": [
+    "ชีตมี 20 แท็บหลังรอบ 2 ชื่อ ลำดับ หัวคอลัมน์ และค่าเท่ากับที่สคริปต์ของแผนสร้าง",
+    "ทะเบียนมีแถว research.TH.roadaccessibility ใน R01 และ R07 และมีความสัมพันธ์ 20 รายการใน R03 ที่รหัสไม่ซ้ำ",
+    "ไม่มีแถวของชุดอื่นถูกแก้"
+   ],
+   "verify": [
+    "ส่งออกชีตเป็นไฟล์แล้วรันสคริปต์เทียบทุกช่องกับไฟล์ตั้งต้น",
+    "อ่าน R01, R07, Datasets, R03 กลับด้วยรหัสของชุดนี้"
+   ],
+   "doNot": [
+    "ห้ามรับงานจากคำรายงานของ ChatGPT โดยไม่ตรวจของจริง",
+    "ห้ามเปลี่ยนค่าที่ status = proposed เป็นยืนยัน",
+    "ห้ามแก้ชีตของชุดอื่น"
+   ],
+   "prompt": "งานนี้คืองาน RA-01 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-01 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · งานนี้เป็นงานชีต ไม่มี pull request · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "ChatGPT · Claude",
+   "state": "done"
+  },
+  {
+   "id": "RA-02",
+   "phase": "PH-0",
+   "priority": "P1",
+   "estimateDays": 1.5,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [
+    "OD-05"
+   ],
+   "title": {
+    "th": "รับไฟล์ OSM และนับขนาดจริงทั้งประเทศ",
+    "en": "OSM intake and the national census of road-touched cells"
+   },
+   "problemRefs": [
+    "P-07",
+    "P-08",
+    "P-13"
+   ],
+   "dependsOn": [
+    "RA-00"
+   ],
+   "surfaces": [
+    "S-PIPELINE"
+   ],
+   "readFirst": [
+    "montri-th/road:scripts/extract-osm-context.py",
+    "montri-th/road:DATA_METHOD.md"
+   ],
+   "repoPaths": [
+    ".github/workflows/census.yml",
+    "pipeline/requirements.txt",
+    "pipeline/01_extract.py",
+    "pipeline/02_census.py",
+    "pipeline/class_map.json",
+    "pipeline/tests/test_extract.py",
+    "receipts/census.json"
+   ],
+   "steps": [
+    "workflow census.yml: ดาวน์โหลดไฟล์รายประเทศฉบับที่มีวันที่ในชื่อ บันทึกชื่อไฟล์ วันที่ของข้อมูล ขนาด และ SHA-256",
+    "01_extract.py: อ่านแบบไหลผ่านครั้งเดียวด้วยตัวกรอง highway ตามตารางชั้นถนน (class_map.json ที่ส่งออกจากแท็บ 03) เขียนตารางเส้นแบบย่อ (ชั้น ทิศทาง ธง จุดพิกัด)",
+    "02_census.py: เดินตามเส้นทีละ 20 ม. หาเซลล์ที่ถนนแตะที่ระดับ 5–10 แยกกลุ่มชั้น (C1–C5 · C6 · S · U) รายจังหวัด และประมาณขนาดไฟล์ต่อชั้นข้อมูล",
+    "เขียน receipts/census.json และสรุปในหน้า run · ไม่ commit ไฟล์ OSM หรือไฟล์เส้น"
+   ],
+   "acceptance": [
+    "census.json มีจำนวนเซลล์ที่มีถนนระดับ 7, 8, 9, 10 ทั้งประเทศและราย 77 จังหวัด",
+    "ผลของกลุ่ม C1–C5 สอดคล้องกับขอบล่างที่วัดไว้ (ระดับ 9 ไม่น้อยกว่า 444,324 เซลล์ เมื่อใช้ขอบจังหวัดเดียวกัน)",
+    "รันซ้ำด้วยไฟล์เดิมได้ census.json เดิมทุกไบต์"
+   ],
+   "verify": [
+    "python3 -I -m pytest pipeline/tests/test_extract.py",
+    "รัน workflow census.yml แล้วเทียบ SHA-256 ของ receipts/census.json สองรอบ"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามแจกแจงพื้นที่ทั้งประเทศที่ระดับละเอียดเพื่อหาเซลล์ ให้เริ่มจากเส้นถนนเสมอ"
+   ],
+   "prompt": "งานนี้คืองาน RA-02 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-02 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ถ้าเจ้าของเลือกทางอื่นใน OD-05 ให้เปลี่ยนเฉพาะวิธีรับไฟล์ ส่วนสคริปต์เหมือนเดิม · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-03",
+   "phase": "PH-0",
+   "priority": "P1",
+   "estimateDays": 1.5,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [
+    "OD-05"
+   ],
+   "title": {
+    "th": "ลองเวลาคำนวณจริงสามจังหวัด แล้วตัดสินขอบเขตรุ่นแรก",
+    "en": "Timing spike on three provinces and the release-scope decision"
+   },
+   "problemRefs": [
+    "P-07",
+    "P-08",
+    "P-09"
+   ],
+   "dependsOn": [
+    "RA-02"
+   ],
+   "surfaces": [
+    "S-PIPELINE"
+   ],
+   "readFirst": [
+    "montri-th/road:scripts/extract-osm-context.py"
+   ],
+   "repoPaths": [
+    "pipeline/03_timing.py",
+    "receipts/timing.json",
+    "docs/access-plan/CHANGELOG.md"
+   ],
+   "steps": [
+    "เลือกกรุงเทพมหานคร ขอนแก่น และแม่ฮ่องสอน เป็นตัวแทนหนาแน่น กลาง และเบาบาง",
+    "จับเวลาและหน่วยความจำของ: สร้างโครงข่าย ย่อโครงข่าย งานผ่านเดียวทั้งโครงข่าย และการไปถึงตามถนนรัศมี 1, 3, 5 กม. ด้วย scipy.sparse.csgraph.dijkstra แบบมี limit",
+    "ประมาณเวลาทั้งประเทศจากจำนวนเซลล์ใน census.json แล้วเสนอ: ขอบเขต L10 รุ่นแรก รูปแบบไฟล์รายจังหวัด และระดับงานของ REACH",
+    "บันทึกข้อเสนอและตัวเลขใน CHANGELOG.md และส่งให้ ChatGPT ลงแท็บ 08 ของชีตวิจัย"
+   ],
+   "acceptance": [
+    "timing.json มีเวลาและหน่วยความจำของทุกขั้น สำหรับสามจังหวัด",
+    "มีข้อเสนอขอบเขตรุ่นแรกเป็นตัวเลข ไม่ใช่คำบรรยาย",
+    "ถ้าเวลาทั้งประเทศเกินขีดของงานบนคลาวด์ ให้เสนอทางลด ไม่เดินต่อเงียบ ๆ"
+   ],
+   "verify": [
+    "รัน pipeline/03_timing.py สองรอบแล้วดูว่าเวลาอยู่ในช่วงเดียวกัน"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามเขียนตัวคำนวณระยะเองก่อนลองไลบรารีที่คอมไพล์แล้ว"
+   ],
+   "prompt": "งานนี้คืองาน RA-03 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-03 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · งานนี้เป็นการวัดเพื่อตัดสินใจ ไม่สร้างไฟล์ข้อมูลของเดโม · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-10",
+   "phase": "PH-1",
+   "priority": "P1",
+   "estimateDays": 2,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [],
+   "title": {
+    "th": "สร้างโครงข่ายถนนที่ใช้คำนวณ และตรวจคุณภาพ",
+    "en": "Build the routable graph and its quality checks"
+   },
+   "problemRefs": [
+    "P-04",
+    "P-13"
+   ],
+   "dependsOn": [
+    "RA-02"
+   ],
+   "surfaces": [
+    "S-PIPELINE"
+   ],
+   "readFirst": [
+    "montri-th/road:scripts/extract-osm-context.py"
+   ],
+   "repoPaths": [
+    "pipeline/10_graph.py",
+    "pipeline/tests/test_graph.py",
+    "receipts/graph-qa.json"
+   ],
+   "steps": [
+    "สร้างโครงข่ายมีทิศทางจากตารางเส้น รายจังหวัดพร้อมแนวกันชน 5,000 ม.",
+    "ย่อจุดที่มีสองทาง (เก็บความยาวรวม) และรวมจุดตัดที่ห่างกันไม่เกินค่าในชีตวิจัยเป็นทางแยกเดียว",
+    "ตรวจคุณภาพ: ส่วนที่ไม่เชื่อมกับโครงข่ายใหญ่ ส่วนที่เข้าได้แต่ออกไม่ได้เพราะทิศทาง และปลายเส้นที่ขอบข้อมูล เขียน receipts/graph-qa.json",
+    "ทดสอบด้วยโครงข่ายจำลองขนาดเล็กที่รู้คำตอบ (ตาราง ก้างปลา วงเวียน ทางคู่)"
+   ],
+   "acceptance": [
+    "ผลรวมความยาวหลังย่อเท่ากับก่อนย่อ (คลาดไม่เกิน 0.1%)",
+    "graph-qa.json บอกจำนวนและความยาวของส่วนที่มีปัญหาทิศทางรายจังหวัด",
+    "ทดสอบโครงข่ายจำลองผ่านทั้งหมด"
+   ],
+   "verify": [
+    "python3 -I -m pytest pipeline/tests/test_graph.py"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามแก้ข้อมูลถนนให้เชื่อมกันเอง ให้รายงานเป็นปัญหาของแหล่ง"
+   ],
+   "prompt": "งานนี้คืองาน RA-10 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-10 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · โครงข่ายเป็นไฟล์ชั่วคราวของงานคำนวณ ไม่เข้า repo · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-11",
+   "phase": "PH-1",
+   "priority": "P1",
+   "estimateDays": 1,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [],
+   "title": {
+    "th": "ดัชนีมีถนนและระยะถึงถนน",
+    "en": "Occupancy and distance-to-road index"
+   },
+   "problemRefs": [
+    "P-07",
+    "P-13"
+   ],
+   "dependsOn": [
+    "RA-10"
+   ],
+   "surfaces": [
+    "S-PIPELINE",
+    "S-RELEASE"
+   ],
+   "readFirst": [
+    "montri-th/road:data/provinces.geojson"
+   ],
+   "repoPaths": [
+    "pipeline/11_index.py",
+    "pipeline/tests/test_index.py",
+    "data/occupancy.bin",
+    "data/overview.bin"
+   ],
+   "steps": [
+    "จากเซลล์ที่ถนนแตะ สร้างสถานะรายเซลล์ที่ระดับ 5–8: road · service_or_track_only · no_road_in_source · outside",
+    "หาจำนวนวงเซลล์ระดับ 8 ถึงเซลล์ที่มีถนน และถึงเซลล์ที่มีถนนสายหลัก ด้วยการกระจายจากหลายต้นทางบนตารางเซลล์",
+    "สรุประดับ 7: ความยาวถนนแยกชั้นของเซลล์ที่มีถนน",
+    "เขียนเป็นไฟล์เดียวต่อชนิด พร้อมหัวไฟล์ที่บอกรุ่น วันที่ของ OSM และ SHA-256 ของอินพุต"
+   ],
+   "acceptance": [
+    "เซลล์ที่ไม่มีถนนไม่ถูกเก็บเป็นระเบียนรายเซลล์ที่ระดับ 9 หรือ 10",
+    "จุดในทะเลหรือนอกประเทศได้ outside ไม่ใช่ no_road_in_source",
+    "ขนาดไฟล์ทั้งสองรวมกันไม่เกิน 2 MiB หลังบีบอัด (ข้อเสนอ ปรับได้ที่ด่าน G0)"
+   ],
+   "verify": [
+    "python3 -I -m pytest pipeline/tests/test_index.py"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ"
+   ],
+   "prompt": "งานนี้คืองาน RA-11 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-11 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ระยะในงานนี้นับตามตารางเซลล์ ไม่ใช่ระยะตามถนน ต้องเขียนป้ายให้ชัด · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-12",
+   "phase": "PH-1",
+   "priority": "P1",
+   "estimateDays": 3,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [],
+   "title": {
+    "th": "ชั้นหน้าถนน (L10)",
+    "en": "Frontage layer (L10)"
+   },
+   "problemRefs": [
+    "P-05",
+    "P-06"
+   ],
+   "dependsOn": [
+    "RA-10"
+   ],
+   "surfaces": [
+    "S-PIPELINE"
+   ],
+   "readFirst": [
+    "AGENTS.md"
+   ],
+   "repoPaths": [
+    "pipeline/12_frontage.py",
+    "pipeline/tests/test_frontage.py"
+   ],
+   "steps": [
+    "จัดประเภทหน้าถนน F1–F7 ของทุกเซลล์ระดับ 10 ที่ถนนแตะ ตามตารางในแท็บ 04 และเก็บบิตของทุกประเภทที่แตะ",
+    "ระยะตามถนนถึงถนนสายหลัก และถึงทางขึ้นลงทางควบคุมการเข้าออก ด้วยการคำนวณจากหลายต้นทางรอบเดียว",
+    "หากิ่งตันด้วยการตัดปลายซ้ำ และหากลุ่มถนนทางเข้าเดียวด้วยการหาช่วงถนนที่เป็นคอขวด (bridge) พร้อมความยาวถนนหลังคอขวด",
+    "ธงทางคู่หรือเดินรถทางเดียวของถนนสายหลัก แนวกลางและทิศของถนนทางคู่ (ใช้บอกว่าจุดอยู่ฝั่งใด) ระยะถึงทางแยกถัดไป และรหัสช่วงทางที่มีการนับรถจากชุด Road"
+   ],
+   "acceptance": [
+    "ทุกเซลล์ระดับ 10 ที่ถนนแตะมีประเภทหน้าถนนหนึ่งค่า",
+    "หมู่บ้านจำลองประตูเดียวที่ถนนข้างในเป็นวงได้ single_entrance = ใช่",
+    "เซลล์ที่มีทั้งถนนใหญ่และปากซอยได้ประเภทของถนนใหญ่ และบิตของทั้งสอง",
+    "จุดทดสอบสองฝั่งของถนนทางคู่ได้ทิศของรถที่เข้าถึงได้ตรงข้ามกัน ตามกติกาขับชิดซ้าย"
+   ],
+   "verify": [
+    "python3 -I -m pytest pipeline/tests/test_frontage.py"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามประมาณจำนวนรถจากชั้นถนน"
+   ],
+   "prompt": "งานนี้คืองาน RA-12 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-12 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ใช้ค่าตั้งจากไฟล์ที่ส่งออกจากแท็บ 08 เท่านั้น · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-13",
+   "phase": "PH-1",
+   "priority": "P1",
+   "estimateDays": 2,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [
+    "OD-03"
+   ],
+   "title": {
+    "th": "ชั้นย่านถนน (L9): ค่าของเซลล์ ค่าของหน้าต่าง แกน T และ P และประเภท",
+    "en": "Fabric layer (L9): own values, window values, T and P levels, types"
+   },
+   "problemRefs": [
+    "P-02",
+    "P-03",
+    "P-04"
+   ],
+   "dependsOn": [
+    "RA-10"
+   ],
+   "surfaces": [
+    "S-PIPELINE"
+   ],
+   "readFirst": [
+    "AGENTS.md"
+   ],
+   "repoPaths": [
+    "pipeline/13_fabric.py",
+    "pipeline/tests/test_fabric.py"
+   ],
+   "steps": [
+    "ค่าของเซลล์เอง: ความยาวแยกชั้น ทางแยกสามทางและสี่ทางขึ้นไป ปลายตัน",
+    "ค่าของหน้าต่าง (เซลล์และ 6 เซลล์รอบ): ทางแยกต่อ ตร.กม. สัดส่วนปลายตัน สัดส่วนสี่แยก ความยาวถนนต่อ ตร.กม. ทางออกจากย่าน",
+    "จัดระดับ T0–T3 และ P0–P3 ตามแท็บ 05 แล้วให้ประเภท FT1–FT8 ตามแท็บ 06 พร้อมธงทางแยกหลักและทางควบคุมการเข้าออก",
+    "ทดสอบว่าทุกคู่ T × P ได้ประเภทเดียว และค่าของเซลล์เองรวมกันได้เท่ายอดรายจังหวัด"
+   ],
+   "acceptance": [
+    "ทุกเซลล์ระดับ 9 ที่ถนนแตะมีประเภทหนึ่งค่า ไม่มีประเภท “ไม่แน่ใจ” หรือ “ผสม”",
+    "ไม่มีช่องดีหรือไม่ดีในผลลัพธ์",
+    "ผลรวมความยาวรายจังหวัดจากเซลล์เท่ากับความยาวในตารางเส้น (คลาดไม่เกิน 0.5%)"
+   ],
+   "verify": [
+    "python3 -I -m pytest pipeline/tests/test_fabric.py"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามใช้เปอร์เซ็นไทล์ของรุ่นข้อมูลเป็นเกณฑ์ เกณฑ์ต้องเป็นค่าคงที่จากชีตวิจัย",
+    "ห้ามใส่ป้ายทำเลดีหรือไม่ดี"
+   ],
+   "prompt": "งานนี้คืองาน RA-13 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-13 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ถ้าเจ้าของไม่รับระบบสองแกน (OD-03) ให้หยุดก่อนงานนี้ · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-14",
+   "phase": "PH-1",
+   "priority": "P1",
+   "estimateDays": 2,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [
+    "OD-03"
+   ],
+   "title": {
+    "th": "ปรับเกณฑ์ครั้งเดียว ตรวจกับตัวอย่าง และเทียบกับ RoadDNA ของกรุงเทพฯ",
+    "en": "One-off calibration, sample check and Bangkok parity"
+   },
+   "problemRefs": [
+    "P-02",
+    "P-04",
+    "P-13"
+   ],
+   "dependsOn": [
+    "RA-01",
+    "RA-12",
+    "RA-13"
+   ],
+   "surfaces": [
+    "S-PIPELINE"
+   ],
+   "readFirst": [
+    "AGENTS.md"
+   ],
+   "repoPaths": [
+    "pipeline/14_calibrate.py",
+    "receipts/calibration.json",
+    "receipts/bangkok-parity.json"
+   ],
+   "steps": [
+    "ให้ ChatGPT เก็บตัวอย่างตรวจ 120 จุดลงแท็บ 13 (เมืองใหญ่ ชานเมือง เมืองรอง ชนบท ห่างไกล) โดยดูภาพถ่ายและแผนที่ บอกประเภทหน้าถนนที่คาดและหลักฐาน",
+    "ดูการแจกแจงของค่าแกน P ทั้งประเทศ แล้วเสนอเกณฑ์ชุดสุดท้ายหนึ่งครั้ง พร้อมเหตุผลและจำนวนเซลล์ที่เปลี่ยนประเภท",
+    "เทียบประเภทหน้าถนนกับตัวอย่าง และทำตารางไขว้ประเภทใหม่กับประเภทของ RoadDNA ในกรุงเทพฯ (ถ้าได้ผลรายเซลล์จากทีม production) หรือเทียบสัดส่วนรวมถ้าไม่ได้",
+    "เมื่อเจ้าของรับ ให้ ChatGPT ล็อกเกณฑ์ในแท็บ 05 และ 08 เป็น status = locked พร้อมวันที่ และลงผลในแท็บ 12"
+   ],
+   "acceptance": [
+    "มีผลเทียบตัวอย่างเป็นตาราง: ตรง ไม่ตรง และเหตุผลที่ไม่ตรง",
+    "เกณฑ์หลังล็อกมีรุ่นและวันที่ และโค้ดอ่านจากไฟล์ที่ส่งออกจากชีต",
+    "ตารางเทียบกรุงเทพฯ ระบุชัดว่าเป็นการเทียบรายเซลล์หรือสัดส่วนรวม"
+   ],
+   "verify": [
+    "รัน pipeline/14_calibrate.py แล้วเทียบ receipts/calibration.json กับแท็บ 05 และ 08 ที่ส่งออกจากชีต"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามปรับเกณฑ์ซ้ำหลังล็อกโดยไม่ออกรุ่นเกณฑ์ใหม่",
+    "ห้ามเรียกผลเทียบสัดส่วนรวมว่าเป็นการเทียบรายเซลล์"
+   ],
+   "prompt": "งานนี้คืองาน RA-14 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-14 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · งานนี้จบด้วยการขอเจ้าของลงนามประเภทถนน · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude · ChatGPT",
+   "state": "planned"
+  },
+  {
+   "id": "RA-15",
+   "phase": "PH-1",
+   "priority": "P1",
+   "estimateDays": 3,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [],
+   "title": {
+    "th": "การไปถึงตามถนน (REACH)",
+    "en": "Network reach"
+   },
+   "problemRefs": [
+    "P-06",
+    "P-07"
+   ],
+   "dependsOn": [
+    "RA-03",
+    "RA-10"
+   ],
+   "surfaces": [
+    "S-PIPELINE"
+   ],
+   "readFirst": [
+    "montri-th/citymeter:docs/new-demo/STARTER.md"
+   ],
+   "repoPaths": [
+    "pipeline/15_reach.py",
+    "pipeline/tests/test_reach.py"
+   ],
+   "steps": [
+    "สำหรับเซลล์ระดับ 9 ที่มีถนน หาส่วนของเซลล์ที่มีถนนในวงรัศมี 1, 3, 5 กม. ที่ขับมาถึงได้ภายในระยะตามถนนเท่ารัศมี แบบคิดทิศทาง และแบบไม่คิดทิศทาง",
+    "แยกผลรัศมี 1 กม. เป็นหกทิศ และคำนวณดัชนีอ้อมรัศมี 3 กม.",
+    "เซลล์ที่มีถนนสายหลักแบบทางคู่: คิดแยกสองฝั่งโดยรถต้องมาถึงบนฝั่งนั้น และเก็บผลต่างของสองฝั่ง",
+    "ทำพื้นที่นำร่องก่อน (กรุงเทพมหานครและอีกสองจังหวัดจากงาน RA-03) แล้วขยายตามระดับงานที่ตัดสินที่ด่าน G0 เซลล์ที่ยังไม่คำนวณให้สถานะ not_yet",
+    "ทดสอบกับโครงข่ายจำลอง: ตารางสมบูรณ์ต้องได้ใกล้ 64% และโครงข่ายที่มีแม่น้ำกั้นต้องเห็นทิศที่ถูกตัด"
+   ],
+   "acceptance": [
+    "ทุกเซลล์ที่คำนวณมีสถานะ และเซลล์ที่มีเซลล์เป้าหมายน้อยกว่าค่าในชีตได้ few_targets",
+    "ค่าของตารางจำลองอยู่ในช่วง 60–67%",
+    "เวลารวมไม่เกินที่ประมาณไว้ใน timing.json เกิน 50%"
+   ],
+   "verify": [
+    "python3 -I -m pytest pipeline/tests/test_reach.py"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามเรียกค่านี้ว่าเวลาเดินทางหรือจำนวนลูกค้า",
+    "ห้ามคำนวณเซลล์ที่ไม่มีถนน",
+    "ห้ามเรียกค่าที่แยกฝั่งว่ายอดรถรายฝั่ง"
+   ],
+   "prompt": "งานนี้คืองาน RA-15 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-15 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ระยะเส้นตรงใช้สูตรและรัศมีโลกเดียวกับ Yolk (6,371,008.8 ม.) · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-16",
+   "phase": "PH-1",
+   "priority": "P2",
+   "estimateDays": 1.5,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [],
+   "title": {
+    "th": "ธงความครบของแหล่ง และสรุปรายเขตปกครอง",
+    "en": "Source-coverage flags and area roll-ups"
+   },
+   "problemRefs": [
+    "P-13"
+   ],
+   "dependsOn": [
+    "RA-13"
+   ],
+   "surfaces": [
+    "S-PIPELINE",
+    "S-RELEASE"
+   ],
+   "readFirst": [
+    "montri-th/road:data/road.json",
+    "montri-th/road:DATA_METHOD.md"
+   ],
+   "repoPaths": [
+    "pipeline/16_coverage_rollup.py",
+    "pipeline/tests/test_rollup.py",
+    "data/areas/provinces.json"
+   ],
+   "steps": [
+    "ธงเซลล์ที่มีแนวของ ทล. ทช. หรือทางพิเศษจากชุด Road แต่ไม่มีถนน OSM ภายในระยะที่กำหนด",
+    "อัตราส่วนความยาว OSM ต่อความยาวทางการรายจังหวัด เฉพาะชั้นที่นิยามใกล้กัน พร้อมหมายเหตุนิยาม",
+    "สรุปรายจังหวัด อำเภอ และตำบล จากค่าของเซลล์เองเท่านั้น: จำนวนเซลล์แยกสถานะ ความยาวแยกชั้น สัดส่วนประเภทย่านถนน"
+   ],
+   "acceptance": [
+    "ผลรวมรายอำเภอเท่ากับรายจังหวัด",
+    "ไม่มีค่าของหน้าต่างถูกนำมารวม",
+    "อัตราส่วนความยาวมีป้าย Benchmark interpretation และระบุ 77 จังหวัดเป็นกลุ่มเทียบ"
+   ],
+   "verify": [
+    "python3 -I -m pytest pipeline/tests/test_rollup.py"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามเรียกอัตราส่วนความยาวว่าความครบของข้อมูล"
+   ],
+   "prompt": "งานนี้คืองาน RA-16 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-16 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ขอบเขตปกครองใช้ชุดเดียวกับเดโม Administrative Area และระบุรุ่นของขอบ · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-17",
+   "phase": "PH-1",
+   "priority": "P1",
+   "estimateDays": 2,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [
+    "OD-04"
+   ],
+   "title": {
+    "th": "ตัวแพ็กรุ่นข้อมูล manifest และการตรวจงบไฟล์",
+    "en": "Release packer, manifest and file-budget check"
+   },
+   "problemRefs": [
+    "P-09",
+    "P-10"
+   ],
+   "dependsOn": [
+    "RA-11",
+    "RA-12",
+    "RA-13",
+    "RA-15",
+    "RA-16"
+   ],
+   "surfaces": [
+    "S-PIPELINE",
+    "S-RELEASE"
+   ],
+   "readFirst": [
+    "montri-th/citymeter:docs/new-demo/starter.json",
+    "montri-th/citymeter:scripts/check-new-demo.mjs"
+   ],
+   "repoPaths": [
+    "pipeline/17_pack.py",
+    "pipeline/tests/test_pack.py",
+    "data/index.json",
+    "data/cells/README.md",
+    "receipts/release.json",
+    "scripts/build-data.py"
+   ],
+   "steps": [
+    "แพ็กรายจังหวัด: เซลล์เรียงตามลำดับลูกภายในเซลล์แม่ระดับ 5 เก็บลำดับลูกเป็นเลข 16 บิต และเก็บแต่ละช่องเป็นแถวข้อมูลชนิดเดียวกัน",
+    "data/index.json: รุ่น วันที่ของ OSM รายชื่อไฟล์ ขนาด SHA-256 จำนวนเซลล์ต่อชั้น และข้อความสัญญาอนุญาต",
+    "แยกไฟล์ที่มาจาก OSM ออกจากค่าที่อ้างชุด Road (ตาม OD-04)",
+    "ทดสอบ: แพ็กแล้วอ่านกลับได้ค่าเดิมทุกเซลล์ รันซ้ำได้ไบต์เดิม และนับไฟล์แบบพอร์ทัลไม่เกิน 250",
+    "ส่งแถวรุ่นข้อมูลให้ ChatGPT ลงแท็บ 10 ของชีตวิจัย"
+   ],
+   "acceptance": [
+    "อ่านกลับได้ค่าเดิม 100%",
+    "ทุกไฟล์ไม่เกิน 25 MiB และจำนวนไฟล์ของ repo นับแบบพอร์ทัลไม่เกิน 250",
+    "receipts/release.json มี SHA-256 ของทุกไฟล์และของอินพุต"
+   ],
+   "verify": [
+    "python3 -I -m pytest pipeline/tests/test_pack.py",
+    "node <hub>/scripts/check-new-demo.mjs . --family administrativearea (ดูบรรทัด budget)"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามปนค่าของหน่วยงานในไฟล์ที่มาจาก OSM",
+    "ห้ามเกินงบไฟล์โดยไม่ถามเจ้าของ"
+   ],
+   "prompt": "งานนี้คืองาน RA-17 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-17 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ถ้าเจ้าของไม่ให้เผยแพร่ไฟล์รายเซลล์ (OD-04) ให้แพ็กเฉพาะสรุปรายพื้นที่และภาพรวม · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-20",
+   "phase": "PH-2",
+   "priority": "P1",
+   "estimateDays": 1,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [
+    "OD-01",
+    "OD-06"
+   ],
+   "title": {
+    "th": "โครงเดโมจากต้นแบบของครอบครัว",
+    "en": "Scaffold the demo from the family template"
+   },
+   "problemRefs": [
+    "P-09",
+    "P-11"
+   ],
+   "dependsOn": [
+    "RA-00"
+   ],
+   "surfaces": [
+    "S-DEMO",
+    "S-FAMILY"
+   ],
+   "readFirst": [
+    "montri-th/citymeter:docs/new-demo/STARTER.md",
+    "montri-th/citymeter:docs/new-demo/starter.json",
+    "montri-th/administrativearea:AGENTS.md",
+    "montri-th/administrativearea:js/shell/manifest.json"
+   ],
+   "repoPaths": [
+    "index.html",
+    "package.json",
+    "design-intent.json",
+    "site.webmanifest",
+    "llms.txt",
+    "navigation.css",
+    "trend.css",
+    "js/shell/manifest.json",
+    "js/trend-view.js",
+    "tests/shell.test.js",
+    "tests/trend-view.test.js",
+    "handoff/product-brief.json"
+   ],
+   "steps": [
+    "ทำตามขั้นของคู่มือเดโมใหม่ 1.2.0 จากต้นแบบ “เขตปกครอง” ที่ commit ซึ่งคู่มือปักไว้ (ถ้าคู่มือขึ้นรุ่นใหม่ให้ใช้ตามคู่มือ)",
+    "ตั้งตัวตนของเดโม: รหัสผลิตภัณฑ์ citymeter-roadaccessibility ชื่อ ภาษา ไทยและอังกฤษ รุ่น 0.1.0",
+    "คัดไฟล์ชุดกลางรุ่นล่าสุดของครอบครัวมาทั้งชุด ไม่แก้",
+    "ลบข้อมูลและโค้ดเฉพาะของต้นแบบที่ไม่ใช้ ให้หน้าเปิดได้พร้อมสถานะ “ยังไม่มีข้อมูล”"
+   ],
+   "acceptance": [
+    "npm test ผ่าน",
+    "ตัวตรวจเดโมใหม่ผ่านข้อ files, shell, languages, versions, identity",
+    "หน้าเปิดได้ทั้งไทยและอังกฤษโดยไม่มีข้อผิดพลาดในคอนโซล"
+   ],
+   "verify": [
+    "npm test",
+    "node <hub>/scripts/check-new-demo.mjs . --family administrativearea"
+   ],
+   "doNot": [
+    "ห้ามแก้ไฟล์ใน js/shell/ ใน repo นี้ที่เดียว",
+    "ห้ามใส่ลิงก์ Google Drive รหัสชีต หรือ path ในเครื่องในไฟล์ของ repo",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ"
+   ],
+   "prompt": "งานนี้คืองาน RA-20 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-20 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ยังไม่ต่อข้อมูลจริงในงานนี้ · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-21",
+   "phase": "PH-2",
+   "priority": "P1",
+   "estimateDays": 3,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [
+    "OD-03"
+   ],
+   "title": {
+    "th": "แผนที่: สามระดับตามการซูม สถานะของค่า และคำอธิบายสัญลักษณ์แบบสองแกน",
+    "en": "Map: three zoom levels, value states and a two-axis legend"
+   },
+   "problemRefs": [
+    "P-05",
+    "P-07",
+    "P-12"
+   ],
+   "dependsOn": [
+    "RA-17",
+    "RA-20"
+   ],
+   "surfaces": [
+    "S-DEMO"
+   ],
+   "readFirst": [
+    "montri-th/road:js/map-style.js",
+    "montri-th/road:js/shell/vendors.js"
+   ],
+   "repoPaths": [
+    "js/cells.js",
+    "js/h3-loader.js",
+    "js/map-layers.js",
+    "js/legend.js",
+    "js/scales.js",
+    "tests/cells.test.js",
+    "tests/scales.test.js"
+   ],
+   "steps": [
+    "ตัวอ่านไฟล์แพ็ก และตัวโหลดไลบรารี H3 แบบปักรุ่นพร้อมค่า integrity ตามแบบตัวโหลดของชุดกลาง",
+    "แสดง L7 ที่ระดับประเทศ L9 เมื่อเลือกจังหวัด และ L10 เมื่อซูมถึงระดับถนน โหลดเฉพาะจังหวัดที่ดู",
+    "เซลล์ที่ไม่มีถนนในแหล่งไม่ระบายสี มีปุ่มเปิดชั้น “ไม่มีถนนในแหล่งข้อมูล” เป็นลาย เพื่อให้ต่างจากค่าศูนย์",
+    "คำอธิบายสัญลักษณ์เป็นตาราง T × P ที่กดเลือกประเภทได้ สีและลายตาม LDS โดยตรวจรหัสสเกลจากไฟล์ LDS ก่อนใช้ ช่องที่ยัง pending_lds_check ให้แสดงเป็นตัวเลข",
+    "ถนนจริงมาจากแผนที่ฐานของครอบครัว ไม่เก็บเส้นถนนในเดโม"
+   ],
+   "acceptance": [
+    "โหลดครั้งแรกไม่เกิน 1.5 MiB ไม่นับแผนที่ฐาน",
+    "สลับไทยและอังกฤษแล้วคำอธิบายสัญลักษณ์ครบ",
+    "ทดสอบค่าสีเทียบกับ LDS ผ่าน และไม่มีสูตรสีสำหรับโหมดมืด"
+   ],
+   "verify": [
+    "npm test",
+    "ตรวจหน้าด้วยเบราว์เซอร์ที่ desktop และ 393 px ทั้งโหมดสว่างและมืด"
+   ],
+   "doNot": [
+    "ห้ามแก้ไฟล์ใน js/shell/ ใน repo นี้ที่เดียว",
+    "ห้ามใส่ลิงก์ Google Drive รหัสชีต หรือ path ในเครื่องในไฟล์ของ repo",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามเดารหัสสีหรือสเกล",
+    "ห้ามใช้แถบสีด้านซ้ายหรือวงเล็บตกแต่ง"
+   ],
+   "prompt": "งานนี้คืองาน RA-21 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-21 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ใช้สเกล 41 ค่าของ LDS กับค่าต่อเนื่องทุกตัว · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-22",
+   "phase": "PH-2",
+   "priority": "P1",
+   "estimateDays": 2,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [
+    "OD-07"
+   ],
+   "title": {
+    "th": "แผงคำตอบของทำเล และตารางอ่านแทนแผนที่",
+    "en": "Site answer panel and the non-map reading"
+   },
+   "problemRefs": [
+    "P-05",
+    "P-06"
+   ],
+   "dependsOn": [
+    "RA-21"
+   ],
+   "surfaces": [
+    "S-DEMO"
+   ],
+   "readFirst": [
+    "montri-th/administrativearea:PRODUCT_STATEMENT.md"
+   ],
+   "repoPaths": [
+    "js/panel.js",
+    "js/site-card.js",
+    "js/lang-en.js",
+    "tests/panel.test.js"
+   ],
+   "steps": [
+    "เมื่อเลือกจุดหรือเซลล์ แสดงคำตอบสามบรรทัด: ติดถนนแบบไหน · ออกได้กี่ทางและลึกแค่ไหน · วงรัศมี 1, 3, 5 กม. ไปถึงได้กี่ส่วนและด้านไหนถูกตัด",
+    "ทุกตัวเลขมีป้าย dataset · source · date · boundary และป้ายหลักฐาน ค่าจากแบบจำลองเขียนว่าประมาณการ",
+    "ค่าการไปถึงแสดงคู่กับค่าเทียบของโครงข่ายแบบตาราง (ราว 64%) และกลุ่มเทียบที่ระบุขนาด",
+    "ตารางรายเซลล์และรายพื้นที่ที่อ่านได้ด้วยโปรแกรมอ่านหน้าจอ และใช้คีย์บอร์ดได้ครบ"
+   ],
+   "acceptance": [
+    "ไม่มีตัวเลขใดที่ขาดหนึ่งในสี่ป้าย",
+    "เซลล์ที่ไม่มีถนนในแหล่งแสดงข้อความสถานะและระยะโดยประมาณถึงถนน ไม่แสดงศูนย์",
+    "ภาษาอังกฤษไม่มีข้อความไทยค้าง"
+   ],
+   "verify": [
+    "npm test",
+    "ตรวจหน้าด้วยเบราว์เซอร์ทั้งสองภาษา"
+   ],
+   "doNot": [
+    "ห้ามแก้ไฟล์ใน js/shell/ ใน repo นี้ที่เดียว",
+    "ห้ามใส่ลิงก์ Google Drive รหัสชีต หรือ path ในเครื่องในไฟล์ของ repo",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามใช้คำว่าทำเลดีหรือไม่ดี",
+    "ห้ามแปลงค่าการไปถึงเป็นจำนวนลูกค้าหรือรายได้"
+   ],
+   "prompt": "งานนี้คืองาน RA-22 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-22 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ข้อความไทยต้องเป็นภาษาที่คนไม่ใช่สายเทคนิคอ่านเข้าใจ · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-23",
+   "phase": "PH-2",
+   "priority": "P2",
+   "estimateDays": 1.5,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [],
+   "title": {
+    "th": "ไล่ระดับพื้นที่ ลิงก์ตรง และแผงแนวโน้มตามคู่มือ",
+    "en": "Area drill-down, deep links and the trend panel"
+   },
+   "problemRefs": [
+    "P-09"
+   ],
+   "dependsOn": [
+    "RA-21"
+   ],
+   "surfaces": [
+    "S-DEMO"
+   ],
+   "readFirst": [
+    "montri-th/citymeter:docs/new-demo/STARTER.md",
+    "montri-th/citymeter:scripts/check-trend.mjs",
+    "montri-th/administrativearea:js/trend-view.js"
+   ],
+   "repoPaths": [
+    "js/breadcrumb.js",
+    "js/app.js",
+    "data/area-index.json",
+    "tests/navigation.test.js"
+   ],
+   "steps": [
+    "ไล่ระดับประเทศ จังหวัด อำเภอ ตำบล และเซลล์ พร้อมที่อยู่เว็บที่เปิดซ้ำได้ และรับพิกัดที่วางมา",
+    "แผงแนวโน้มอ่านชุดบริบทของพื้นที่จากเดโม Administrative Area ตามคู่มือ",
+    "ชุดเวลาของชุดนี้เอง: ไม่มีในรุ่น 0.1.0 เพราะมีภาพถ่ายข้อมูลรอบเดียว แสดงข้อความว่ายังไม่มี"
+   ],
+   "acceptance": [
+    "ตัวตรวจแนวโน้มของหน้ารวมผ่าน",
+    "ที่อยู่เว็บของเซลล์เปิดแล้วได้เซลล์เดิม",
+    "ไม่มีกราฟแนวโน้มของชุดนี้เองในรุ่นแรก"
+   ],
+   "verify": [
+    "npm test",
+    "node <hub>/scripts/check-trend.mjs data/trend/*.json --areas data/area-index.json"
+   ],
+   "doNot": [
+    "ห้ามแก้ไฟล์ใน js/shell/ ใน repo นี้ที่เดียว",
+    "ห้ามใส่ลิงก์ Google Drive รหัสชีต หรือ path ในเครื่องในไฟล์ของ repo",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามสร้างประวัติย้อนหลังจากไฟล์ OSM เก่าแล้วเรียกว่าถนนเพิ่มขึ้น เพราะการเพิ่มในแผนที่ไม่เท่ากับการสร้างถนนจริง"
+   ],
+   "prompt": "งานนี้คืองาน RA-23 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-23 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ทำตามกติกาแผงแนวโน้มของคู่มือเดโมใหม่ · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-24",
+   "phase": "PH-2",
+   "priority": "P1",
+   "estimateDays": 1.5,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [
+    "OD-07"
+   ],
+   "title": {
+    "th": "เอกสารของเดโมและชุดตรวจ",
+    "en": "Demo documents and checks"
+   },
+   "problemRefs": [
+    "P-03",
+    "P-10"
+   ],
+   "dependsOn": [
+    "RA-22",
+    "RA-23"
+   ],
+   "surfaces": [
+    "S-DEMO",
+    "S-DOCS"
+   ],
+   "readFirst": [
+    "montri-th/road:PRODUCT_STATEMENT.md",
+    "montri-th/road:DATA_METHOD.md",
+    "montri-th/citymeter:scripts/check-new-demo.mjs"
+   ],
+   "repoPaths": [
+    "PRODUCT_STATEMENT.md",
+    "DATA_METHOD.md",
+    "AGENTS.md",
+    "README.md",
+    "handoff/product-brief.json",
+    "tests/data.test.js"
+   ],
+   "steps": [
+    "PRODUCT_STATEMENT.md จากร่างในแผนนี้ ปรับตัวเลขเป็นของรุ่นข้อมูลจริง และเปลี่ยนคำว่าแผนเป็นมีแล้วเฉพาะข้อที่ตรวจบนหน้าจริงแล้ว",
+    "DATA_METHOD.md: แหล่งและรุ่น หน่วยนับ ตารางชั้นถนน กติกาประเภท สถานะของค่า สิ่งที่ข้อมูลไม่ได้พิสูจน์ และสัญญาอนุญาต",
+    "ชุดตรวจข้อมูล: ไม่มีลิงก์ Drive ไม่มีศูนย์แทนค่าว่าง ทุกไฟล์ตรง SHA-256 ใน index.json",
+    "handoff/product-brief.json ตามแบบของครอบครัว"
+   ],
+   "acceptance": [
+    "ตัวตรวจเดโมใหม่ผ่านทุกข้อรวมงบไฟล์",
+    "ไม่มีข้อความที่อ้างความสามารถซึ่งยังไม่มีบนหน้าจริง",
+    "เอกสารไทยอ่านรู้เรื่องโดยไม่ต้องรู้ศัพท์เทคนิค"
+   ],
+   "verify": [
+    "npm test",
+    "node <hub>/scripts/check-new-demo.mjs . --family administrativearea"
+   ],
+   "doNot": [
+    "ห้ามแก้ไฟล์ใน js/shell/ ใน repo นี้ที่เดียว",
+    "ห้ามใส่ลิงก์ Google Drive รหัสชีต หรือ path ในเครื่องในไฟล์ของ repo",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามใส่ราคา สัญญา หรือ pipeline",
+    "ห้ามใส่ข้อค้นพบจาก production หรือ Yolk ในเอกสารสาธารณะ"
+   ],
+   "prompt": "งานนี้คืองาน RA-24 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-24 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · เขียนไทยธรรมชาติ สาระก่อนหลักฐาน · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-25",
+   "phase": "PH-2",
+   "priority": "P1",
+   "estimateDays": 2,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [
+    "OD-01",
+    "OD-02",
+    "OD-04"
+   ],
+   "title": {
+    "th": "ออกรุ่นทั้งครอบครัว และตรวจบนหน้าจริง",
+    "en": "Family release and live audit"
+   },
+   "problemRefs": [
+    "P-09",
+    "P-11"
+   ],
+   "dependsOn": [
+    "RA-24"
+   ],
+   "surfaces": [
+    "S-FAMILY",
+    "S-DEMO"
+   ],
+   "readFirst": [
+    "montri-th/road:js/shell/datasets.js",
+    "montri-th/citymeter:demos/demos.json"
+   ],
+   "repoPaths": [
+    "montri-th/citymeter:demos/demos.json",
+    "montri-th/citymeter:demos/index.html",
+    "montri-th/citymeter:en/demos/index.html",
+    "montri-th/citymeter:src/demo-hub.json",
+    "montri-th/citymeter:llms.txt",
+    "montri-th/citymeter:src/catalog.json",
+    "montri-th/citymeter:data/catalog.json",
+    "repo ภายในของระบบเผยแพร่",
+    "repo ภายในของระบบเผยแพร่",
+    "repo ภายในของระบบเผยแพร่",
+    "js/shell/datasets.js"
+   ],
+   "steps": [
+    "ทำตามสกิล citymeter-demo-family-sync: เดโมขึ้น GitHub Pages ก่อน แล้วหน้ารวม ระบบเผยแพร่ เมนูชุดกลางของทุก repo และ catalog ในรอบเดียว",
+    "ให้ ChatGPT เติม demo_web_url และ demo_repository_url ในทะเบียนหลังหน้าขึ้นจริง และยืนยันกลุ่มตาม OD-02",
+    "อ่านจำนวนไฟล์ของพอร์ทัลจาก log ของรอบเผยแพร่ ก่อนและหลัง",
+    "ตรวจหน้าจริง: เมนูทุกหน้าตรงกับหน้ารวม ไทยและอังกฤษ desktop และ 393 px"
+   ],
+   "acceptance": [
+    "ตารางตรวจครอบครัวใน log ของรอบเผยแพร่ผ่านทั้งแบบประกอบและแบบหน้าจริง",
+    "จำนวนไฟล์ของพอร์ทัลต่ำกว่า 19,500",
+    "ไม่ใส่ลิงก์ไป production เพราะ production ยังไม่มีชุดนี้"
+   ],
+   "verify": [
+    "อ่าน log ของ workflow เผยแพร่: บรรทัด Assembled และ live checks passed",
+    "เปิดหน้าจริงใน Chrome ของเจ้าของตามสกิล"
+   ],
+   "doNot": [
+    "ห้าม merge ชุดใดก่อนเจ้าของอนุมัติทั้งชุด",
+    "ห้ามผูกรุ่นชุดกลางของงานนี้กับงานอื่นที่รออนุมัติ",
+    "ห้ามบอกว่าเสร็จก่อนตรวจหน้าจริง"
+   ],
+   "prompt": "งานนี้คืองาน RA-25 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-25 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · งานนี้แตะหลาย repo ให้เปิด pull request แยก repo แต่ขออนุมัติครั้งเดียว · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude · ChatGPT",
+   "state": "planned"
+  },
+  {
+   "id": "RA-30",
+   "phase": "PH-3",
+   "priority": "P1",
+   "estimateDays": 2,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [],
+   "title": {
+    "th": "ชุดนำเข้าสำหรับ Yolk",
+    "en": "Yolk import pack"
+   },
+   "problemRefs": [
+    "P-06"
+   ],
+   "dependsOn": [
+    "RA-17"
+   ],
+   "surfaces": [
+    "S-YOLK",
+    "S-PIPELINE"
+   ],
+   "readFirst": [
+    "AGENTS.md"
+   ],
+   "repoPaths": [
+    "pipeline/30_yolk_pack.py",
+    "yolk/README.md",
+    "yolk/pack-schema.json",
+    "yolk/lookup.mjs",
+    "yolk/fixtures/probe-points.json",
+    "pipeline/tests/test_yolk_pack.py"
+   ],
+   "steps": [
+    "ไฟล์ย่อยตามเซลล์แม่ (ระดับ 5 หรือ 4 ตามที่ฝั่ง Yolk เลือก) แต่ละไฟล์มีเซลล์ขอบหนึ่งวง เพื่ออ่านไฟล์เดียวต่อจุด",
+    "สคีมา citymeter-road-access-yolk-pack/1: ช่อง สถานะ ป้ายหลักฐาน รุ่น วันที่ของ OSM และ SHA-256",
+    "ตัวอย่างโค้ดค้นจากพิกัด (lookup.mjs) และผลที่คาดของจุดทดสอบ: สามจุดเดิม จุดที่ไม่มีถนนในแหล่ง และจุดในเซลล์ที่ถนนสองส่วนไม่เชื่อมกัน",
+    "ดัชนีมีถนนทั้งประเทศแนบเป็นไฟล์กลางไฟล์เดียว"
+   ],
+   "acceptance": [
+    "ค้นหนึ่งจุดใช้การอ่านไฟล์ไม่เกินสองครั้ง",
+    "ผลของ lookup.mjs ตรงกับไฟล์แพ็กของเดโม 100% ที่จุดทดสอบ",
+    "จุดที่ไม่มีถนนได้สถานะ ไม่ได้ศูนย์"
+   ],
+   "verify": [
+    "python3 -I -m pytest pipeline/tests/test_yolk_pack.py",
+    "node yolk/lookup.mjs --fixtures yolk/fixtures/probe-points.json"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามวางไฟล์ย่อยของ Yolk ไว้ในโฟลเดอร์ที่พอร์ทัลเผยแพร่ เพราะจะเกินเพดานไฟล์"
+   ],
+   "prompt": "งานนี้คืองาน RA-30 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-30 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ชุดนี้เป็นของส่งให้ฝั่ง Yolk ฝั่ง Yolk เป็นผู้ตัดสินวิธีเก็บ · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-31",
+   "phase": "PH-3",
+   "priority": "P1",
+   "estimateDays": 2,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [],
+   "title": {
+    "th": "เทียบกับตำแหน่งสาขาจริงของแบรนด์",
+    "en": "Backtest against real brand branch locations"
+   },
+   "problemRefs": [
+    "P-03",
+    "P-06"
+   ],
+   "dependsOn": [
+    "RA-17"
+   ],
+   "surfaces": [
+    "S-YOLK"
+   ],
+   "readFirst": [
+    "AGENTS.md"
+   ],
+   "repoPaths": [
+    "pipeline/31_backtest.py",
+    "receipts/backtest.json"
+   ],
+   "steps": [
+    "ใช้ตำแหน่งสาขาที่ตรวจแล้วจากชุดที่ Yolk ให้บริการอยู่ (เช่น ปั๊มน้ำมัน ศูนย์บริการรถ ร้านสะดวกซื้อ ร้านเครื่องดื่ม) อ่านประเภทหน้าถนนและประเภทย่านของแต่ละสาขา",
+    "เทียบกับการกระจายของเซลล์ทั้งหมดในพื้นที่เดียวกัน ว่าแบรนด์เลือกถนนแบบใดมากกว่าที่ควรเป็นโดยบังเอิญ",
+    "สรุปเป็นตารางต่อรูปแบบธุรกิจของ Yolk พร้อมขนาดกลุ่ม และส่งให้ ChatGPT ปรับแท็บ 15 จาก Hypothesis เป็น Benchmark interpretation เฉพาะข้อที่ข้อมูลรองรับ"
+   ],
+   "acceptance": [
+    "ทุกข้อสรุปมีจำนวนสาขา พื้นที่ และรุ่นข้อมูล",
+    "ข้อที่ข้อมูลไม่รองรับยังเป็น Hypothesis",
+    "ไม่มีการสรุปว่าถนนแบบใดทำให้ขายดี"
+   ],
+   "verify": [
+    "รัน pipeline/31_backtest.py สองรอบได้ receipts/backtest.json เดิม"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามใช้ชื่อสถานที่จับคู่ ให้ใช้รหัสและพิกัดที่ตรวจแล้ว",
+    "ห้ามอ้างเหตุและผลจากการอยู่ร่วมกัน"
+   ],
+   "prompt": "งานนี้คืองาน RA-31 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-31 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ผลของงานนี้ใช้ตัดสินว่า Yolk ควรอ่านค่าใดกับธุรกิจใด · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude · ChatGPT",
+   "state": "planned"
+  },
+  {
+   "id": "RA-32",
+   "phase": "PH-3",
+   "priority": "P1",
+   "estimateDays": 1,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [
+    "OD-08"
+   ],
+   "title": {
+    "th": "ใบขอเปลี่ยนให้แชท Yolk MCP",
+    "en": "Change request for the Yolk MCP chat"
+   },
+   "problemRefs": [
+    "P-06"
+   ],
+   "dependsOn": [
+    "RA-30",
+    "RA-31"
+   ],
+   "surfaces": [
+    "S-YOLK"
+   ],
+   "readFirst": [
+    "AGENTS.md"
+   ],
+   "repoPaths": [
+    "yolk/CHANGE_REQUEST.md"
+   ],
+   "steps": [
+    "เขียนใบขอเปลี่ยนตามแบบที่เคยใช้: สิ่งที่ขอ ชุดนำเข้าและ SHA-256 งานฝั่ง Yolk เป็นข้อ และการทดสอบด่าน",
+    "ขอสองอย่าง: บล็อกการเข้าถึงในคำตอบของทำเล และค่าห้าแกนของการแวะที่คิดจากช่องที่วัดได้ตามแท็บ 14",
+    "ระบุว่าใช้เพื่ออธิบายเท่านั้น ไม่เปลี่ยนอันดับ (ตาม OD-08) และค่าจากแบบจำลองต้องมีป้ายประมาณการ",
+    "ส่งเข้าแชท Yolk หลังเจ้าของสั่ง และเก็บสำเนาใน Drive และ Project"
+   ],
+   "acceptance": [
+    "ใบขอเปลี่ยนมีการทดสอบที่ตรวจได้ครบทุกข้อของด่าน G3",
+    "ไม่มีตัวเลขที่ไม่ได้มาจากชุดนำเข้า"
+   ],
+   "verify": [
+    "ตรวจ SHA-256 ของชุดนำเข้าในใบขอเปลี่ยนเทียบกับไฟล์จริง"
+   ],
+   "doNot": [
+    "ห้ามส่งเข้าแชท Yolk ก่อนเจ้าของสั่ง",
+    "ห้ามแก้โค้ดของ Yolk จากแผนนี้"
+   ],
+   "prompt": "งานนี้คืองาน RA-32 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-32 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ฝั่ง Yolk รวมงานเข้าแผนของตัวเองตามขั้นตอนเดิม · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-33",
+   "phase": "PH-3",
+   "priority": "P1",
+   "estimateDays": 1,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [
+    "OD-08"
+   ],
+   "title": {
+    "th": "ตรวจด่าน G3 บน Yolk จริง",
+    "en": "Gate G3 check on the live Yolk service"
+   },
+   "problemRefs": [
+    "P-06"
+   ],
+   "dependsOn": [
+    "RA-32"
+   ],
+   "surfaces": [
+    "S-YOLK"
+   ],
+   "readFirst": [
+    "AGENTS.md"
+   ],
+   "repoPaths": [
+    "receipts/yolk-gate-g3.json"
+   ],
+   "steps": [
+    "หลังฝั่ง Yolk ขึ้นระบบ ถามด้วย connector ที่ลงชื่อ ที่จุดทดสอบทุกจุดในชุดนำเข้า",
+    "เทียบทุกค่ากับชุดนำเข้า และถามคำถามทดสอบห้าข้อที่เขียนไว้ในใบขอเปลี่ยน",
+    "บันทึกผลพร้อมรุ่นของ Yolk และรุ่นข้อมูล แล้วขอเจ้าของลงนาม"
+   ],
+   "acceptance": [
+    "ค่าเท่ากัน 100% ที่จุดทดสอบ",
+    "สามจุดเดิมได้ค่าการเข้าถึงต่างกัน",
+    "คำตอบมีป้ายประมาณการและไม่แปลงเป็นจำนวนลูกค้า"
+   ],
+   "verify": [
+    "เรียก get_locale_profile ที่จุดทดสอบแล้วเทียบกับ yolk/fixtures/probe-points.json"
+   ],
+   "doNot": [
+    "ห้ามบอกว่าผ่านจากคำรายงานของแชท Yolk โดยไม่ถามระบบจริง"
+   ],
+   "prompt": "งานนี้คืองาน RA-33 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-33 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · งานนี้เป็นการตรวจ ไม่มีโค้ด · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-40",
+   "phase": "PH-4",
+   "priority": "P2",
+   "estimateDays": 3,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [],
+   "title": {
+    "th": "ถ่วงการไปถึงด้วยผู้อยู่อาศัย",
+    "en": "Weight reach by residents"
+   },
+   "problemRefs": [
+    "P-12"
+   ],
+   "dependsOn": [
+    "RA-15"
+   ],
+   "surfaces": [
+    "S-PIPELINE",
+    "S-DEMO"
+   ],
+   "readFirst": [
+    "AGENTS.md"
+   ],
+   "repoPaths": [
+    "pipeline/40_reach_population.py"
+   ],
+   "steps": [
+    "ใช้ตารางประชากรรายเซลล์ที่เจ้าของอนุมัติวิธีแล้วเท่านั้น",
+    "คำนวณส่วนของผู้อยู่อาศัยในวงรัศมีที่ไปถึงได้ตามถนน ซึ่งตรงนิยามของสเกล li.accessibility",
+    "แสดงคู่กับค่าที่ถ่วงด้วยเซลล์ที่มีถนน และบอกว่าต่างกันเพราะอะไร"
+   ],
+   "acceptance": [
+    "ตัวหารและตัวตั้งใช้ตารางประชากรรุ่นเดียวกัน",
+    "มีป้ายแหล่งและรุ่นของตารางประชากร"
+   ],
+   "verify": [
+    "python3 -I -m pytest pipeline/tests"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามใช้ Locale Insight แทนจำนวนประชากร"
+   ],
+   "prompt": "งานนี้คืองาน RA-40 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-40 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · เริ่มเมื่อมีตารางประชากรรายเซลล์ที่อนุมัติ · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-41",
+   "phase": "PH-4",
+   "priority": "P2",
+   "estimateDays": 4,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [],
+   "title": {
+    "th": "แนวกั้นทางรถไฟและทางน้ำ และระยะกลับรถบนทางคู่",
+    "en": "Rail and water barriers, and U-turn detours on divided roads"
+   },
+   "problemRefs": [
+    "P-06"
+   ],
+   "dependsOn": [
+    "RA-12"
+   ],
+   "surfaces": [
+    "S-PIPELINE"
+   ],
+   "readFirst": [
+    "montri-th/road:DATA_METHOD.md"
+   ],
+   "repoPaths": [
+    "pipeline/41_barriers.py"
+   ],
+   "steps": [
+    "เพิ่มทางรถไฟและทางน้ำจาก OSM เป็นแนวกั้น และหาจุดข้าม",
+    "จับคู่ทางคู่สองฝั่ง แล้วหาระยะอ้อมเพื่อเข้าจากฝั่งตรงข้าม",
+    "ตรวจกับตัวอย่างที่คนตรวจก่อนเผยแพร่"
+   ],
+   "acceptance": [
+    "มีผลเทียบตัวอย่างที่คนตรวจ",
+    "ช่องใหม่มีสถานะและป้ายหลักฐาน"
+   ],
+   "verify": [
+    "python3 -I -m pytest pipeline/tests"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ"
+   ],
+   "prompt": "งานนี้คืองาน RA-41 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-41 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · เริ่มเมื่อเจ้าของสั่ง · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-42",
+   "phase": "PH-4",
+   "priority": "P2",
+   "estimateDays": 4,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [],
+   "title": {
+    "th": "การเดิน 400 ม. และเวลาเดินทางโดยประมาณ",
+    "en": "Walking reach at 400 m and modelled travel time"
+   },
+   "problemRefs": [
+    "P-06"
+   ],
+   "dependsOn": [
+    "RA-15"
+   ],
+   "surfaces": [
+    "S-PIPELINE",
+    "S-DEMO"
+   ],
+   "readFirst": [
+    "montri-th/road:DATA_METHOD.md"
+   ],
+   "repoPaths": [
+    "pipeline/42_walk_time.py"
+   ],
+   "steps": [
+    "สร้างโครงข่ายเดินเท้าจากทางเดินและถนนที่เดินได้ และตรวจความครบของแหล่งก่อนใช้",
+    "เวลาเดินทางคิดจากความเร็วสมมติรายชั้นถนน และติดป้ายว่าเป็นแบบจำลอง ไม่ใช่จราจรจริง"
+   ],
+   "acceptance": [
+    "มีรายงานความครบของทางเดินเท้ารายพื้นที่ก่อนเผยแพร่",
+    "ทุกค่าเวลามีป้ายแบบจำลอง"
+   ],
+   "verify": [
+    "python3 -I -m pytest pipeline/tests"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ",
+    "ห้ามเรียกเวลาจากแบบจำลองว่าเวลาเดินทางจริง"
+   ],
+   "prompt": "งานนี้คืองาน RA-42 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-42 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · เริ่มเมื่อเจ้าของสั่ง · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-43",
+   "phase": "PH-4",
+   "priority": "P2",
+   "estimateDays": 2,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [],
+   "title": {
+    "th": "ข้อเสนอส่งต่อ CityMETER production",
+    "en": "Handoff proposal for CityMETER production"
+   },
+   "problemRefs": [
+    "P-01",
+    "P-11"
+   ],
+   "dependsOn": [
+    "RA-17"
+   ],
+   "surfaces": [
+    "S-DOCS"
+   ],
+   "readFirst": [
+    "AGENTS.md"
+   ],
+   "repoPaths": [
+    "docs/access-plan/PRODUCTION_HANDOFF.md"
+   ],
+   "steps": [
+    "เขียนข้อเสนอให้ทีม production: ตารางและ migration ตามธรรมเนียมของ repo ชุดไฟล์ backend และ frontend ที่ต้องเพิ่ม และวิธีนำเข้ารุ่นข้อมูล",
+    "ระบุผลต่อที่อยู่เว็บเดิม: การเพิ่มรหัสที่ขึ้นต้นด้วย road ทำให้ ?d=road ไม่ชี้ชุดใด พร้อมทางแก้ให้เลือก",
+    "ระบุว่าจะเป็นชุดใหม่ หรือเป็น RoadDNA รุ่นถัดไป ให้ทีม production และเจ้าของตัดสิน"
+   ],
+   "acceptance": [
+    "ข้อเสนออ้างไฟล์และธรรมเนียมจริงของ repo production",
+    "ไม่มีการแก้ repo production จากแผนนี้"
+   ],
+   "verify": [
+    "ตรวจว่าทุก path ที่อ้างมีอยู่ใน repo production ที่ commit ที่ปัก"
+   ],
+   "doNot": [
+    "ห้ามเปิด merge request ใน repo production",
+    "ห้ามใส่ลิงก์ไป production ในเดโมก่อน production มีชุดนี้"
+   ],
+   "prompt": "งานนี้คืองาน RA-43 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-43 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · เอกสารนี้เป็นข้อเสนอ ทีม production เป็นผู้ลงมือ · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-44",
+   "phase": "PH-4",
+   "priority": "P2",
+   "estimateDays": 2,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [],
+   "title": {
+    "th": "รอบอัปเดต และชุดเวลาของชุดนี้",
+    "en": "Refresh cadence and the dataset's own time series"
+   },
+   "problemRefs": [
+    "P-13"
+   ],
+   "dependsOn": [
+    "RA-17"
+   ],
+   "surfaces": [
+    "S-PIPELINE"
+   ],
+   "readFirst": [
+    "montri-th/citymeter:scripts/check-trend.mjs"
+   ],
+   "repoPaths": [
+    ".github/workflows/build-data.yml",
+    "pipeline/44_incremental.py"
+   ],
+   "steps": [
+    "ตั้งรอบอัปเดตตามที่เจ้าของเลือก และคำนวณใหม่เฉพาะเซลล์แม่ที่ข้อมูลถนนเปลี่ยน",
+    "เก็บบัญชีรุ่นข้อมูลในแท็บ 10 ของชีตวิจัย",
+    "ถ้าทำชุดเวลา ให้แยกการเปลี่ยนเพราะแผนที่ครบขึ้นออกจากการเปลี่ยนเพราะมีถนนใหม่ ถ้าแยกไม่ได้ให้ไม่แสดงเป็นแนวโน้ม"
+   ],
+   "acceptance": [
+    "รอบอัปเดตที่ไม่มีการเปลี่ยนได้ไฟล์ไบต์เดิม",
+    "ไม่มีกราฟที่เรียกการเพิ่มในแผนที่ว่าถนนเพิ่มขึ้น"
+   ],
+   "verify": [
+    "python3 -I -m pytest pipeline/tests"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ"
+   ],
+   "prompt": "งานนี้คืองาน RA-44 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-44 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · เริ่มเมื่อเจ้าของสั่ง · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  }
+ ],
+ "authorDefaults": [
+  {
+   "topic": "ขนาดเซลล์",
+   "choice": "หน้าถนนระดับ 10 · ย่านถนนและการไปถึงระดับ 9 · ดัชนีระดับ 8 · ภาพรวมระดับ 7",
+   "review": "ทบทวนที่ด่าน G0 จากจำนวนเซลล์จริง"
+  },
+  {
+   "topic": "หน้าต่างจัดประเภท",
+   "choice": "เซลล์และ 6 เซลล์รอบ (ราว 0.86 ตร.กม.)",
+   "review": "ทบทวนที่งาน RA-14"
+  },
+  {
+   "topic": "เกณฑ์แกน P",
+   "choice": "ค่าตั้งต้นจากจุดยึดของ production ตามแท็บ 05",
+   "review": "ปรับครั้งเดียวที่งาน RA-14 แล้วล็อก"
+  },
+  {
+   "topic": "รัศมีการไปถึง",
+   "choice": "1, 3, 5 กม. ตามถนน คิดทิศทางเดินรถ",
+   "review": "เพิ่ม 400 ม. เมื่อทำการเดิน (RA-42)"
+  },
+  {
+   "topic": "น้ำหนักของการไปถึง",
+   "choice": "เซลล์ที่มีถนน",
+   "review": "เปลี่ยนเป็นผู้อยู่อาศัยเมื่อมีตารางที่อนุมัติ (RA-40)"
+  },
+  {
+   "topic": "ไลบรารีคำนวณระยะ",
+   "choice": "scipy.sparse.csgraph.dijkstra แบบมี limit",
+   "review": "เขียนตัวคำนวณเองเฉพาะเมื่อผลจับเวลาไม่ผ่าน (RA-03)"
+  },
+  {
+   "topic": "รูปแบบไฟล์",
+   "choice": "ไฟล์รายจังหวัด เก็บลำดับลูกของเซลล์ 16 บิต",
+   "review": "ทบทวนที่ด่าน G0 จากขนาดจริง"
+  },
+  {
+   "topic": "ไฟล์ย่อยของ Yolk",
+   "choice": "ตามเซลล์แม่ระดับ 5 พร้อมเซลล์ขอบหนึ่งวง",
+   "review": "ฝั่ง Yolk เลือกระดับ 4 หรือ 5"
+  }
+ ],
+ "aiContext": {
+  "oneLine": "roadaccessibility คือชั้นข้อมูลรายเซลล์ H3 ทั่วประเทศที่บอกว่าทำเลหนึ่งเข้าถึงทางถนนได้ง่ายแค่ไหนและเข้าทางไหน สำหรับเดโม CityMETER และ Yolk MCP",
+  "mustAlways": [
+   "เริ่มคำนวณจากเส้นถนน ไม่เริ่มจากพื้นที่",
+   "เก็บเฉพาะเซลล์ที่มีถนน และให้สถานะแทนค่าที่ไม่มี",
+   "อ่านเกณฑ์และค่าตั้งจากไฟล์ที่ส่งออกจากชีตวิจัย",
+   "ทุกตัวเลขบนหน้าจอมี dataset · source · date · boundary",
+   "ผลต้องทำซ้ำได้ไบต์เดิมและมี SHA-256",
+   "ติดป้ายประมาณการกับทุกค่าที่มาจากแบบจำลองโครงข่าย"
+  ],
+  "mustNever": [
+   "ไม่ใส่ป้ายทำเลดีหรือไม่ดี",
+   "ไม่แสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+   "ไม่ประมาณจำนวนรถ จำนวนลูกค้า หรือรายได้จากรูปแบบถนน",
+   "ไม่บวกค่าของหน้าต่างข้ามเซลล์",
+   "ไม่ใช้เปอร์เซ็นไทล์ของรุ่นข้อมูลเป็นเกณฑ์",
+   "ไม่ใช้ค่าที่แยกฝั่งถนนจัดอันดับย่านหรือศูนย์ และไม่อ้างยอดรถรายฝั่ง",
+   "ไม่ใส่ลิงก์ Drive รหัสชีต หรือข้อค้นพบภายในในไฟล์สาธารณะ",
+   "ไม่ merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน และไม่เปิดหน้าเดโมขึ้นพอร์ทัลโดยไม่แจ้งรายการทั้งชุดให้เจ้าของก่อน"
+  ],
+  "designSystem": {
+   "file": "Landometer-Design-System-v0.9.7.md",
+   "documentId": "lds-0.9.7-landometer-standalone-r1",
+   "sha256": "d3085cbc0a50195f1cbf0c77b1d77c0d19b84364daf2948eb367348d65432d96",
+   "colorSetId": "color-srgb-10",
+   "profile": "Location-Intelligence-Profile-for-LDS-v0.9.7.md",
+   "profileSha256": "5d4856041709735d3a04d4a510a88b551df86c211fdcab8a0707e8fe7c9efc3b",
+   "rules": [
+    "ใช้สเกล 41 ค่ากับค่าต่อเนื่องทุกตัว",
+    "ค้นรหัสสเกลและ field path จากไฟล์ ห้ามเดาสี",
+    "ไม่มีสูตรสีสำหรับโหมดมืด",
+    "ไม่มีแถบสีด้านซ้ายหรือวงเล็บตกแต่ง"
+   ]
+  }
+ }
+}
