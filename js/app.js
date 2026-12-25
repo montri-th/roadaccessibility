@@ -17,10 +17,15 @@ import {registerAreaNames} from './lang.js';
 import {createAreas, districtOf, EN, esc, insideWord, kindOf, L, levelWord, parentOf, provinceOf} from './areas.js';
 import {codecOptions, MEASURES, readAddress, writeAddress} from './address.js';
 import {createStore} from './data.js';
+import {splitOf} from './cells.js';
+import {boxesTouch, createTiler, levelFor, SERVICE_ONLY} from './cell-tiles.js';
 import {day, num} from './format.js';
+import {loadH3} from './h3-loader.js';
+import {classKind, fabricKind, frontageKind} from './kinds.js';
+import {cellWidth, legendHtml} from './legend.js';
 import {areaHead, contextSection, noDataHtml} from './panel.js';
 import {docFor, setById, trendHtml} from './trend-view.js';
-import {EMPTY, collection, installAreaLabels, installOutlines, setData, setFrame} from './map-layers.js';
+import {EMPTY, collection, installAreaLabels, installCells, installOutlines, levelLoaded, paintCells, PROTOCOL, renewCells, setData, setFrame, showLevel} from './map-layers.js';
 import {MIN_ZOOM, THAILAND, thailandShift} from './bounds.js';
 import {loadMapLibrary} from './shell/vendors.js';
 import {buildMapStyle} from './shell/map-style.js';
@@ -36,19 +41,26 @@ const mobilePortrait = () => matchMedia('(max-width: 760px) and (orientation: po
 
 const state = {
   at: 'TH', pick: null, measure: 'type', only: '', none: false, tableOpen: false, t: '', page: 0, folds: {},
-  release: undefined, areas: null, frames: new Map(), trend: {id: 'population', chip: '', docs: new Map()},
+  release: undefined, country: null, overview: null, areas: null, frames: new Map(), index: null, h3: null, tiler: null, level: 6, under: 0, far: true, trend: {id: 'population', chip: '', docs: new Map()},
   map: null, loaded: false, mapTheme: '', budget: mapBudget(), labels: null, legendOpen: !mobilePortrait(),
 };
 const PARTIAL = {
   outlines: ['ขอบเขตจังหวัด', 'แผนที่ไม่แสดงขอบจังหวัด แผงข้อมูลยังใช้ได้', 'Province outlines', 'The map shows no province outlines; the panel still works'],
   frame: ['ขอบเขตอำเภอและตำบล', 'แผนที่ไม่แสดงขอบอำเภอและตำบลของจังหวัดนี้', 'District and subdistrict outlines', 'The map shows no district or subdistrict outlines in this province'],
+  areas: ['ยอดรวมรายพื้นที่', 'แผงไม่แสดงตัวเลขของประเทศและจังหวัด แผนที่ยังใช้ได้', 'The totals by area', 'The panel shows no figures for the country and the provinces; the map still works'],
+  units: ['ยอดรวมรายอำเภอและตำบล', 'แผงไม่แสดงตัวเลขของอำเภอและตำบล', 'The totals by district and subdistrict', 'The panel shows no figures for districts and subdistricts'],
+  overview: ['แผนที่ภาพรวมทั้งประเทศ', 'แผนที่ยังไม่ระบายสีเมื่อมองจากไกล ซูมเข้าเพื่อดูรายละเอียด', 'The country view', 'The map has no colour from far out; zoom in for the detail'],
+  occupancy: ['ดัชนีช่องราว 1 กม.', 'แผนที่ระดับกลางไม่ระบายสี และเลือกทำเลไม่ได้', 'The index of cells about 1 km wide', 'The middle zoom has no colour and a place cannot be chosen'],
+  links: ['รายการช่วงทางที่หน่วยงานนับรถ', 'หน้านี้ไม่ลิงก์ไปเดโม Road', 'The list of road sections with counts', 'The page does not link to the Road demo'],
+  cells: ['ไฟล์ของบางจังหวัด', 'แผนที่ใกล้ ๆ และคำตอบของทำเลในจังหวัดนั้นยังไม่แสดง', 'The file of a province', 'The close map and the answers for places in that province are not shown'],
+  h3: ['ตัววาดช่องบนแผนที่', 'แผนที่ไม่ระบายสีและเลือกทำเลไม่ได้ แผงและตารางยังใช้ได้', 'The part that draws the cells', 'The map has no colour and no place can be chosen; the panel and the table still work'],
   places: ['รายชื่ออำเภอและตำบลทั่วประเทศ', 'ค้นหาได้เฉพาะจังหวัดและพื้นที่ที่เปิดแล้ว', 'The nationwide list of names', 'Search finds provinces and the areas already opened'],
 };
 function partial(key) {
-  const id = key.split('/')[0], w = PARTIAL[id];
+  const id = key.length === 3 ? 'cells' : key.split('/')[0], w = PARTIAL[id]; // a province file is asked for by its three-letter code
   if (w) dispatchEvent(new CustomEvent('citymeter:partial', {detail: {id, label: w[0], effect: w[1], labelEn: w[2], effectEn: w[3]}}));
 }
-const store = createStore({onFail: (key, error) => { console.warn(key, error); partial(key); }});
+const store = createStore({keep: mobilePortrait() ? 5 : 12, onFail: (key, error) => { console.warn(key, error); partial(key); }});
 
 /* ---------- address (js/address.js) ---------- */
 const nav = createNavigator(createCodec(codecOptions(code => state.areas?.provinceOfDigits(code) || '')), {onPop: own => { restore(own); open(state.at, {fromHistory: true}); }});
@@ -110,6 +122,7 @@ function update({fit = false, fromHistory = false, top = false} = {}) {
   $('sheet-back').hidden = at === 'TH';
   renderCrumbs();
   renderControls();
+  renderLegend();
   renderMap();
   fillTrend();
   document.title = pageTitle(at === 'TH' ? 'Road Accessibility' : areas.name(at));
@@ -133,7 +146,16 @@ function renderControls() {
   const ready = Boolean(state.release);
   $('measure').value = state.measure;
   $('measure').disabled = $('open-table').disabled = $('pick-centre').disabled = !ready;
-  $('map-legend').hidden = !ready;
+}
+/** The key follows the level on view; on a phone it stays folded until it is asked for. */
+function renderLegend() {
+  const legend = $('map-legend');
+  legend.hidden = !state.tiler;
+  if (legend.hidden) return;
+  const alone = state.level === 9 && openCode() && state.map?.getZoom() < 10 ? state.areas.name(openCode()) : '', {title, body} = legendHtml({...state, alone});
+  write($('legend-toggle'), title);
+  $('legend-toggle').setAttribute('aria-expanded', String(state.legendOpen));
+  write($('legend-body'), body);
 }
 
 /* ---------- context ---------- */
@@ -148,12 +170,66 @@ async function fillTrend() {
   if (at === state.at && set.id === state.trend.id) draw('ready');
 }
 
+/* ---------- the cells on the map ---------- */
+const openCode = () => (state.at === 'TH' ? '' : provinceOf(state.at));
+/** The tiles of a level: `cells` or `none`, and the open province for the level that reads it from farther out. */
+const cellUrl = (level, empty) => `${PROTOCOL}://${empty ? 'none' : 'cells'}/${level}/${(level === 9 && openCode()) || 'all'}/{z}/{x}/{y}`;
+/** The 1 km index, asked for by the middle zoom, the “no road” pattern and a picked place. */
+const readIndex = async () => (state.index ||= await store.occupancy());
+function installTiler(h3) {
+  state.h3 = h3;
+  state.tiler = createTiler({h3, keep: mobilePortrait() ? 15000 : 45000, source: {
+    overview: () => store.overview(), index: readIndex, inside: point => Boolean(state.areas.provinceAt(point)),
+    async cells(box, only) {
+      const held = store.boxes().filter(([, b]) => boxesTouch(b, box)).map(([code]) => code), near = state.areas.provincesIn(box), codes = only ? held.filter(c => c === only) : near ? held.filter(c => near.includes(c)) : held;
+      return (await Promise.allSettled(codes.map(code => store.cells(code)))).filter(r => r.status === 'fulfilled').map(r => r.value);
+    },
+  }});
+  maplibregl.addProtocol(PROTOCOL, async ({url}, controller) => {
+    const [what, level, only, z, x, y] = url.slice(PROTOCOL.length + 3).split('/');
+    // far out the open province alone is drawn, so its neighbours' files stay where they are
+    return {data: await state.tiler.make(Number(level), {z: Number(z), x: Number(x), y: Number(y)}, {empty: what === 'none', only: Number(z) < 10 && only !== 'all' ? only : '', signal: controller.signal})};
+  });
+}
+function syncLevel(force = false) {
+  if (!state.tiler || !state.loaded) return;
+  const {map} = state, next = levelFor(map.getZoom(), {open: Boolean(openCode()), density: state.measure === 'density', near: mobilePortrait() ? 9.7 : 9});
+  const far = map.getZoom() < 10;
+  if (next === state.level && far === state.far && !force) return;
+  state.far = far;
+  if (next !== state.level) state.under = state.level;
+  state.level = next;
+  showLevel(map, next, {none: state.none, also: state.under});
+  renderLegend();
+}
+/** What the cell under a point is, at the level on view, from the files already in memory: {kind, empty, service} or null. */
+function cellUnder([lng, lat], level = state.level) {
+  if (!state.h3) return null;
+  const id = splitOf(state.h3.latLngToCell(lat, lng, level));
+  if (level <= 7) { const t = state.overview?.[level], r = t ? t.find(id) : -1; return !t ? null : r < 0 ? {empty: true} : {kind: fabricKind(t.fabric[r]), density: t.density[r] / 10}; }
+  if (level === 8) { const index = state.index, r = index ? index.find(id) : -1, top = r < 0 ? null : index.read(r).top; return r < 0 ? null : top === null ? {empty: true} : {kind: classKind(top)}; }
+  for (const file of store.opened()) {
+    const r = level === 9 ? file.find9(id) : file.find10(id);
+    if (r < 0) continue;
+    if (level === 10) return {kind: frontageKind(file.read10(r).frontage)};
+    const s = file.read9(r);
+    return s.serviceOnly ? {service: true} : {kind: fabricKind(s.fabric), density: s.density};
+  }
+  return {empty: true};
+}
+function choose(changes) {
+  Object.assign(state, changes, {page: 0});
+  if (state.loaded && state.tiler) { paintCells(state.map, state); syncLevel(true); }
+  update();
+}
+
 /* ---------- map ---------- */
 const boxOf = at => (at === 'TH' ? THAILAND.flat() : state.areas.info(at)?.bbox) || null;
 function renderMap() {
   if (!state.map || !state.loaded) return;
   const {map, at, areas} = state, code = provinceOf(at), frame = at === 'TH' ? null : state.frames.get(code) || null;
   if (state.shownFrame !== frame) { setFrame(map, frame); state.shownFrame = frame; }
+  if (state.tiler && state.tiledFor !== openCode()) { renewCells(map, [9], cellUrl); state.tiledFor = openCode(); syncLevel(true); }
   setData(map, 'open', at === 'TH' ? EMPTY : collection([areas.feature(at) || areas.feature(code)].filter(Boolean)));
   renderLabels();
 }
@@ -197,15 +273,20 @@ function initMap() {
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
   trackAttribution(map);
-  state.labels = installAreaLabels(map, $('map'), {hostLabel: L('พื้นที่บนแผนที่', 'Areas on the map'), verb: L('กดเพื่อเปิด', 'press to open'), onSelect: open, maxLabels: () => (mobilePortrait() ? 12 : 26),
+  state.labels = installAreaLabels(map, $('map'), {hostLabel: L('พื้นที่บนแผนที่', 'Areas on the map'), verb: L('กดเพื่อเปิด', 'press to open'), onSelect: open, maxLabels: () => (mobilePortrait() ? 8 : state.at === 'TH' ? 14 : 22),
     reservedBottom: () => { const boxes = [$('map').querySelector('.maplibregl-ctrl-attrib'), ...(mobilePortrait() ? [$('map-dock')] : [])].map(e => e?.getBoundingClientRect()).filter(b => b?.height);
       return Math.max(28, $('map').getBoundingClientRect().bottom - Math.min(...boxes.map(b => b.top)) + 4); }});
   map.on('style.load', () => {
+    if (state.tiler) { installCells(map, {url: cellUrl, bounds: [97.2, 5.4, 105.9, 20.7], look: state}); state.tiledFor = openCode(); }
     installOutlines(map, {provinces: state.outlines});
     state.loaded = true;
     state.shownFrame = undefined;
+    state.under = 0;
+    syncLevel(true);
     renderMap();
   });
+  map.on('zoom', () => syncLevel());
+  map.on('sourcedata', () => { if (state.under && levelLoaded(map, state.level)) { state.under = 0; showLevel(map, state.level, {none: state.none}); } });
   map.on('load', () => { fitView(); dispatchEvent(new CustomEvent('citymeter:map-ready')); });
   map.on('moveend', keepThailandInView);
   map.on('click', e => { const at = areaUnder([e.lngLat.lng, e.lngLat.lat]); if (at) open(at); });
@@ -261,13 +342,20 @@ function onMapMove(e) {
   if (!state.loaded || moving) return;
   moving = requestAnimationFrame(() => {
     moving = 0;
-    const at = areaUnder([e.lngLat.lng, e.lngLat.lat]), tip = $('map-tip');
+    const point = [e.lngLat.lng, e.lngLat.lat], at = areaUnder(point), cell = at ? cellUnder(point) : null, tip = $('map-tip');
     state.map.getCanvas().style.cursor = at ? 'pointer' : '';
-    tip.hidden = !at || at === state.at;
+    tip.hidden = !at;
     if (tip.hidden) return;
-    tip.innerHTML = `<strong>${state.areas.html(at, {word: true})}</strong><span>${L('กดเพื่อเปิด', 'Press to open')}</span>`;
+    tip.innerHTML = tipHtml(cell, at);
     placeTip(tip, e.point);
   });
+}
+/** The tip: what the cell says, then the area a press opens. */
+function tipHtml(cell, at) {
+  const words = !cell ? '' : cell.empty ? L('ไม่มีถนนในแหล่งข้อมูล', 'No road in the source') : cell.service ? L('มีเฉพาะทางบริการหรือทางลูกรัง', 'Service ways or tracks only')
+    : state.measure === 'density' ? `${num(cell.density, 1)} ${L('กม./ตร.กม.', 'km/km²')}` : cell.kind?.name() || '';
+  const go = at === state.at ? '' : `${L('กดเพื่อเปิด', 'Press to open ')}${state.areas.html(at, {word: true})}`;
+  return `${words ? `<strong>${esc(words)}</strong><span>${L('ช่องกว้าง', 'cell ')}${cellWidth(state.level)}</span>` : ''}${go ? `<span>${go}</span>` : words ? '' : `<span>${state.areas.html(at, {word: true})}</span>`}`;
 }
 function placeTip(tip, point) {
   tip.style.left = `${Math.max(8, Math.min(point.x + 14, $('map').clientWidth - tip.offsetWidth - 8))}px`;
@@ -283,7 +371,7 @@ function onAction(event) {
   if (!b) return;
   const {action, id} = b.dataset;
   const act = {
-    open: () => open(id), 'trend-set': () => { state.trend = {...state.trend, id, chip: ''}; fillTrend(); },
+    open: () => open(id), only: () => choose({only: state.only === id ? '' : id}), none: () => choose({none: !state.none}), 'trend-set': () => { state.trend = {...state.trend, id, chip: ''}; fillTrend(); },
     'crumb-country': () => open('TH'), 'crumb-province': () => open(provinceOf(state.at)), 'crumb-area': () => open(districtOf(state.at)),
     'crumb-expand': () => b.closest('.crumbs')?.classList.add('is-expanded'),
   }[action];
@@ -321,6 +409,8 @@ function wireSearch() {
 function wire() {
   document.body.addEventListener('click', onAction);
   $('panel-view').addEventListener('click', e => { const chip = e.target.closest('[data-trend-chip]'); if (chip) { state.trend.chip = chip.dataset.trendChip; fillTrend(); } });
+  $('measure').addEventListener('change', e => choose({measure: e.target.value}));
+  $('legend-toggle').onclick = () => { state.legendOpen = !state.legendOpen; renderLegend(); state.labels?.layout(); };
   $('theme').onchange = applyTheme;
   $('fit-map').onclick = fitView;
   $('country-map').onclick = () => open('TH');
@@ -344,6 +434,11 @@ async function start() {
   try {
     const [release, outlines] = await Promise.all([store.index(), store.outlines().catch(() => null)]);
     Object.assign(state, {release, outlines, areas: createAreas(outlines)});
+    if (release) {
+      const [country, overview] = await Promise.allSettled([store.country(), store.overview()]);
+      Object.assign(state, {country: country.value || null, overview: overview.value || null});
+      state.areas.addProvinces(country.value?.provinces);
+    }
     registerAreaNames(state.areas.entries());
     $('measure').innerHTML = MEASURES.map(id => `<option value="${id}">${esc({type: L('แบบของถนน', 'Kinds of road'), density: L('ความยาวถนนต่อพื้นที่', 'Road length per area')}[id])}</option>`).join('');
     try { $('theme').value = localStorage.getItem(THEME_KEY) || 'auto'; } catch {}
@@ -363,7 +458,11 @@ async function start() {
   }
 }
 async function startMap() {
-  try { await loadMapLibrary(); initMap(); } catch (e) {
+  try {
+    const [, h3] = await Promise.all([loadMapLibrary(), state.release ? loadH3().catch(e => { console.warn('H3', e); partial('h3'); return null; }) : null]);
+    if (h3) installTiler(h3);
+    initMap();
+  } catch (e) {
     console.error(e);
     $('map-failure').hidden = false;
     $('map-failure').innerHTML = `<p>${esc(L('แผนที่โหลดไม่สำเร็จ แผงข้อมูลและตารางยังใช้ได้', 'The map did not load; the panel and the table still work'))}</p>`;

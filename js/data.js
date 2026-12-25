@@ -6,12 +6,17 @@
  * bytes are checked before use. Outlines and names come from two sibling demos by relative address. Files arrive when a
  * view needs them:
  *
- *   index, areas/provinces               the first view
+ *   index, areas/provinces, overview     the first view
+ *   occupancy                            the 1 km level, a picked place, the “no road in the source” pattern
+ *   cells/<CODE>                         a province in view up close, a picked place; the last few are kept
  *   areas/units, outlines of a province  an open province
+ *   road-links                           a picked place on a road an agency counts
  *
  * No release yet: index.json is not there (or the host answers with a page) and `index()` gives null; the page then says
  * that it has no data. That is a state of its own, never an empty map that could read as “no roads”.
  */
+import {readRac, openCells, openIndex, openLinks, openOverview} from './cells.js';
+
 /** Right after a release a large file can take tens of seconds to arrive, so each may take 90 s (citymeter-shell 0.7.1). */
 export const DATA_WAIT_MS = 90000;
 export const OUTLINES = '../administrativearea/data/provinces.geojson';
@@ -32,9 +37,9 @@ async function get(path, {fetcher, cache}) {
 const parse = (buffer, path) => { try { return JSON.parse(new TextDecoder().decode(buffer)); } catch { throw problem(`${path}: not JSON`, {phase: 'data-schema', resource: path}); } };
 const hex = buffer => Array.from(new Uint8Array(buffer), b => b.toString(16).padStart(2, '0')).join('');
 
-export function createStore({base = 'data/', fetcher = (...a) => fetch(...a), onFail = () => {}} = {}) {
+export function createStore({base = 'data/', fetcher = (...a) => fetch(...a), keep = 6, onFail = () => {}} = {}) {
   let head = null;
-  const once = new Map();
+  const once = new Map(), provinces = new Map(), opened = new Map();
 
   /** One task per key; a failed one is forgotten, so the next view that needs the file asks again. */
   const task = (map, key, work) => {
@@ -68,11 +73,25 @@ export function createStore({base = 'data/', fetcher = (...a) => fetch(...a), on
       let doc;
       try { doc = parse(await get(path, {fetcher, cache: 'no-cache'}), path); } catch (error) { if (isMissing(error)) return null; throw error; }
       if (doc?.schema !== 'roadaccessibility-index/1' || !doc.files || !doc.release) throw problem(`${path}: not a release of this page`, {phase: 'data-schema', resource: path});
-      head = doc;
-      return doc;
+      // the day the roads were read: the release names it, else the time stamp of the country file it was made from
+      head = {...doc, asOf: doc.asOf || doc.input?.osmReplicationTimestamp || ''};
+      return head;
     }),
     country: () => task(once, 'areas', () => json('areas/provinces.json', 'roadaccessibility-areas/1')),
     units: () => task(once, 'units', () => json('areas/units.json', 'roadaccessibility-areas/1')),
+    overview: () => task(once, 'overview', async () => openOverview(await readRac(await file('overview.bin.gz')))),
+    occupancy: () => task(once, 'occupancy', async () => openIndex(await readRac(await file('occupancy.bin.gz')))),
+    links: () => task(once, 'links', async () => openLinks(await readRac(await file('road-links.bin.gz')))),
+    /** The cells of one province; the few used last stay in memory. */
+    cells(code) {
+      const run = task(provinces, code, async () => { const cells = openCells(await readRac(await file(`cells/${code}.bin.gz`))); opened.set(code, cells); return cells; });
+      provinces.delete(code); provinces.set(code, run); // the newest at the end
+      for (const old of provinces.keys()) { if (provinces.size <= keep) break; if (old !== code && opened.has(old)) { provinces.delete(old); opened.delete(old); } }
+      return run;
+    },
+    /** The provinces in memory, for a reading that cannot wait (a tip under the pointer). */
+    opened: () => [...opened.values()],
+    openedAt: code => opened.get(code) || null,
     /** The province codes this release has cells for, with the box of each: [west, south, east, north]. */
     boxes: () => Object.entries(head?.provinces || {}).map(([code, p]) => [code, p.bounds]).filter(([, b]) => Array.isArray(b)),
     outlines: () => task(once, 'outlines', () => sibling(OUTLINES)),

@@ -39,7 +39,7 @@ export const FABRIC_KINDS = freeze([
 ]);
 
 export const FRONTAGE_KINDS = freeze([
-  kind(1, 'F1', 8, 'ทางควบคุมการเข้าออก', 'Access-controlled road', 'ทางด่วน มอเตอร์เวย์', 'Expressway, motorway',
+  kind(1, 'F1', 8, 'ทางควบคุมการเข้าออก ทางเชื่อม สะพาน หรืออุโมงค์', 'Access-controlled road, ramp, bridge or tunnel', 'ทางด่วน ทางเชื่อม สะพาน', 'Expressway, ramp, bridge',
     'มองเห็นจากถนนได้ แต่เปิดหน้าร้านติดถนนนี้ไม่ได้', 'It can be seen from the road, but no frontage can open onto it'),
   kind(2, 'F2', 1, 'ถนนสายหลักแบบทางคู่หรือเดินรถทางเดียว', 'Main road, divided or one-way', 'สายหลัก ทางคู่', 'Main road, divided',
     'รถเข้าได้จากฝั่งเดียว อีกฝั่งต้องกลับรถหรืออ้อม', 'Vehicles enter from one side only; the other side has to turn round or go round'),

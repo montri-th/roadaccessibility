@@ -41,6 +41,13 @@ export function holds(geometry, point) {
   return polygons.some(([outer, ...holes]) => pointInRing(point, outer) && !holes.some(h => pointInRing(point, h)));
 }
 const inBox = (b, [x, y]) => !b || (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]);
+/** Whether an outline touches a box [west, south, east, north]: a point of the outline in the box, or a point of the box in the outline. */
+export function touches(geometry, box) {
+  const polygons = geometry?.type === 'Polygon' ? [geometry.coordinates] : geometry?.type === 'MultiPolygon' ? geometry.coordinates : [];
+  if (polygons.some(([outer]) => outer.some(p => inBox(box, p)))) return true;
+  const steps = [0, 0.25, 0.5, 0.75, 1];
+  return steps.some(u => steps.some(v => holds(geometry, [box[0] + u * (box[2] - box[0]), box[1] + v * (box[3] - box[1])])));
+}
 
 export function createAreas(provincesGeo) {
   const names = new Map([['TH', ['ประเทศไทย', 'Thailand']]]), info = new Map(), features = new Map();
@@ -125,6 +132,8 @@ export function createAreas(provincesGeo) {
     feature: at => features.get(at) || null,
     /** The areas inside `at`, in code order: provinces of the country, districts of a province, subdistricts of a district. */
     inside: at => ({country: provinces, province: districts.get(at) || [], district: subs.get(at) || [], subdistrict: []})[kindOf(at)],
+    /** The provinces that touch a box; null when no outline is loaded. */
+    provincesIn: box => (features.size ? provinces.filter(at => { const f = features.get(at), b = f?.properties.bbox; return f && (!b || (b[0] <= box[2] && b[2] >= box[0] && b[1] <= box[3] && b[3] >= box[1])) && touches(f.geometry, box); }) : null),
     /** The province that holds [lng, lat], '' outside every outline. */
     provinceAt: point => holder(provinces, point),
     /** The deepest area known to hold [lng, lat] in a province whose outlines are loaded, else the province itself. */
