@@ -36,6 +36,9 @@ import {budgetPixelRatio, guardElevationFreeze, guardRetainedTiles, mapBudget, w
 import {buildBreadcrumb, renderBreadcrumb} from './shell/breadcrumb.js';
 import {createCodec, createNavigator} from './shell/url.js';
 import {pageTitle} from './shell/title.js';
+import {pageFreshness} from './shell/fresh-line.js';
+
+const freshness = pageFreshness();        // which source waits for its next round (data/freshness.json)
 
 const $ = id => document.getElementById(id);
 const THEME_KEY = 'citymeter-roadaccessibility-theme';
