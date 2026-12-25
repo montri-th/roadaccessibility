@@ -115,7 +115,7 @@ test('no road that can be entered: the nearest one answers, to 10 m, and every v
 test('only an expressway or only a service way in the cell is not a road to enter: the nearest road answers too', () => {
   const closed = read(CELL, {ten: {type: 1, mask: 1, top: 0, depth_main: 65535, exit_depth: 65535}}), service = read(CELL, {ten: {type: 7, mask: 64, top: 6}});
   assert.deepEqual([closed.state, service.state, closed.near.cell, service.near.cell], ['closed', 'service', LANE, LANE]);
-  assert.match(plain(siteCard(closed)), /รอบจุดนี้มี ทางควบคุมการเข้าออก ทางเชื่อม สะพาน หรืออุโมงค์ .*เปิดหน้าร้านติดถนนนี้ไม่ได้ ถนนที่ใกล้ที่สุดห่างราว 1[34]0 ม\./);
+  assert.match(plain(siteCard(closed)), /รอบจุดนี้มี ทางควบคุมการเข้าออก ทางเชื่อม สะพาน หรืออุโมงค์ .*เปิดหน้าร้านติดถนนช่วงนี้ไม่ได้ ถนนที่ใกล้ที่สุดห่างราว 1[34]0 ม\./);
   assert.match(plain(siteCard(service)), /รอบจุดนี้มี ทางบริการ ทางส่วนบุคคล หรือทางลูกรัง .*ถนนที่ใกล้ที่สุดห่างราว 1[34]0 ม\./);
   assert.equal(read(BLANK, {lane: {type: 7, mask: 64, top: 6}}).near.cell, CELL, 'a service way is not the nearest road');
   assert.deepEqual([1, 2, 6, 7].map(frontage => canEnter({frontage})), [false, true, true, false]);
