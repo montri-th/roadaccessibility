@@ -1,0 +1,1984 @@
+{
+ "boundary": {
+  "file": "provinces.geojson",
+  "note": "simplified province outlines; a cell belongs to the province that holds the centre of its resolution-8 parent",
+  "provinces": 77,
+  "sha256": "e7e0c64b0f9473e03f62af5798041067412c8a3e9c838b798e42ed90cb73d320"
+ },
+ "byProvince": {
+  "ACR": {
+   "cells": {
+    "8": 3873,
+    "9": 27051
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 48271,
+     "backbone_c1_c5": 6493,
+     "road_c1_c6": 28897
+    },
+    "8": {
+     "any_incl_service_track": 3495,
+     "backbone_c1_c5": 900,
+     "road_c1_c6": 2644
+    },
+    "9": {
+     "any_incl_service_track": 15209,
+     "backbone_c1_c5": 2450,
+     "road_c1_c6": 9422
+    }
+   }
+  },
+  "ATG": {
+   "cells": {
+    "8": 1099,
+    "9": 7638
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 22302,
+     "backbone_c1_c5": 5832,
+     "road_c1_c6": 16891
+    },
+    "8": {
+     "any_incl_service_track": 1073,
+     "backbone_c1_c5": 658,
+     "road_c1_c6": 986
+    },
+    "9": {
+     "any_incl_service_track": 5828,
+     "backbone_c1_c5": 2108,
+     "road_c1_c6": 4582
+    }
+   }
+  },
+  "AYA": {
+   "cells": {
+    "8": 2911,
+    "9": 20466
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 64814,
+     "backbone_c1_c5": 12629,
+     "road_c1_c6": 49756
+    },
+    "8": {
+     "any_incl_service_track": 2821,
+     "backbone_c1_c5": 1390,
+     "road_c1_c6": 2670
+    },
+    "9": {
+     "any_incl_service_track": 15348,
+     "backbone_c1_c5": 4536,
+     "road_c1_c6": 13179
+    }
+   }
+  },
+  "BKK": {
+   "cells": {
+    "8": 1792,
+    "9": 12562
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 76602,
+     "backbone_c1_c5": 16960,
+     "road_c1_c6": 67558
+    },
+    "8": {
+     "any_incl_service_track": 1786,
+     "backbone_c1_c5": 1347,
+     "road_c1_c6": 1761
+    },
+    "9": {
+     "any_incl_service_track": 12116,
+     "backbone_c1_c5": 5369,
+     "road_c1_c6": 11551
+    }
+   }
+  },
+  "BKN": {
+   "cells": {
+    "8": 4753,
+    "9": 33221
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 41859,
+     "backbone_c1_c5": 10469,
+     "road_c1_c6": 23147
+    },
+    "8": {
+     "any_incl_service_track": 3686,
+     "backbone_c1_c5": 1466,
+     "road_c1_c6": 2340
+    },
+    "9": {
+     "any_incl_service_track": 13835,
+     "backbone_c1_c5": 4060,
+     "road_c1_c6": 7587
+    }
+   }
+  },
+  "BRM": {
+   "cells": {
+    "8": 11705,
+    "9": 81878
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 145388,
+     "backbone_c1_c5": 25066,
+     "road_c1_c6": 111428
+    },
+    "8": {
+     "any_incl_service_track": 9797,
+     "backbone_c1_c5": 3401,
+     "road_c1_c6": 8324
+    },
+    "9": {
+     "any_incl_service_track": 42573,
+     "backbone_c1_c5": 9554,
+     "road_c1_c6": 33003
+    }
+   }
+  },
+  "CBI": {
+   "cells": {
+    "8": 5172,
+    "9": 36189
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 108954,
+     "backbone_c1_c5": 21000,
+     "road_c1_c6": 81408
+    },
+    "8": {
+     "any_incl_service_track": 4677,
+     "backbone_c1_c5": 2372,
+     "road_c1_c6": 4222
+    },
+    "9": {
+     "any_incl_service_track": 25536,
+     "backbone_c1_c5": 7456,
+     "road_c1_c6": 20569
+    }
+   }
+  },
+  "CCO": {
+   "cells": {
+    "8": 5936,
+    "9": 41568
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 103029,
+     "backbone_c1_c5": 13597,
+     "road_c1_c6": 70149
+    },
+    "8": {
+     "any_incl_service_track": 4852,
+     "backbone_c1_c5": 1777,
+     "road_c1_c6": 4362
+    },
+    "9": {
+     "any_incl_service_track": 25477,
+     "backbone_c1_c5": 5094,
+     "road_c1_c6": 20041
+    }
+   }
+  },
+  "CMI": {
+   "cells": {
+    "8": 25863,
+    "9": 181089
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 204675,
+     "backbone_c1_c5": 34501,
+     "road_c1_c6": 133236
+    },
+    "8": {
+     "any_incl_service_track": 13039,
+     "backbone_c1_c5": 4368,
+     "road_c1_c6": 9996
+    },
+    "9": {
+     "any_incl_service_track": 55387,
+     "backbone_c1_c5": 12775,
+     "road_c1_c6": 38058
+    }
+   }
+  },
+  "CNT": {
+   "cells": {
+    "8": 2895,
+    "9": 20211
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 43634,
+     "backbone_c1_c5": 9194,
+     "road_c1_c6": 26906
+    },
+    "8": {
+     "any_incl_service_track": 2701,
+     "backbone_c1_c5": 1166,
+     "road_c1_c6": 2127
+    },
+    "9": {
+     "any_incl_service_track": 12780,
+     "backbone_c1_c5": 3402,
+     "road_c1_c6": 8218
+    }
+   }
+  },
+  "CPM": {
+   "cells": {
+    "8": 14766,
+    "9": 103270
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 186869,
+     "backbone_c1_c5": 21817,
+     "road_c1_c6": 135522
+    },
+    "8": {
+     "any_incl_service_track": 10498,
+     "backbone_c1_c5": 2970,
+     "road_c1_c6": 9412
+    },
+    "9": {
+     "any_incl_service_track": 52927,
+     "backbone_c1_c5": 8299,
+     "road_c1_c6": 41552
+    }
+   }
+  },
+  "CPN": {
+   "cells": {
+    "8": 6815,
+    "9": 47678
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 97647,
+     "backbone_c1_c5": 13217,
+     "road_c1_c6": 59740
+    },
+    "8": {
+     "any_incl_service_track": 5610,
+     "backbone_c1_c5": 1729,
+     "road_c1_c6": 4660
+    },
+    "9": {
+     "any_incl_service_track": 27884,
+     "backbone_c1_c5": 5005,
+     "road_c1_c6": 19318
+    }
+   }
+  },
+  "CRI": {
+   "cells": {
+    "8": 13752,
+    "9": 96231
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 138289,
+     "backbone_c1_c5": 24599,
+     "road_c1_c6": 85924
+    },
+    "8": {
+     "any_incl_service_track": 9223,
+     "backbone_c1_c5": 3177,
+     "road_c1_c6": 6710
+    },
+    "9": {
+     "any_incl_service_track": 39911,
+     "backbone_c1_c5": 9124,
+     "road_c1_c6": 25483
+    }
+   }
+  },
+  "CTI": {
+   "cells": {
+    "8": 7371,
+    "9": 51617
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 80303,
+     "backbone_c1_c5": 11798,
+     "road_c1_c6": 59353
+    },
+    "8": {
+     "any_incl_service_track": 5061,
+     "backbone_c1_c5": 1632,
+     "road_c1_c6": 4429
+    },
+    "9": {
+     "any_incl_service_track": 23890,
+     "backbone_c1_c5": 4522,
+     "road_c1_c6": 18529
+    }
+   }
+  },
+  "KBI": {
+   "cells": {
+    "8": 6030,
+    "9": 42212
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 57408,
+     "backbone_c1_c5": 11158,
+     "road_c1_c6": 33299
+    },
+    "8": {
+     "any_incl_service_track": 4409,
+     "backbone_c1_c5": 1490,
+     "road_c1_c6": 3251
+    },
+    "9": {
+     "any_incl_service_track": 18238,
+     "backbone_c1_c5": 4189,
+     "road_c1_c6": 11262
+    }
+   }
+  },
+  "KKN": {
+   "cells": {
+    "8": 12446,
+    "9": 87143
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 162409,
+     "backbone_c1_c5": 25922,
+     "road_c1_c6": 89923
+    },
+    "8": {
+     "any_incl_service_track": 10658,
+     "backbone_c1_c5": 3482,
+     "road_c1_c6": 7472
+    },
+    "9": {
+     "any_incl_service_track": 48225,
+     "backbone_c1_c5": 9705,
+     "road_c1_c6": 27184
+    }
+   }
+  },
+  "KPT": {
+   "cells": {
+    "8": 9847,
+    "9": 68897
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 99733,
+     "backbone_c1_c5": 15084,
+     "road_c1_c6": 56148
+    },
+    "8": {
+     "any_incl_service_track": 7196,
+     "backbone_c1_c5": 2048,
+     "road_c1_c6": 5396
+    },
+    "9": {
+     "any_incl_service_track": 31153,
+     "backbone_c1_c5": 5737,
+     "road_c1_c6": 18664
+    }
+   }
+  },
+  "KRI": {
+   "cells": {
+    "8": 22191,
+    "9": 155363
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 144858,
+     "backbone_c1_c5": 25643,
+     "road_c1_c6": 94025
+    },
+    "8": {
+     "any_incl_service_track": 9562,
+     "backbone_c1_c5": 3415,
+     "road_c1_c6": 7336
+    },
+    "9": {
+     "any_incl_service_track": 42457,
+     "backbone_c1_c5": 9779,
+     "road_c1_c6": 29089
+    }
+   }
+  },
+  "KSN": {
+   "cells": {
+    "8": 8134,
+    "9": 57003
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 111510,
+     "backbone_c1_c5": 19318,
+     "road_c1_c6": 69299
+    },
+    "8": {
+     "any_incl_service_track": 7198,
+     "backbone_c1_c5": 2597,
+     "road_c1_c6": 5546
+    },
+    "9": {
+     "any_incl_service_track": 33669,
+     "backbone_c1_c5": 7356,
+     "road_c1_c6": 21571
+    }
+   }
+  },
+  "LEI": {
+   "cells": {
+    "8": 12302,
+    "9": 86088
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 78074,
+     "backbone_c1_c5": 18520,
+     "road_c1_c6": 46048
+    },
+    "8": {
+     "any_incl_service_track": 6889,
+     "backbone_c1_c5": 2509,
+     "road_c1_c6": 4621
+    },
+    "9": {
+     "any_incl_service_track": 25434,
+     "backbone_c1_c5": 7049,
+     "road_c1_c6": 15249
+    }
+   }
+  },
+  "LPG": {
+   "cells": {
+    "8": 14632,
+    "9": 102460
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 104808,
+     "backbone_c1_c5": 17447,
+     "road_c1_c6": 61829
+    },
+    "8": {
+     "any_incl_service_track": 6758,
+     "backbone_c1_c5": 2330,
+     "road_c1_c6": 4805
+    },
+    "9": {
+     "any_incl_service_track": 29850,
+     "backbone_c1_c5": 6597,
+     "road_c1_c6": 18284
+    }
+   }
+  },
+  "LPN": {
+   "cells": {
+    "8": 5239,
+    "9": 36612
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 54251,
+     "backbone_c1_c5": 11146,
+     "road_c1_c6": 36111
+    },
+    "8": {
+     "any_incl_service_track": 2836,
+     "backbone_c1_c5": 1365,
+     "road_c1_c6": 2202
+    },
+    "9": {
+     "any_incl_service_track": 14021,
+     "backbone_c1_c5": 4115,
+     "road_c1_c6": 9798
+    }
+   }
+  },
+  "LRI": {
+   "cells": {
+    "8": 7500,
+    "9": 52476
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 78952,
+     "backbone_c1_c5": 16792,
+     "road_c1_c6": 53213
+    },
+    "8": {
+     "any_incl_service_track": 5837,
+     "backbone_c1_c5": 2247,
+     "road_c1_c6": 4725
+    },
+    "9": {
+     "any_incl_service_track": 24405,
+     "backbone_c1_c5": 6397,
+     "road_c1_c6": 17225
+    }
+   }
+  },
+  "MDH": {
+   "cells": {
+    "8": 4854,
+    "9": 33996
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 49359,
+     "backbone_c1_c5": 8700,
+     "road_c1_c6": 26613
+    },
+    "8": {
+     "any_incl_service_track": 3470,
+     "backbone_c1_c5": 1192,
+     "road_c1_c6": 2287
+    },
+    "9": {
+     "any_incl_service_track": 15271,
+     "backbone_c1_c5": 3318,
+     "road_c1_c6": 8320
+    }
+   }
+  },
+  "MKM": {
+   "cells": {
+    "8": 6541,
+    "9": 45804
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 106266,
+     "backbone_c1_c5": 15450,
+     "road_c1_c6": 77496
+    },
+    "8": {
+     "any_incl_service_track": 6292,
+     "backbone_c1_c5": 2093,
+     "road_c1_c6": 5582
+    },
+    "9": {
+     "any_incl_service_track": 31154,
+     "backbone_c1_c5": 5872,
+     "road_c1_c6": 23608
+    }
+   }
+  },
+  "MSN": {
+   "cells": {
+    "8": 14974,
+    "9": 104813
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 48368,
+     "backbone_c1_c5": 11898,
+     "road_c1_c6": 35036
+    },
+    "8": {
+     "any_incl_service_track": 4778,
+     "backbone_c1_c5": 1526,
+     "road_c1_c6": 3858
+    },
+    "9": {
+     "any_incl_service_track": 15883,
+     "backbone_c1_c5": 4388,
+     "road_c1_c6": 11981
+    }
+   }
+  },
+  "NAN": {
+   "cells": {
+    "8": 14362,
+    "9": 100565
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 81344,
+     "backbone_c1_c5": 17066,
+     "road_c1_c6": 42057
+    },
+    "8": {
+     "any_incl_service_track": 6205,
+     "backbone_c1_c5": 2204,
+     "road_c1_c6": 3816
+    },
+    "9": {
+     "any_incl_service_track": 24976,
+     "backbone_c1_c5": 6347,
+     "road_c1_c6": 13390
+    }
+   }
+  },
+  "NBI": {
+   "cells": {
+    "8": 740,
+    "9": 5140
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 29718,
+     "backbone_c1_c5": 5722,
+     "road_c1_c6": 26260
+    },
+    "8": {
+     "any_incl_service_track": 738,
+     "backbone_c1_c5": 559,
+     "road_c1_c6": 737
+    },
+    "9": {
+     "any_incl_service_track": 5021,
+     "backbone_c1_c5": 1973,
+     "road_c1_c6": 4836
+    }
+   }
+  },
+  "NBP": {
+   "cells": {
+    "8": 4809,
+    "9": 33646
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 43982,
+     "backbone_c1_c5": 8286,
+     "road_c1_c6": 29302
+    },
+    "8": {
+     "any_incl_service_track": 3667,
+     "backbone_c1_c5": 1147,
+     "road_c1_c6": 2791
+    },
+    "9": {
+     "any_incl_service_track": 14243,
+     "backbone_c1_c5": 3175,
+     "road_c1_c6": 9500
+    }
+   }
+  },
+  "NKI": {
+   "cells": {
+    "8": 3859,
+    "9": 27069
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 54102,
+     "backbone_c1_c5": 9681,
+     "road_c1_c6": 42028
+    },
+    "8": {
+     "any_incl_service_track": 3477,
+     "backbone_c1_c5": 1297,
+     "road_c1_c6": 3058
+    },
+    "9": {
+     "any_incl_service_track": 15985,
+     "backbone_c1_c5": 3666,
+     "road_c1_c6": 12798
+    }
+   }
+  },
+  "NMA": {
+   "cells": {
+    "8": 23986,
+    "9": 167921
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 302217,
+     "backbone_c1_c5": 38893,
+     "road_c1_c6": 203061
+    },
+    "8": {
+     "any_incl_service_track": 19213,
+     "backbone_c1_c5": 5218,
+     "road_c1_c6": 15459
+    },
+    "9": {
+     "any_incl_service_track": 87003,
+     "backbone_c1_c5": 14617,
+     "road_c1_c6": 60262
+    }
+   }
+  },
+  "NPM": {
+   "cells": {
+    "8": 6663,
+    "9": 46659
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 83569,
+     "backbone_c1_c5": 13696,
+     "road_c1_c6": 51655
+    },
+    "8": {
+     "any_incl_service_track": 5865,
+     "backbone_c1_c5": 1881,
+     "road_c1_c6": 4377
+    },
+    "9": {
+     "any_incl_service_track": 25714,
+     "backbone_c1_c5": 5208,
+     "road_c1_c6": 16162
+    }
+   }
+  },
+  "NPT": {
+   "cells": {
+    "8": 2447,
+    "9": 17151
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 78725,
+     "backbone_c1_c5": 10913,
+     "road_c1_c6": 60190
+    },
+    "8": {
+     "any_incl_service_track": 2441,
+     "backbone_c1_c5": 1258,
+     "road_c1_c6": 2417
+    },
+    "9": {
+     "any_incl_service_track": 15878,
+     "backbone_c1_c5": 3945,
+     "road_c1_c6": 14311
+    }
+   }
+  },
+  "NSN": {
+   "cells": {
+    "8": 10991,
+    "9": 76983
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 127413,
+     "backbone_c1_c5": 20937,
+     "road_c1_c6": 87839
+    },
+    "8": {
+     "any_incl_service_track": 9019,
+     "backbone_c1_c5": 2819,
+     "road_c1_c6": 7389
+    },
+    "9": {
+     "any_incl_service_track": 38853,
+     "backbone_c1_c5": 7935,
+     "road_c1_c6": 27684
+    }
+   }
+  },
+  "NST": {
+   "cells": {
+    "8": 11249,
+    "9": 78728
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 124445,
+     "backbone_c1_c5": 26124,
+     "road_c1_c6": 109987
+    },
+    "8": {
+     "any_incl_service_track": 8367,
+     "backbone_c1_c5": 3371,
+     "road_c1_c6": 7864
+    },
+    "9": {
+     "any_incl_service_track": 37673,
+     "backbone_c1_c5": 9845,
+     "road_c1_c6": 33900
+    }
+   }
+  },
+  "NWT": {
+   "cells": {
+    "8": 5171,
+    "9": 36184
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 40050,
+     "backbone_c1_c5": 11657,
+     "road_c1_c6": 31724
+    },
+    "8": {
+     "any_incl_service_track": 3190,
+     "backbone_c1_c5": 1526,
+     "road_c1_c6": 2865
+    },
+    "9": {
+     "any_incl_service_track": 12552,
+     "backbone_c1_c5": 4411,
+     "road_c1_c6": 10337
+    }
+   }
+  },
+  "NYK": {
+   "cells": {
+    "8": 2466,
+    "9": 17236
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 38841,
+     "backbone_c1_c5": 5813,
+     "road_c1_c6": 29858
+    },
+    "8": {
+     "any_incl_service_track": 1814,
+     "backbone_c1_c5": 763,
+     "road_c1_c6": 1719
+    },
+    "9": {
+     "any_incl_service_track": 9474,
+     "backbone_c1_c5": 2209,
+     "road_c1_c6": 8251
+    }
+   }
+  },
+  "PBI": {
+   "cells": {
+    "8": 7033,
+    "9": 49223
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 65663,
+     "backbone_c1_c5": 11517,
+     "road_c1_c6": 47604
+    },
+    "8": {
+     "any_incl_service_track": 3533,
+     "backbone_c1_c5": 1468,
+     "road_c1_c6": 3004
+    },
+    "9": {
+     "any_incl_service_track": 17505,
+     "backbone_c1_c5": 4346,
+     "road_c1_c6": 13287
+    }
+   }
+  },
+  "PCT": {
+   "cells": {
+    "8": 5004,
+    "9": 35012
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 70774,
+     "backbone_c1_c5": 13833,
+     "road_c1_c6": 48988
+    },
+    "8": {
+     "any_incl_service_track": 4494,
+     "backbone_c1_c5": 1791,
+     "road_c1_c6": 3739
+    },
+    "9": {
+     "any_incl_service_track": 20158,
+     "backbone_c1_c5": 5216,
+     "road_c1_c6": 14742
+    }
+   }
+  },
+  "PKN": {
+   "cells": {
+    "8": 7314,
+    "9": 51160
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 80490,
+     "backbone_c1_c5": 13004,
+     "road_c1_c6": 55982
+    },
+    "8": {
+     "any_incl_service_track": 4739,
+     "backbone_c1_c5": 1685,
+     "road_c1_c6": 3876
+    },
+    "9": {
+     "any_incl_service_track": 22623,
+     "backbone_c1_c5": 4892,
+     "road_c1_c6": 16692
+    }
+   }
+  },
+  "PKT": {
+   "cells": {
+    "8": 621,
+    "9": 4348
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 16845,
+     "backbone_c1_c5": 3812,
+     "road_c1_c6": 12404
+    },
+    "8": {
+     "any_incl_service_track": 582,
+     "backbone_c1_c5": 395,
+     "road_c1_c6": 544
+    },
+    "9": {
+     "any_incl_service_track": 3463,
+     "backbone_c1_c5": 1339,
+     "road_c1_c6": 2830
+    }
+   }
+  },
+  "PLG": {
+   "cells": {
+    "8": 4401,
+    "9": 30786
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 44255,
+     "backbone_c1_c5": 12164,
+     "road_c1_c6": 36605
+    },
+    "8": {
+     "any_incl_service_track": 2993,
+     "backbone_c1_c5": 1559,
+     "road_c1_c6": 2726
+    },
+    "9": {
+     "any_incl_service_track": 13549,
+     "backbone_c1_c5": 4611,
+     "road_c1_c6": 11531
+    }
+   }
+  },
+  "PLK": {
+   "cells": {
+    "8": 12334,
+    "9": 86348
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 106546,
+     "backbone_c1_c5": 18069,
+     "road_c1_c6": 76573
+    },
+    "8": {
+     "any_incl_service_track": 7179,
+     "backbone_c1_c5": 2408,
+     "road_c1_c6": 5785
+    },
+    "9": {
+     "any_incl_service_track": 30966,
+     "backbone_c1_c5": 6804,
+     "road_c1_c6": 22719
+    }
+   }
+  },
+  "PNA": {
+   "cells": {
+    "8": 5184,
+    "9": 36284
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 31798,
+     "backbone_c1_c5": 8147,
+     "road_c1_c6": 20715
+    },
+    "8": {
+     "any_incl_service_track": 2549,
+     "backbone_c1_c5": 1068,
+     "road_c1_c6": 1952
+    },
+    "9": {
+     "any_incl_service_track": 10025,
+     "backbone_c1_c5": 3097,
+     "road_c1_c6": 6913
+    }
+   }
+  },
+  "PNB": {
+   "cells": {
+    "8": 14330,
+    "9": 100314
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 119307,
+     "backbone_c1_c5": 23266,
+     "road_c1_c6": 75860
+    },
+    "8": {
+     "any_incl_service_track": 9188,
+     "backbone_c1_c5": 3117,
+     "road_c1_c6": 6921
+    },
+    "9": {
+     "any_incl_service_track": 37258,
+     "backbone_c1_c5": 8832,
+     "road_c1_c6": 24375
+    }
+   }
+  },
+  "PRE": {
+   "cells": {
+    "8": 7591,
+    "9": 53174
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 64089,
+     "backbone_c1_c5": 12865,
+     "road_c1_c6": 33722
+    },
+    "8": {
+     "any_incl_service_track": 3702,
+     "backbone_c1_c5": 1585,
+     "road_c1_c6": 2479
+    },
+    "9": {
+     "any_incl_service_track": 17524,
+     "backbone_c1_c5": 4758,
+     "road_c1_c6": 9903
+    }
+   }
+  },
+  "PRI": {
+   "cells": {
+    "8": 5783,
+    "9": 40500
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 66728,
+     "backbone_c1_c5": 11672,
+     "road_c1_c6": 46734
+    },
+    "8": {
+     "any_incl_service_track": 3854,
+     "backbone_c1_c5": 1533,
+     "road_c1_c6": 3334
+    },
+    "9": {
+     "any_incl_service_track": 17932,
+     "backbone_c1_c5": 4352,
+     "road_c1_c6": 13797
+    }
+   }
+  },
+  "PTE": {
+   "cells": {
+    "8": 1743,
+    "9": 12205
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 55158,
+     "backbone_c1_c5": 8191,
+     "road_c1_c6": 45186
+    },
+    "8": {
+     "any_incl_service_track": 1739,
+     "backbone_c1_c5": 911,
+     "road_c1_c6": 1724
+    },
+    "9": {
+     "any_incl_service_track": 10925,
+     "backbone_c1_c5": 2904,
+     "road_c1_c6": 10061
+    }
+   }
+  },
+  "PTN": {
+   "cells": {
+    "8": 2266,
+    "9": 15873
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 35849,
+     "backbone_c1_c5": 11146,
+     "road_c1_c6": 30005
+    },
+    "8": {
+     "any_incl_service_track": 2021,
+     "backbone_c1_c5": 1279,
+     "road_c1_c6": 1915
+    },
+    "9": {
+     "any_incl_service_track": 9764,
+     "backbone_c1_c5": 4047,
+     "road_c1_c6": 8604
+    }
+   }
+  },
+  "PYO": {
+   "cells": {
+    "8": 7317,
+    "9": 51210
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 62582,
+     "backbone_c1_c5": 11880,
+     "road_c1_c6": 38876
+    },
+    "8": {
+     "any_incl_service_track": 4007,
+     "backbone_c1_c5": 1542,
+     "road_c1_c6": 2988
+    },
+    "9": {
+     "any_incl_service_track": 18342,
+     "backbone_c1_c5": 4504,
+     "road_c1_c6": 11749
+    }
+   }
+  },
+  "RBR": {
+   "cells": {
+    "8": 5924,
+    "9": 41477
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 75269,
+     "backbone_c1_c5": 14287,
+     "road_c1_c6": 58332
+    },
+    "8": {
+     "any_incl_service_track": 4283,
+     "backbone_c1_c5": 1830,
+     "road_c1_c6": 3728
+    },
+    "9": {
+     "any_incl_service_track": 21017,
+     "backbone_c1_c5": 5397,
+     "road_c1_c6": 16813
+    }
+   }
+  },
+  "RET": {
+   "cells": {
+    "8": 9217,
+    "9": 64515
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 136545,
+     "backbone_c1_c5": 22711,
+     "road_c1_c6": 89345
+    },
+    "8": {
+     "any_incl_service_track": 8596,
+     "backbone_c1_c5": 3070,
+     "road_c1_c6": 6971
+    },
+    "9": {
+     "any_incl_service_track": 40223,
+     "backbone_c1_c5": 8679,
+     "road_c1_c6": 27142
+    }
+   }
+  },
+  "RNG": {
+   "cells": {
+    "8": 3645,
+    "9": 25527
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 19041,
+     "backbone_c1_c5": 5285,
+     "road_c1_c6": 13575
+    },
+    "8": {
+     "any_incl_service_track": 1633,
+     "backbone_c1_c5": 671,
+     "road_c1_c6": 1335
+    },
+    "9": {
+     "any_incl_service_track": 6094,
+     "backbone_c1_c5": 1970,
+     "road_c1_c6": 4551
+    }
+   }
+  },
+  "RYG": {
+   "cells": {
+    "8": 4194,
+    "9": 29419
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 74232,
+     "backbone_c1_c5": 12643,
+     "road_c1_c6": 57566
+    },
+    "8": {
+     "any_incl_service_track": 3789,
+     "backbone_c1_c5": 1662,
+     "road_c1_c6": 3439
+    },
+    "9": {
+     "any_incl_service_track": 19446,
+     "backbone_c1_c5": 4702,
+     "road_c1_c6": 15934
+    }
+   }
+  },
+  "SBR": {
+   "cells": {
+    "8": 938,
+    "9": 6587
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 17714,
+     "backbone_c1_c5": 4476,
+     "road_c1_c6": 12717
+    },
+    "8": {
+     "any_incl_service_track": 897,
+     "backbone_c1_c5": 497,
+     "road_c1_c6": 769
+    },
+    "9": {
+     "any_incl_service_track": 4641,
+     "backbone_c1_c5": 1614,
+     "road_c1_c6": 3398
+    }
+   }
+  },
+  "SKA": {
+   "cells": {
+    "8": 8852,
+    "9": 61995
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 99527,
+     "backbone_c1_c5": 24504,
+     "road_c1_c6": 75587
+    },
+    "8": {
+     "any_incl_service_track": 6287,
+     "backbone_c1_c5": 3006,
+     "road_c1_c6": 5373
+    },
+    "9": {
+     "any_incl_service_track": 27926,
+     "backbone_c1_c5": 9017,
+     "road_c1_c6": 21805
+    }
+   }
+  },
+  "SKM": {
+   "cells": {
+    "8": 474,
+    "9": 3303
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 10508,
+     "backbone_c1_c5": 2526,
+     "road_c1_c6": 9191
+    },
+    "8": {
+     "any_incl_service_track": 447,
+     "backbone_c1_c5": 273,
+     "road_c1_c6": 422
+    },
+    "9": {
+     "any_incl_service_track": 2552,
+     "backbone_c1_c5": 893,
+     "road_c1_c6": 2338
+    }
+   }
+  },
+  "SKN": {
+   "cells": {
+    "8": 995,
+    "9": 6935
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 31086,
+     "backbone_c1_c5": 4316,
+     "road_c1_c6": 22976
+    },
+    "8": {
+     "any_incl_service_track": 974,
+     "backbone_c1_c5": 488,
+     "road_c1_c6": 950
+    },
+    "9": {
+     "any_incl_service_track": 6171,
+     "backbone_c1_c5": 1539,
+     "road_c1_c6": 5500
+    }
+   }
+  },
+  "SKW": {
+   "cells": {
+    "8": 7869,
+    "9": 55100
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 74711,
+     "backbone_c1_c5": 16142,
+     "road_c1_c6": 45711
+    },
+    "8": {
+     "any_incl_service_track": 5559,
+     "backbone_c1_c5": 2178,
+     "road_c1_c6": 4192
+    },
+    "9": {
+     "any_incl_service_track": 23378,
+     "backbone_c1_c5": 6180,
+     "road_c1_c6": 14938
+    }
+   }
+  },
+  "SNI": {
+   "cells": {
+    "8": 14836,
+    "9": 103847
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 118267,
+     "backbone_c1_c5": 25671,
+     "road_c1_c6": 94326
+    },
+    "8": {
+     "any_incl_service_track": 9056,
+     "backbone_c1_c5": 3295,
+     "road_c1_c6": 7962
+    },
+    "9": {
+     "any_incl_service_track": 37018,
+     "backbone_c1_c5": 9471,
+     "road_c1_c6": 30575
+    }
+   }
+  },
+  "SNK": {
+   "cells": {
+    "8": 11304,
+    "9": 79161
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 113324,
+     "backbone_c1_c5": 21291,
+     "road_c1_c6": 67087
+    },
+    "8": {
+     "any_incl_service_track": 8862,
+     "backbone_c1_c5": 2968,
+     "road_c1_c6": 6082
+    },
+    "9": {
+     "any_incl_service_track": 35922,
+     "backbone_c1_c5": 8231,
+     "road_c1_c6": 21341
+    }
+   }
+  },
+  "SPB": {
+   "cells": {
+    "8": 6201,
+    "9": 43409
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 100408,
+     "backbone_c1_c5": 20172,
+     "road_c1_c6": 74388
+    },
+    "8": {
+     "any_incl_service_track": 5479,
+     "backbone_c1_c5": 2507,
+     "road_c1_c6": 4928
+    },
+    "9": {
+     "any_incl_service_track": 28002,
+     "backbone_c1_c5": 7520,
+     "road_c1_c6": 21916
+    }
+   }
+  },
+  "SPK": {
+   "cells": {
+    "8": 1108,
+    "9": 7752
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 37696,
+     "backbone_c1_c5": 5842,
+     "road_c1_c6": 27783
+    },
+    "8": {
+     "any_incl_service_track": 1045,
+     "backbone_c1_c5": 626,
+     "road_c1_c6": 1012
+    },
+    "9": {
+     "any_incl_service_track": 6674,
+     "backbone_c1_c5": 2012,
+     "road_c1_c6": 5928
+    }
+   }
+  },
+  "SRI": {
+   "cells": {
+    "8": 4017,
+    "9": 28118
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 57316,
+     "backbone_c1_c5": 12109,
+     "road_c1_c6": 43080
+    },
+    "8": {
+     "any_incl_service_track": 3391,
+     "backbone_c1_c5": 1517,
+     "road_c1_c6": 2985
+    },
+    "9": {
+     "any_incl_service_track": 16124,
+     "backbone_c1_c5": 4443,
+     "road_c1_c6": 12876
+    }
+   }
+  },
+  "SRN": {
+   "cells": {
+    "8": 10308,
+    "9": 72123
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 124658,
+     "backbone_c1_c5": 21415,
+     "road_c1_c6": 94879
+    },
+    "8": {
+     "any_incl_service_track": 8540,
+     "backbone_c1_c5": 2902,
+     "road_c1_c6": 7265
+    },
+    "9": {
+     "any_incl_service_track": 36773,
+     "backbone_c1_c5": 8123,
+     "road_c1_c6": 28369
+    }
+   }
+  },
+  "SSK": {
+   "cells": {
+    "8": 10428,
+    "9": 72947
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 126536,
+     "backbone_c1_c5": 21285,
+     "road_c1_c6": 79981
+    },
+    "8": {
+     "any_incl_service_track": 8841,
+     "backbone_c1_c5": 2920,
+     "road_c1_c6": 6920
+    },
+    "9": {
+     "any_incl_service_track": 38864,
+     "backbone_c1_c5": 8092,
+     "road_c1_c6": 25361
+    }
+   }
+  },
+  "STI": {
+   "cells": {
+    "8": 7752,
+    "9": 54312
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 81000,
+     "backbone_c1_c5": 14947,
+     "road_c1_c6": 46899
+    },
+    "8": {
+     "any_incl_service_track": 5570,
+     "backbone_c1_c5": 1968,
+     "road_c1_c6": 4099
+    },
+    "9": {
+     "any_incl_service_track": 24600,
+     "backbone_c1_c5": 5678,
+     "road_c1_c6": 15010
+    }
+   }
+  },
+  "STN": {
+   "cells": {
+    "8": 3430,
+    "9": 24030
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 23480,
+     "backbone_c1_c5": 8062,
+     "road_c1_c6": 18482
+    },
+    "8": {
+     "any_incl_service_track": 1887,
+     "backbone_c1_c5": 1029,
+     "road_c1_c6": 1610
+    },
+    "9": {
+     "any_incl_service_track": 7406,
+     "backbone_c1_c5": 3037,
+     "road_c1_c6": 5951
+    }
+   }
+  },
+  "TAK": {
+   "cells": {
+    "8": 20010,
+    "9": 140146
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 87314,
+     "backbone_c1_c5": 15727,
+     "road_c1_c6": 49986
+    },
+    "8": {
+     "any_incl_service_track": 6756,
+     "backbone_c1_c5": 2063,
+     "road_c1_c6": 4828
+    },
+    "9": {
+     "any_incl_service_track": 26969,
+     "backbone_c1_c5": 5896,
+     "road_c1_c6": 16297
+    }
+   }
+  },
+  "TRG": {
+   "cells": {
+    "8": 5384,
+    "9": 37680
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 58169,
+     "backbone_c1_c5": 14110,
+     "road_c1_c6": 51026
+    },
+    "8": {
+     "any_incl_service_track": 4049,
+     "backbone_c1_c5": 1804,
+     "road_c1_c6": 3841
+    },
+    "9": {
+     "any_incl_service_track": 18015,
+     "backbone_c1_c5": 5341,
+     "road_c1_c6": 16261
+    }
+   }
+  },
+  "TRT": {
+   "cells": {
+    "8": 3280,
+    "9": 22990
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 29815,
+     "backbone_c1_c5": 6678,
+     "road_c1_c6": 19946
+    },
+    "8": {
+     "any_incl_service_track": 2392,
+     "backbone_c1_c5": 921,
+     "road_c1_c6": 1917
+    },
+    "9": {
+     "any_incl_service_track": 9777,
+     "backbone_c1_c5": 2536,
+     "road_c1_c6": 6797
+    }
+   }
+  },
+  "UBN": {
+   "cells": {
+    "8": 18299,
+    "9": 128200
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 213335,
+     "backbone_c1_c5": 29853,
+     "road_c1_c6": 132981
+    },
+    "8": {
+     "any_incl_service_track": 14926,
+     "backbone_c1_c5": 4167,
+     "road_c1_c6": 11293
+    },
+    "9": {
+     "any_incl_service_track": 66015,
+     "backbone_c1_c5": 11452,
+     "road_c1_c6": 42185
+    }
+   }
+  },
+  "UDN": {
+   "cells": {
+    "8": 13027,
+    "9": 91142
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 149545,
+     "backbone_c1_c5": 28020,
+     "road_c1_c6": 85194
+    },
+    "8": {
+     "any_incl_service_track": 11073,
+     "backbone_c1_c5": 3792,
+     "road_c1_c6": 7476
+    },
+    "9": {
+     "any_incl_service_track": 46387,
+     "backbone_c1_c5": 10762,
+     "road_c1_c6": 26576
+    }
+   }
+  },
+  "UTI": {
+   "cells": {
+    "8": 7643,
+    "9": 53479
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 47681,
+     "backbone_c1_c5": 9238,
+     "road_c1_c6": 29444
+    },
+    "8": {
+     "any_incl_service_track": 3668,
+     "backbone_c1_c5": 1293,
+     "road_c1_c6": 2840
+    },
+    "9": {
+     "any_incl_service_track": 15462,
+     "backbone_c1_c5": 3591,
+     "road_c1_c6": 10034
+    }
+   }
+  },
+  "UTT": {
+   "cells": {
+    "8": 9212,
+    "9": 64412
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 56181,
+     "backbone_c1_c5": 14543,
+     "road_c1_c6": 37660
+    },
+    "8": {
+     "any_incl_service_track": 4095,
+     "backbone_c1_c5": 1898,
+     "road_c1_c6": 3113
+    },
+    "9": {
+     "any_incl_service_track": 17043,
+     "backbone_c1_c5": 5463,
+     "road_c1_c6": 11660
+    }
+   }
+  },
+  "YLA": {
+   "cells": {
+    "8": 5136,
+    "9": 35944
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 31686,
+     "backbone_c1_c5": 10907,
+     "road_c1_c6": 26411
+    },
+    "8": {
+     "any_incl_service_track": 2676,
+     "backbone_c1_c5": 1352,
+     "road_c1_c6": 2383
+    },
+    "9": {
+     "any_incl_service_track": 10078,
+     "backbone_c1_c5": 4034,
+     "road_c1_c6": 8575
+    }
+   }
+  },
+  "YST": {
+   "cells": {
+    "8": 4842,
+    "9": 33854
+   },
+   "touched": {
+    "10": {
+     "any_incl_service_track": 62891,
+     "backbone_c1_c5": 9078,
+     "road_c1_c6": 37416
+    },
+    "8": {
+     "any_incl_service_track": 4401,
+     "backbone_c1_c5": 1247,
+     "road_c1_c6": 3325
+    },
+    "9": {
+     "any_incl_service_track": 19510,
+     "backbone_c1_c5": 3462,
+     "road_c1_c6": 11956
+    }
+   }
+  }
+ },
+ "cellsInBoundary": {
+  "10_estimated_as_res9_x7": 29369613,
+  "5": 2014,
+  "6": 12920,
+  "7": 87050,
+  "8": 599381,
+  "9": 4195659
+ },
+ "cellsTouched": {
+  "10": {
+   "any_incl_service_track": 6399089,
+   "backbone_c1_c5": 1166127,
+   "by_class": {
+    "C1": 7923,
+    "C2": 105428,
+    "C3": 108644,
+    "C4": 335466,
+    "C5": 644603,
+    "C6": 3558939,
+    "S": 980589,
+    "U": 1988303
+   },
+   "road_c1_c6": 4352982,
+   "service_or_track_only": 2046107
+  },
+  "5": {
+   "any_incl_service_track": 2006,
+   "backbone_c1_c5": 1878,
+   "by_class": {
+    "C1": 46,
+    "C2": 657,
+    "C3": 709,
+    "C4": 1537,
+    "C5": 1767,
+    "C6": 1946,
+    "S": 1864,
+    "U": 1952
+   },
+   "road_c1_c6": 1972,
+   "service_or_track_only": 34
+  },
+  "6": {
+   "any_incl_service_track": 12195,
+   "backbone_c1_c5": 10303,
+   "by_class": {
+    "C1": 131,
+    "C2": 1920,
+    "C3": 2034,
+    "C4": 5703,
+    "C5": 8616,
+    "C6": 11589,
+    "S": 10241,
+    "U": 11582
+   },
+   "road_c1_c6": 11809,
+   "service_or_track_only": 386
+  },
+  "7": {
+   "any_incl_service_track": 73407,
+   "backbone_c1_c5": 45357,
+   "by_class": {
+    "C1": 366,
+    "C2": 5278,
+    "C3": 5643,
+    "C4": 17164,
+    "C5": 31503,
+    "C6": 64447,
+    "S": 43767,
+    "U": 62006
+   },
+   "road_c1_c6": 67641,
+   "service_or_track_only": 5766
+  },
+  "8": {
+   "any_incl_service_track": 414551,
+   "backbone_c1_c5": 151595,
+   "by_class": {
+    "C1": 990,
+    "C2": 14328,
+    "C3": 15449,
+    "C4": 48239,
+    "C5": 92646,
+    "C6": 295298,
+    "S": 133942,
+    "U": 251351
+   },
+   "road_c1_c6": 331125,
+   "service_or_track_only": 83426
+  },
+  "9": {
+   "any_incl_service_track": 1847680,
+   "backbone_c1_c5": 437305,
+   "by_class": {
+    "C1": 2746,
+    "C2": 38469,
+    "C3": 41122,
+    "C4": 129362,
+    "C5": 251064,
+    "C6": 1102390,
+    "S": 371803,
+    "U": 759004
+   },
+   "road_c1_c6": 1305803,
+   "service_or_track_only": 541877
+  }
+ },
+ "classMapVersion": "proposed-2026-12-25",
+ "input": {
+  "bytes": 332035502,
+  "file": "thailand-261224.osm.pbf",
+  "generator": "osmium/1.16.0",
+  "osmReplicationTimestamp": "2026-12-24T21:21:14Z",
+  "sha256": "b35330c2ef9438ebd4f2cae90680e1a3f560be61a5a8bf0de9f2a32817d580ed"
+ },
+ "parameters": {
+  "fineResolution": 10,
+  "sampleStepM": 20,
+  "tiers": {
+   "any_incl_service_track": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "S",
+    "U"
+   ],
+   "backbone_c1_c5": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5"
+   ],
+   "road_c1_c6": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6"
+   ]
+  }
+ },
+ "schema": "roadaccessibility-census/1",
+ "skipped": {
+  "excluded_by_access_or_area": 3006,
+  "excluded_highway": 112943,
+  "fewer_than_two_located_nodes": 0,
+  "unknown_highway_value": 138
+ },
+ "touchedOutsideBoundary": {
+  "10": {
+   "any_incl_service_track": 58032,
+   "backbone_c1_c5": 17685,
+   "road_c1_c6": 38843
+  },
+  "8": {
+   "any_incl_service_track": 6601,
+   "backbone_c1_c5": 2620,
+   "road_c1_c6": 4864
+  },
+  "9": {
+   "any_incl_service_track": 19726,
+   "backbone_c1_c5": 6881,
+   "road_c1_c6": 13755
+  }
+ },
+ "ways": {
+  "C1": {
+   "km": 1940.1,
+   "ways": 4448
+  },
+  "C2": {
+   "km": 21499.7,
+   "ways": 31005
+  },
+  "C3": {
+   "km": 18756.9,
+   "ways": 28807
+  },
+  "C4": {
+   "km": 42979.2,
+   "ways": 40458
+  },
+  "C5": {
+   "km": 74939.8,
+   "ways": 41867
+  },
+  "C6": {
+   "km": 508070.3,
+   "ways": 1480686
+  },
+  "S": {
+   "km": 100981.7,
+   "ways": 937059
+  },
+  "U": {
+   "km": 228831.4,
+   "ways": 269625
+  }
+ }
+}

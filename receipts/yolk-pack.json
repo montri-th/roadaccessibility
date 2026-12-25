@@ -1,0 +1,19 @@
+{
+ "asOf": "2026-12-24T21:21:14Z",
+ "bytes": 64597869,
+ "contentNote": "over the uncompressed files: equal on every machine, while the compressed bytes depend on the zlib version",
+ "contentSha256": "cdc6c43f8e2df9ec6a1baf015dc65fbf8e4bf41f14572873f188c9c5abd0d58a",
+ "files": 2026,
+ "largestBytes": 159402,
+ "largestUncompressedBytes": 401752,
+ "medianBytes": 30128,
+ "release": "0.1.0",
+ "rows": {
+  "cells8": 600801,
+  "l10": 6363658,
+  "l9": 1834773
+ },
+ "schema": "citymeter-road-access-yolk-pack/1",
+ "sha256sums": "bad0ce6f2d7b3c6f8695364c1dbd615fea6d1a741c517e58be70ebaad03d7f56",
+ "shardResolution": 5
+}

@@ -1,0 +1,857 @@
+{
+ "schema": "citymeter-road-access-probe-points/1",
+ "release": "0.1.0",
+ "asOf": "2026-12-24T21:21:14Z",
+ "points": [
+  {
+   "id": "bangna-lane",
+   "name": "บางนา ในซอย ห่างทางหลวง 34 ราว 125 ม.",
+   "lat": 13.6688,
+   "lon": 100.6349,
+   "expected": {
+    "state": "road",
+    "release": "0.1.0",
+    "asOf": "2026-12-24T21:21:14Z",
+    "source": "© OpenStreetMap contributors",
+    "h3_10": "8a64a486c507fff",
+    "nearest_road_km": null,
+    "nearest_main_road_km": null,
+    "frontage": {
+     "type": "F4",
+     "types_in_cell": [
+      "F4",
+      "F7"
+     ],
+     "top_class": "C5",
+     "single_entrance": false,
+     "divided_main": false,
+     "both_directions_here": false,
+     "counted_section": false,
+     "main_not_connected": false,
+     "depth_from_main_m": 55,
+     "dead_end_depth_m": 0,
+     "enclave_km": null,
+     "next_junction_m": null,
+     "interchange_km": 0.8,
+     "interchange_beyond_30_km": false
+    },
+    "fabric": {
+     "type": "FT3",
+     "t": "T3",
+     "p": "P2",
+     "junctions": 39,
+     "four_way": 4,
+     "dead_ends": 18,
+     "exits": 5,
+     "road_km_per_km2": 18.8,
+     "access_controlled_road": true,
+     "window_at_edge": false
+    },
+    "reach": {
+     "state": "measured",
+     "reference_grid_percent": 64,
+     "share_1km": 17,
+     "share_3km": 24,
+     "share_5km": 39,
+     "sectors_3km": [
+      32,
+      43,
+      8,
+      3,
+      9,
+      49
+     ],
+     "oneway_penalty_1km": 9,
+     "oneway_penalty_3km": 11,
+     "detour_3km": 1.68,
+     "sides": {
+      "bearing": 102,
+      "A": {
+       "share_1km": 17,
+       "share_3km": 23
+      },
+      "B": {
+       "share_1km": 5,
+       "share_3km": 9
+      },
+      "turnaround_ab_m": 4721,
+      "turnaround_ba_m": null
+     }
+    }
+   }
+  },
+  {
+   "id": "latphrao-lane",
+   "name": "ลาดพร้าว ในซอย",
+   "lat": 13.8196,
+   "lon": 100.6102,
+   "expected": {
+    "state": "road",
+    "release": "0.1.0",
+    "asOf": "2026-12-24T21:21:14Z",
+    "source": "© OpenStreetMap contributors",
+    "h3_10": "8a64a485b497fff",
+    "nearest_road_km": null,
+    "nearest_main_road_km": null,
+    "frontage": {
+     "type": "F3",
+     "types_in_cell": [
+      "F3",
+      "F5",
+      "F6",
+      "F7"
+     ],
+     "top_class": "C4",
+     "single_entrance": false,
+     "divided_main": false,
+     "both_directions_here": false,
+     "counted_section": false,
+     "main_not_connected": false,
+     "depth_from_main_m": 0,
+     "dead_end_depth_m": 0,
+     "enclave_km": null,
+     "next_junction_m": 120,
+     "interchange_km": 3.4,
+     "interchange_beyond_30_km": false
+    },
+    "fabric": {
+     "type": "FT3",
+     "t": "T2",
+     "p": "P2",
+     "junctions": 118,
+     "four_way": 24,
+     "dead_ends": 77,
+     "exits": 4,
+     "road_km_per_km2": 20.3,
+     "access_controlled_road": false,
+     "window_at_edge": false
+    },
+    "reach": {
+     "state": "measured",
+     "reference_grid_percent": 64,
+     "share_1km": 40,
+     "share_3km": 36,
+     "share_5km": 39,
+     "sectors_3km": [
+      8,
+      34,
+      18,
+      59,
+      54,
+      46
+     ],
+     "oneway_penalty_1km": 0,
+     "oneway_penalty_3km": 1,
+     "detour_3km": 1.42
+    }
+   }
+  },
+  {
+   "id": "thaphra-khonkaen",
+   "name": "ท่าพระ ขอนแก่น",
+   "lat": 16.3478,
+   "lon": 102.8127,
+   "expected": {
+    "state": "no_road_here_road_near",
+    "release": "0.1.0",
+    "asOf": "2026-12-24T21:21:14Z",
+    "source": "© OpenStreetMap contributors",
+    "h3_10": "8a64b499cbaffff",
+    "nearest_road_km": null,
+    "nearest_main_road_km": 1,
+    "nearest_road": {
+     "distance_m": 660,
+     "h3_10": "8a64b499ca5ffff",
+     "type": "F6",
+     "top_class": "C6",
+     "depth_from_main_m": 958,
+     "single_entrance": true,
+     "share_1km": 23,
+     "share_3km": 39,
+     "share_5km": 36
+    }
+   }
+  },
+  {
+   "id": "asok",
+   "name": "อโศก สุขุมวิท ริมถนนสายหลัก",
+   "lat": 13.7372,
+   "lon": 100.5604,
+   "expected": {
+    "state": "road",
+    "release": "0.1.0",
+    "asOf": "2026-12-24T21:21:14Z",
+    "source": "© OpenStreetMap contributors",
+    "h3_10": "8a64a4849097fff",
+    "nearest_road_km": null,
+    "nearest_main_road_km": null,
+    "frontage": {
+     "type": "F2",
+     "types_in_cell": [
+      "F2",
+      "F5",
+      "F6",
+      "F7"
+     ],
+     "top_class": "C3",
+     "single_entrance": false,
+     "divided_main": true,
+     "both_directions_here": true,
+     "counted_section": false,
+     "main_not_connected": false,
+     "depth_from_main_m": 0,
+     "dead_end_depth_m": 0,
+     "enclave_km": null,
+     "next_junction_m": 100,
+     "interchange_km": 1.2,
+     "interchange_beyond_30_km": false,
+     "side": {
+      "side": "A",
+      "traffic_heading_deg": 126
+     }
+    },
+    "fabric": {
+     "type": "FT3",
+     "t": "T2",
+     "p": "P2",
+     "junctions": 48,
+     "four_way": 7,
+     "dead_ends": 32,
+     "exits": 4,
+     "road_km_per_km2": 14.1,
+     "access_controlled_road": false,
+     "window_at_edge": false
+    },
+    "reach": {
+     "state": "measured",
+     "reference_grid_percent": 64,
+     "share_1km": 32,
+     "share_3km": 44,
+     "share_5km": 52,
+     "sectors_3km": [
+      49,
+      49,
+      56,
+      51,
+      14,
+      41
+     ],
+     "oneway_penalty_1km": 13,
+     "oneway_penalty_3km": 10,
+     "detour_3km": 1.48,
+     "sides": {
+      "bearing": 134,
+      "A": {
+       "share_1km": 25,
+       "share_3km": 37
+      },
+      "B": {
+       "share_1km": 37,
+       "share_3km": 46
+      },
+      "turnaround_ab_m": 390,
+      "turnaround_ba_m": 1031
+     }
+    }
+   }
+  },
+  {
+   "id": "rangsit-highway",
+   "name": "รังสิต ริมพหลโยธิน",
+   "lat": 13.989,
+   "lon": 100.617,
+   "expected": {
+    "state": "road",
+    "release": "0.1.0",
+    "asOf": "2026-12-24T21:21:14Z",
+    "source": "© OpenStreetMap contributors",
+    "h3_10": "8a64a416258ffff",
+    "nearest_road_km": null,
+    "nearest_main_road_km": null,
+    "frontage": {
+     "type": "F2",
+     "types_in_cell": [
+      "F1",
+      "F2",
+      "F5",
+      "F7"
+     ],
+     "top_class": "C1",
+     "single_entrance": false,
+     "divided_main": true,
+     "both_directions_here": true,
+     "counted_section": false,
+     "main_not_connected": false,
+     "depth_from_main_m": 0,
+     "dead_end_depth_m": 0,
+     "enclave_km": null,
+     "next_junction_m": 2660,
+     "interchange_km": 0.4,
+     "interchange_beyond_30_km": false,
+     "side": {
+      "side": "A",
+      "traffic_heading_deg": 171
+     }
+    },
+    "fabric": {
+     "type": "FT3",
+     "t": "T3",
+     "p": "P2",
+     "junctions": 35,
+     "four_way": 13,
+     "dead_ends": 17,
+     "exits": 8,
+     "road_km_per_km2": 26.3,
+     "access_controlled_road": false,
+     "window_at_edge": false
+    },
+    "reach": {
+     "state": "measured",
+     "reference_grid_percent": 64,
+     "share_1km": 6,
+     "share_3km": 21,
+     "share_5km": 32,
+     "sectors_3km": [
+      16,
+      0,
+      18,
+      17,
+      41,
+      36
+     ],
+     "oneway_penalty_1km": 20,
+     "oneway_penalty_3km": 26,
+     "detour_3km": 1.76
+    }
+   }
+  },
+  {
+   "id": "siam-square",
+   "name": "สยามสแควร์",
+   "lat": 13.7447,
+   "lon": 100.5336,
+   "expected": {
+    "state": "road",
+    "release": "0.1.0",
+    "asOf": "2026-12-24T21:21:14Z",
+    "source": "© OpenStreetMap contributors",
+    "h3_10": "8a64a4b16ae7fff",
+    "nearest_road_km": null,
+    "nearest_main_road_km": null,
+    "frontage": {
+     "type": "F5",
+     "types_in_cell": [
+      "F5",
+      "F7"
+     ],
+     "top_class": "C6",
+     "single_entrance": false,
+     "divided_main": false,
+     "both_directions_here": false,
+     "counted_section": false,
+     "main_not_connected": false,
+     "depth_from_main_m": 97,
+     "dead_end_depth_m": 0,
+     "enclave_km": null,
+     "next_junction_m": null,
+     "interchange_km": 1.8,
+     "interchange_beyond_30_km": false
+    },
+    "fabric": {
+     "type": "FT3",
+     "t": "T2",
+     "p": "P2",
+     "junctions": 23,
+     "four_way": 3,
+     "dead_ends": 7,
+     "exits": 5,
+     "road_km_per_km2": 8.3,
+     "access_controlled_road": false,
+     "window_at_edge": false
+    },
+    "reach": {
+     "state": "measured",
+     "reference_grid_percent": 64,
+     "share_1km": 42,
+     "share_3km": 55,
+     "share_5km": 58,
+     "sectors_3km": [
+      51,
+      51,
+      62,
+      54,
+      46,
+      67
+     ],
+     "oneway_penalty_1km": 14,
+     "oneway_penalty_3km": 8,
+     "detour_3km": 1.32
+    }
+   }
+  },
+  {
+   "id": "chiangmai-old-town",
+   "name": "เชียงใหม่ ในคูเมือง",
+   "lat": 18.7883,
+   "lon": 98.9853,
+   "expected": {
+    "state": "road",
+    "release": "0.1.0",
+    "asOf": "2026-12-24T21:21:14Z",
+    "source": "© OpenStreetMap contributors",
+    "h3_10": "8a6482c68b0ffff",
+    "nearest_road_km": null,
+    "nearest_main_road_km": 1,
+    "frontage": {
+     "type": "F4",
+     "types_in_cell": [
+      "F4",
+      "F5",
+      "F7"
+     ],
+     "top_class": "C5",
+     "single_entrance": false,
+     "divided_main": false,
+     "both_directions_here": false,
+     "counted_section": false,
+     "main_not_connected": false,
+     "depth_from_main_m": 727,
+     "dead_end_depth_m": 0,
+     "enclave_km": null,
+     "next_junction_m": null,
+     "interchange_km": null,
+     "interchange_beyond_30_km": true
+    },
+    "fabric": {
+     "type": "FT5",
+     "t": "T1",
+     "p": "P3",
+     "junctions": 68,
+     "four_way": 18,
+     "dead_ends": 17,
+     "exits": 11,
+     "road_km_per_km2": 14.3,
+     "access_controlled_road": false,
+     "window_at_edge": false
+    },
+    "reach": {
+     "state": "measured",
+     "reference_grid_percent": 64,
+     "share_1km": 52,
+     "share_3km": 52,
+     "share_5km": 54,
+     "sectors_3km": [
+      50,
+      57,
+      49,
+      51,
+      49,
+      54
+     ],
+     "oneway_penalty_1km": 4,
+     "oneway_penalty_3km": 11,
+     "detour_3km": 1.42
+    }
+   }
+  },
+  {
+   "id": "maehongson-town",
+   "name": "แม่ฮ่องสอน ตัวเมือง",
+   "lat": 19.301,
+   "lon": 97.966,
+   "expected": {
+    "state": "road",
+    "release": "0.1.0",
+    "asOf": "2026-12-24T21:21:14Z",
+    "source": "© OpenStreetMap contributors",
+    "h3_10": "8a649c8754a7fff",
+    "nearest_road_km": null,
+    "nearest_main_road_km": null,
+    "frontage": {
+     "type": "F5",
+     "types_in_cell": [
+      "F5",
+      "F7"
+     ],
+     "top_class": "C6",
+     "single_entrance": false,
+     "divided_main": false,
+     "both_directions_here": false,
+     "counted_section": false,
+     "main_not_connected": false,
+     "depth_from_main_m": 41,
+     "dead_end_depth_m": 0,
+     "enclave_km": null,
+     "next_junction_m": null,
+     "interchange_km": null,
+     "interchange_beyond_30_km": true
+    },
+    "fabric": {
+     "type": "FT3",
+     "t": "T2",
+     "p": "P3",
+     "junctions": 43,
+     "four_way": 14,
+     "dead_ends": 4,
+     "exits": 4,
+     "road_km_per_km2": 10.5,
+     "access_controlled_road": false,
+     "window_at_edge": false
+    },
+    "reach": {
+     "state": "measured",
+     "reference_grid_percent": 64,
+     "share_1km": 60,
+     "share_3km": 73,
+     "share_5km": 81,
+     "sectors_3km": [
+      79,
+      69,
+      83,
+      87,
+      48,
+      77
+     ],
+     "oneway_penalty_1km": 0,
+     "oneway_penalty_3km": 0,
+     "detour_3km": 1.32
+    }
+   }
+  },
+  {
+   "id": "nongkhai-riverside",
+   "name": "หนองคาย ริมแม่น้ำโขง",
+   "lat": 17.885,
+   "lon": 102.748,
+   "expected": {
+    "state": "road",
+    "release": "0.1.0",
+    "asOf": "2026-12-24T21:21:14Z",
+    "source": "© OpenStreetMap contributors",
+    "h3_10": "8a64b60f54cffff",
+    "nearest_road_km": null,
+    "nearest_main_road_km": null,
+    "frontage": {
+     "type": "F4",
+     "types_in_cell": [
+      "F4",
+      "F5",
+      "F6"
+     ],
+     "top_class": "C5",
+     "single_entrance": false,
+     "divided_main": false,
+     "both_directions_here": false,
+     "counted_section": false,
+     "main_not_connected": false,
+     "depth_from_main_m": 522,
+     "dead_end_depth_m": 0,
+     "enclave_km": null,
+     "next_junction_m": null,
+     "interchange_km": null,
+     "interchange_beyond_30_km": true
+    },
+    "fabric": {
+     "type": "FT3",
+     "t": "T2",
+     "p": "P2",
+     "junctions": 45,
+     "four_way": 10,
+     "dead_ends": 21,
+     "exits": 8,
+     "road_km_per_km2": 10.5,
+     "access_controlled_road": false,
+     "window_at_edge": true
+    },
+    "reach": {
+     "state": "measured",
+     "reference_grid_percent": 64,
+     "share_1km": 63,
+     "share_3km": 62,
+     "share_5km": 63,
+     "sectors_3km": [
+      null,
+      79,
+      46,
+      63,
+      61,
+      null
+     ],
+     "oneway_penalty_1km": 3,
+     "oneway_penalty_3km": 3,
+     "detour_3km": 1.22
+    }
+   }
+  },
+  {
+   "id": "rongkluea-border",
+   "name": "ตลาดโรงเกลือ ชายแดนอรัญประเทศ",
+   "lat": 13.664,
+   "lon": 102.548,
+   "expected": {
+    "state": "service_or_track_only",
+    "release": "0.1.0",
+    "asOf": "2026-12-24T21:21:14Z",
+    "source": "© OpenStreetMap contributors",
+    "h3_10": "8a659d0e6acffff",
+    "nearest_road_km": null,
+    "nearest_main_road_km": null,
+    "frontage": {
+     "type": "F7",
+     "types_in_cell": [
+      "F7"
+     ],
+     "top_class": "S",
+     "single_entrance": false,
+     "divided_main": false,
+     "both_directions_here": false,
+     "counted_section": false,
+     "main_not_connected": false,
+     "depth_from_main_m": 143,
+     "dead_end_depth_m": 0,
+     "enclave_km": null,
+     "next_junction_m": null,
+     "interchange_km": null,
+     "interchange_beyond_30_km": true
+    },
+    "nearest_road": {
+     "distance_m": 90,
+     "h3_10": "8a659d0e6aeffff",
+     "type": "F5",
+     "top_class": "C6",
+     "depth_from_main_m": 96,
+     "single_entrance": false,
+     "share_1km": 33,
+     "share_3km": 60,
+     "share_5km": 53
+    },
+    "fabric": {
+     "type": "FT3",
+     "t": "T3",
+     "p": "P2",
+     "junctions": 15,
+     "four_way": 2,
+     "dead_ends": 3,
+     "exits": 5,
+     "road_km_per_km2": 5.8,
+     "access_controlled_road": false,
+     "window_at_edge": true
+    },
+    "reach": {
+     "state": "measured",
+     "reference_grid_percent": 64,
+     "share_1km": 33,
+     "share_3km": 60,
+     "share_5km": 53,
+     "sectors_3km": [
+      95,
+      53,
+      14,
+      36,
+      81,
+      64
+     ],
+     "oneway_penalty_1km": 4,
+     "oneway_penalty_3km": 3,
+     "detour_3km": 1.4
+    }
+   }
+  },
+  {
+   "id": "samui-nathon",
+   "name": "หน้าทอน เกาะสมุย",
+   "lat": 9.534,
+   "lon": 99.936,
+   "expected": {
+    "state": "road",
+    "release": "0.1.0",
+    "asOf": "2026-12-24T21:21:14Z",
+    "source": "© OpenStreetMap contributors",
+    "h3_10": "8a6430d144e7fff",
+    "nearest_road_km": null,
+    "nearest_main_road_km": null,
+    "frontage": {
+     "type": "F2",
+     "types_in_cell": [
+      "F2",
+      "F5",
+      "F6",
+      "F7"
+     ],
+     "top_class": "C3",
+     "single_entrance": false,
+     "divided_main": true,
+     "both_directions_here": true,
+     "counted_section": false,
+     "main_not_connected": false,
+     "depth_from_main_m": 0,
+     "dead_end_depth_m": 0,
+     "enclave_km": null,
+     "next_junction_m": 160,
+     "interchange_km": null,
+     "interchange_beyond_30_km": true,
+     "side": {
+      "side": "B",
+      "traffic_heading_deg": 183
+     }
+    },
+    "fabric": {
+     "type": "FT3",
+     "t": "T2",
+     "p": "P3",
+     "junctions": 53,
+     "four_way": 11,
+     "dead_ends": 14,
+     "exits": 4,
+     "road_km_per_km2": 10.1,
+     "access_controlled_road": false,
+     "window_at_edge": true
+    },
+    "reach": {
+     "state": "measured",
+     "reference_grid_percent": 64,
+     "share_1km": 60,
+     "share_3km": 63,
+     "share_5km": 55,
+     "sectors_3km": [
+      76,
+      60,
+      52,
+      60,
+      null,
+      null
+     ],
+     "oneway_penalty_1km": 7,
+     "oneway_penalty_3km": 4,
+     "detour_3km": 1.3,
+     "sides": {
+      "bearing": 2,
+      "A": {
+       "share_1km": 55,
+       "share_3km": 60
+      },
+      "B": {
+       "share_1km": 52,
+       "share_3km": 58
+      },
+      "turnaround_ab_m": 290,
+      "turnaround_ba_m": 335
+     }
+    }
+   }
+  },
+  {
+   "id": "kohtao",
+   "name": "เกาะเต่า",
+   "lat": 10.095,
+   "lon": 99.84,
+   "expected": {
+    "state": "service_or_track_only",
+    "release": "0.1.0",
+    "asOf": "2026-12-24T21:21:14Z",
+    "source": "© OpenStreetMap contributors",
+    "h3_10": "8a64362c8837fff",
+    "nearest_road_km": null,
+    "nearest_main_road_km": 37,
+    "frontage": {
+     "type": "F7",
+     "types_in_cell": [
+      "F7"
+     ],
+     "top_class": "S",
+     "single_entrance": true,
+     "divided_main": false,
+     "both_directions_here": false,
+     "counted_section": false,
+     "main_not_connected": true,
+     "depth_from_main_m": null,
+     "dead_end_depth_m": 573,
+     "enclave_km": 4.15,
+     "next_junction_m": null,
+     "interchange_km": null,
+     "interchange_beyond_30_km": true
+    },
+    "nearest_road": {
+     "distance_m": 100,
+     "h3_10": "8a64362c8807fff",
+     "type": "F6",
+     "top_class": "C6",
+     "depth_from_main_m": null,
+     "single_entrance": true,
+     "share_1km": 46,
+     "share_3km": 38,
+     "share_5km": 57
+    },
+    "fabric": {
+     "type": "FT4",
+     "t": "T1",
+     "p": "P2",
+     "junctions": 4,
+     "four_way": 0,
+     "dead_ends": 3,
+     "exits": 4,
+     "road_km_per_km2": 2,
+     "access_controlled_road": false,
+     "window_at_edge": false
+    },
+    "reach": {
+     "state": "measured",
+     "reference_grid_percent": 64,
+     "share_1km": 46,
+     "share_3km": 38,
+     "share_5km": 57,
+     "sectors_3km": [
+      35,
+      null,
+      null,
+      4,
+      48,
+      79
+     ],
+     "oneway_penalty_1km": 0,
+     "oneway_penalty_3km": 0,
+     "detour_3km": 1.54
+    }
+   }
+  },
+  {
+   "id": "kaengkrachan-forest",
+   "name": "ป่าแก่งกระจาน",
+   "lat": 12.85,
+   "lon": 99.3,
+   "expected": {
+    "state": "no_road_in_source",
+    "release": "0.1.0",
+    "asOf": "2026-12-24T21:21:14Z",
+    "source": "© OpenStreetMap contributors",
+    "h3_10": "8a6416191077fff",
+    "nearest_road_km": 3,
+    "nearest_main_road_km": 28
+   }
+  },
+  {
+   "id": "thungyai-forest",
+   "name": "ป่าทุ่งใหญ่นเรศวร",
+   "lat": 15.35,
+   "lon": 98.85,
+   "expected": {
+    "state": "no_road_in_source",
+    "release": "0.1.0",
+    "asOf": "2026-12-24T21:21:14Z",
+    "source": "© OpenStreetMap contributors",
+    "h3_10": "8a64a3b35107fff",
+    "nearest_road_km": 18,
+    "nearest_main_road_km": 43
+   }
+  },
+  {
+   "id": "gulf-of-thailand",
+   "name": "กลางอ่าวไทย",
+   "lat": 12.0,
+   "lon": 100.6,
+   "expected": {
+    "state": "outside"
+   }
+  }
+ ]
+}
