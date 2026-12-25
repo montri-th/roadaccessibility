@@ -63,12 +63,12 @@ export function quietOpenLine(map, quiet) {
 /**
  * The base map under the cells. Its streets are the lines of this picture: buildings stay out, the names of the main roads
  * come in with the view of a place, and every name is written in full ink, because it stands on a colour. Towns wait for the
- * zoom at which the page's own chips no longer name the provinces, and Bangkok's name is left to the chips.
+ * zoom at which the page's own chips no longer name provinces and districts, and Bangkok's name is left to the chips.
  */
 export function settleBase(map) {
   const ink = cssVar('--text-primary', '#182327'), halo = cssVar('--surface-canvas', '#F6F7F3');
   if (map.getLayer('building')) map.setLayoutProperty('building', 'visibility', 'none');
-  for (const [id, from, to] of [['place-town', 9.2, 12], ['road-name-major', 12.2, 24]]) if (map.getLayer(id)) map.setLayerZoomRange(id, from, to);
+  for (const [id, from, to] of [['place-town', 10.6, 12], ['road-name-major', 12.2, 24]]) if (map.getLayer(id)) map.setLayerZoomRange(id, from, to);
   if (map.getLayer('place-town')) map.setFilter('place-town', ['all', map.getFilter('place-town'), ['!=', ['get', 'name:en'], 'Bangkok']]);
   for (const id of ['water-name', 'road-name-major', 'road-name-minor', 'place-quarter', 'place-town']) {
     if (!map.getLayer(id)) continue;

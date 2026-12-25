@@ -11,11 +11,11 @@ function recorder(present) {
   return map;
 }
 
-test('the base map keeps its streets and their names; buildings stay out and towns wait until the chips stop naming provinces', () => {
+test('the base map keeps its streets and their names; buildings stay out and towns wait until the chips stop naming provinces and districts', () => {
   const map = recorder(['building', 'place-town', 'place-quarter', 'road-name-major', 'road-name-minor', 'water-name']);
   settleBase(map);
   assert.deepEqual(map.calls.find(c => c[1] === 'building'), ['setLayoutProperty', 'building', 'visibility', 'none']);
-  assert.deepEqual(map.calls.filter(c => c[0] === 'setLayerZoomRange').map(c => c.slice(1)), [['place-town', 9.2, 12], ['road-name-major', 12.2, 24]]);
+  assert.deepEqual(map.calls.filter(c => c[0] === 'setLayerZoomRange').map(c => c.slice(1)), [['place-town', 10.6, 12], ['road-name-major', 12.2, 24]]);
   assert.equal(map.calls.filter(c => c[2] === 'text-color').length, 5);
   settleBase(recorder([])); // a base map without these layers is left alone
 });
