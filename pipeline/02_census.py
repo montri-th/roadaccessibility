@@ -57,22 +57,29 @@ def census(work_dir, boundary_path, step_m=None):
     # province of each resolution-8 cell (centre inside the province polygon)
     gj = json.load(open(boundary_path, encoding="utf-8"))
     codes, p8, p8_code, th_cells = [], [], [], {}
-    per_prov_cells = {}
+    per_prov_cells, inside = {}, {r: [] for r in (5, 6, 7, 9)}
     for i, f in enumerate(sorted(gj["features"], key=lambda f: f["properties"]["code"])):
         code = f["properties"]["code"]; codes.append(code)
         g = clean_geom(f["geometry"])
         c8 = np.asarray(h3n.geo_to_cells(g, 8), dtype=np.uint64)
         p8.append(c8); p8_code.append(np.full(len(c8), i, dtype=np.int32))
-        per_prov_cells[code] = {"8": int(len(c8)), "9": int(len(h3n.geo_to_cells(g, 9)))}
+        per_prov_cells[code] = {"8": int(len(c8))}
+        for r in inside:                                   # a cell is in the boundary when its own centre is
+            c = np.asarray(h3n.geo_to_cells(g, r), dtype=np.uint64)
+            inside[r].append(c); per_prov_cells[code][str(r)] = int(len(c))
     p8 = np.concatenate(p8); p8_code = np.concatenate(p8_code)
     order = np.argsort(p8, kind="stable"); p8, p8_code = p8[order], p8_code[order]
     keep = np.concatenate([[True], p8[1:] != p8[:-1]]) if len(p8) else np.zeros(0, dtype=bool)
     p8, p8_code = p8[keep], p8_code[keep]
-    for r in (5, 6, 7):
-        th_cells[str(r)] = int(len(np.unique(h3_parent(p8, r))))
-    th_cells["8"] = int(len(p8))
-    th_cells["9"] = int(sum(v["9"] for v in per_prov_cells.values()))
+    inside = {r: np.unique(np.concatenate(v)) for r, v in inside.items()}
+    inside[8] = p8
+    for r in (5, 6, 7, 8, 9):
+        th_cells[str(r)] = int(len(inside[r]))
     th_cells["10_estimated_as_res9_x7"] = th_cells["9"] * 7
+
+    def is_inside(cells, r):
+        """Resolution 10 follows its resolution-9 parent, so both levels describe the same land."""
+        return np.isin(h3_parent(cells, 9) if r == 10 else cells, inside[9 if r == 10 else r])
 
     def province_of(cells):
         par = h3_parent(cells, 8)
@@ -81,7 +88,7 @@ def census(work_dir, boundary_path, step_m=None):
         return np.where(p8[idx] == par, p8_code[idx], -1) if len(p8) else np.full(len(cells), -1, dtype=np.int32)
 
     out_cells, by_prov = {}, {c: {"cells": per_prov_cells[c], "touched": {}} for c in codes}
-    outside = {}
+    in_cells = {}
     for r in LEVELS:
         lvl = {}
         cls_r = [np.unique(h3_parent(x, r)) if r != FINE else x for x in fine]
@@ -91,22 +98,31 @@ def census(work_dir, boundary_path, step_m=None):
             lvl[t] = int(len(x))
         lvl["service_or_track_only"] = int(len(np.setdiff1d(tier_r["any_incl_service_track"], tier_r["road_c1_c6"], assume_unique=True)))
         out_cells[str(r)] = lvl
+        ins = {t: x[is_inside(x, r)] for t, x in tier_r.items()}
+        in_cells[str(r)] = {t: int(len(x)) for t, x in ins.items()}
+        in_cells[str(r)]["service_or_track_only"] = in_cells[str(r)]["any_incl_service_track"] - in_cells[str(r)]["road_c1_c6"]
+        n = th_cells.get(str(r), th_cells["10_estimated_as_res9_x7"])
+        in_cells[str(r)]["no_road_in_source"] = n - in_cells[str(r)]["any_incl_service_track"]
         if r >= 8:
             for t, x in tier_r.items():
                 pr = province_of(x)
                 cnt = np.bincount(pr[pr >= 0], minlength=len(codes))
                 for i, c in enumerate(codes):
                     by_prov[c]["touched"].setdefault(str(r), {})[t] = int(cnt[i])
-                outside.setdefault(str(r), {})[t] = int((pr < 0).sum())
+        if r == 8:                                         # level 7 per province: parents of its touched level-8 cells
+            for t, x in tier_r.items():
+                pr = province_of(x); par = h3_parent(x, 7)
+                for i, c in enumerate(codes):
+                    by_prov[c]["touched"].setdefault("7", {})[t] = int(len(np.unique(par[pr == i])))
     return {
         "schema": "roadaccessibility-census/1",
         "input": meta["input"], "classMapVersion": meta["classMapVersion"], "ways": meta["byClass"], "skipped": meta["skipped"],
         "parameters": {"sampleStepM": cm_step, "fineResolution": FINE, "tiers": TIERS},
         "boundary": {"file": os.path.basename(boundary_path), "sha256": hashlib.sha256(open(boundary_path, "rb").read()).hexdigest(), "provinces": len(codes),
-                     "note": "simplified province outlines; a cell belongs to the province that holds the centre of its resolution-8 parent"},
+                     "note": "simplified province outlines, not legal limits; a cell is in the boundary when its centre is (level 10: when its level-9 parent's centre is); per province, a cell follows the province that holds the centre of its level-8 parent, and a level-7 cell on a provincial line counts in each province"},
         "cellsInBoundary": th_cells,
         "cellsTouched": out_cells,
-        "touchedOutsideBoundary": outside,
+        "touchedInsideBoundary": in_cells,
         "byProvince": by_prov,
     }
 

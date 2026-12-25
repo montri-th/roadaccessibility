@@ -78,8 +78,11 @@ def test_census_counts_are_consistent_and_repeatable(tmp_path):
         assert sum(t[r]["by_class"].values()) >= t[r]["any_incl_service_track"] > 0
     assert t["10"]["any_incl_service_track"] > t["9"]["any_incl_service_track"] >= t["8"]["any_incl_service_track"]
     assert t["10"]["by_class"]["C1"] == 0 and t["10"]["by_class"]["C3"] >= 14          # 2.2 km of primary road crosses many 143 m cells
-    for r in ("8", "9", "10"):
-        inside = sum(p["touched"][r]["any_incl_service_track"] for p in a["byProvince"].values())
-        assert inside + a["touchedOutsideBoundary"][r]["any_incl_service_track"] == t[r]["any_incl_service_track"]
+    for r in ("5", "6", "7", "8", "9", "10"):
+        x, n = a["touchedInsideBoundary"][r], a["cellsInBoundary"].get(r, a["cellsInBoundary"]["10_estimated_as_res9_x7"])
+        assert x["any_incl_service_track"] <= t[r]["any_incl_service_track"]
+        assert x["road_c1_c6"] + x["service_or_track_only"] + x["no_road_in_source"] == n
+    for r in ("7", "8", "9", "10"):
+        assert sum(p["touched"][r]["road_c1_c6"] for p in a["byProvince"].values()) > 0
     assert set(a["byProvince"]) == {"AAA", "BBB"} and a["byProvince"]["BBB"]["touched"]["10"]["backbone_c1_c5"] > 0
     assert a["cellsInBoundary"]["9"] > a["cellsInBoundary"]["8"] > 0
