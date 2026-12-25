@@ -1,19 +1,96 @@
 {
+ "areaResolutions": [
+  4,
+  5
+ ],
  "asOf": "2026-12-24T21:21:14Z",
- "bytes": 64597869,
+ "bytes": 60211492,
+ "compressedWith": "zlib 1.3.1.zlib-ng",
  "contentNote": "over the uncompressed files: equal on every machine, while the compressed bytes depend on the zlib version",
- "contentSha256": "cdc6c43f8e2df9ec6a1baf015dc65fbf8e4bf41f14572873f188c9c5abd0d58a",
- "files": 2026,
- "largestBytes": 159402,
- "largestUncompressedBytes": 401752,
- "medianBytes": 30128,
+ "contentSha256": "5a9d7baf073a93883753cd837e67b7fcc85fc3374d0b283f55b1f5b7b5fb4880",
+ "emptyValues": {
+  "dead_end_depth_m": {
+   "empty": 1665903,
+   "rows": 6363658,
+   "why": {
+    "no_open_road": 3943,
+    "track_only": 1661960
+   }
+  },
+  "depth_from_main_m": {
+   "empty": 1701113,
+   "rows": 6363658,
+   "why": {
+    "main_not_connected": 35210,
+    "no_open_road": 3943,
+    "track_only": 1661960
+   }
+  },
+  "fabric": {
+   "empty": 537761,
+   "rows": 1834773,
+   "why": {
+    "service_or_track_only": 537761
+   }
+  },
+  "interchange_km": {
+   "empty": 5720395,
+   "rows": 6363658,
+   "why": {
+    "beyond_30_km": 4054492,
+    "no_open_road": 3943,
+    "track_only": 1661960
+   }
+  },
+  "next_junction_m": {
+   "empty": 5906516,
+   "rows": 6363658,
+   "why": {
+    "beyond_5_km": 68970,
+    "no_main_road_in_cell": 5837546
+   }
+  },
+  "share_1km": {
+   "empty": 482567,
+   "rows": 1834773,
+   "why": {
+    "few_targets": 333,
+    "no_start": 477922,
+    "not_connected": 4312
+   }
+  },
+  "share_3km": {
+   "empty": 482300,
+   "rows": 1834773,
+   "why": {
+    "few_targets": 66,
+    "no_start": 477922,
+    "not_connected": 4312
+   }
+  },
+  "share_5km": {
+   "empty": 482300,
+   "rows": 1834773,
+   "why": {
+    "few_targets": 66,
+    "no_start": 477922,
+    "not_connected": 4312
+   }
+  }
+ },
+ "files": 804,
+ "largestBytes": 280417,
+ "largestUncompressedBytes": 848144,
+ "license": "ODbL-1.0",
+ "medianBytes": 53964,
  "release": "0.1.0",
  "rows": {
   "cells8": 600801,
   "l10": 6363658,
   "l9": 1834773
  },
- "schema": "citymeter-road-access-yolk-pack/1",
- "sha256sums": "bad0ce6f2d7b3c6f8695364c1dbd615fea6d1a741c517e58be70ebaad03d7f56",
- "shardResolution": 5
+ "schema": "citymeter-road-access-yolk-pack/2",
+ "sha256sums": "9b60fc8a75fbeb3cc5a7f24a5c38718a682708b88847e8874e754b8ddb8ec824",
+ "source": "© OpenStreetMap contributors",
+ "splitAreas": 76
 }

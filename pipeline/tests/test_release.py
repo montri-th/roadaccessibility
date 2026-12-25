@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """RA-11, RA-16, RA-17: index, totals and packs on a made-up town, read back the way a page reads them."""
-import sys, os, json, importlib.util
+import sys, os, json, hashlib, importlib.util
 
 HERE = os.path.dirname(os.path.abspath(__file__)); PIPE = os.path.dirname(HERE); sys.path[:0] = [PIPE, HERE]
 import numpy as np, h3, pytest, shapely
@@ -111,11 +111,14 @@ def test_packs_answer_a_point_like_the_tables_they_came_from(town):
         full = child_from_pos(np.repeat(T["parents"]["cell"], np.diff(np.append(T["parents"]["start10"], len(T["l10"]["pos"])))), T["l10"]["pos"], 7, 10); assert (np.diff(full.astype(np.int64)) > 0).all() and np.isin(full, l10["cell"]).all()
 
 
-def test_yolk_pack_holds_the_same_values_in_one_file_per_point(town):
-    data = os.path.join(town["dir"], "data"); out = os.path.join(town["dir"], "yolk"); rep = Y.build(data, out); rng = np.random.default_rng(5); l9, l10, ix = town["l9"], town["l10"], town["ix"]; seen = 0
-    assert rep["files"] == len(np.unique(h3_parent(ix["cell"], 5)))
+@pytest.mark.parametrize("limit, level", [(Y.SPLIT_BYTES, 4), (1, 5)])                    # areas as they are, and every area split because it is "too large"
+def test_yolk_pack_holds_the_same_values_in_one_file_per_point(town, monkeypatch, limit, level):
+    monkeypatch.setattr(Y, "SPLIT_BYTES", limit); data = os.path.join(town["dir"], "data"); out = os.path.join(town["dir"], f"yolk{level}"); rep = Y.build(data, out); rng = np.random.default_rng(5); l9, l10, ix = town["l9"], town["l10"], town["ix"]; seen = 0
+    man = json.load(open(os.path.join(out, "manifest.json"), encoding="utf-8")); wide = np.unique(h3_parent(ix["cell"], 4)); assert man["split"] == ([] if level == 4 else [f"{int(c):x}" for c in wide])
+    assert rep["files"] == len(np.unique(h3_parent(ix["cell"], level))) == len(man["sha256"]) and sorted(os.listdir(out)) == sorted([*man["sha256"], "SHA256SUMS", "manifest.json"])
+    assert all(hashlib.sha256(open(os.path.join(out, k), "rb").read()).hexdigest() == v for k, v in man["sha256"].items())
     for x, y in rng.uniform(-3000, 3000, (150, 2)):
-        la, lo = ll(x, y); c10, c9, c8 = (h3.str_to_int(h3.latlng_to_cell(la, lo, k)) for k in (10, 9, 8)); path = os.path.join(out, f"{int(h3_parent(np.array([c10], dtype=np.uint64), 5)[0]):x}.bin.gz"); _, T = read_gz(path)
+        la, lo = ll(x, y); c10, c9, c8 = (h3.str_to_int(h3.latlng_to_cell(la, lo, k)) for k in (10, 9, 8)); path = os.path.join(out, f"{int(h3_parent(np.array([c10], dtype=np.uint64), level)[0]):x}.bin.gz"); _, T = read_gz(path)
         assert (T["cells8"]["cell"] == c8).sum() == 1                                    # the level-8 answer is always in the same file
         for t, c, src, col, name in (("l10", c10, l10, "depth_main", "depth_main"), ("l9", c9, l9, "junctions", "win_junctions")):
             i, j = np.nonzero(T[t]["cell"] == c)[0], np.nonzero(src["cell"] == c)[0]; assert len(i) == len(j)
@@ -123,6 +126,20 @@ def test_yolk_pack_holds_the_same_values_in_one_file_per_point(town):
         k = np.nonzero(T["l9"]["cell"] == c9)[0]
         if len(k) and k[0] in T["side9"]["row"]: seen += 1000
     assert seen > 2000                                                                  # places on the divided road carry their two sides
+
+
+def test_a_pack_over_the_limits_of_the_importer_is_not_accepted(town, monkeypatch):
+    data = os.path.join(town["dir"], "data")
+    for name, limit in (("MAX_FILES", 0), ("MAX_BYTES", 100)):
+        with monkeypatch.context() as m:
+            m.setattr(Y, name, limit)
+            with pytest.raises(AssertionError): Y.build(data, os.path.join(town["dir"], "yolk-over"))
+
+
+def test_every_empty_value_of_the_pack_has_a_reason(town):
+    data = os.path.join(town["dir"], "data"); e = Y.build(data, os.path.join(town["dir"], "yolk-empty"))["emptyValues"]; T = Y.rr.release(data)[2]; d = e["depth_from_main_m"]
+    assert d["rows"] == len(T["l10"]["cell"]) and d["empty"] == int((T["l10"]["depth_main"] == 65535).sum()) > 0 and e["fabric"]["empty"] == int((T["l9"]["state"] & 1).sum())
+    assert all(sum(v["why"].values()) == v["empty"] <= v["rows"] for v in e.values())
 
 
 def test_a_file_that_is_too_large_stops_the_release(town, monkeypatch):
@@ -135,7 +152,7 @@ def test_scaled_values_and_their_reserved_codes():
     v = K.scaled([0, 30000, 30001, np.nan], 200, 30000); assert v.tolist() == [0, 150, 254, 255]
 
 
-def test_two_readers_give_the_same_answer_for_every_kind_of_point(town):
+def test_two_readers_give_the_same_answer_for_every_kind_of_point(town, monkeypatch):
     """The Python reader of the release and the JavaScript lookup of the pack (when Node and h3-js are here) must agree."""
     import shutil, subprocess
     Z = mod("32_probe_points.py"); data = os.path.join(town["dir"], "data"); R0 = Z.Release(data); rng = np.random.default_rng(3); pts = []
@@ -145,4 +162,6 @@ def test_two_readers_give_the_same_answer_for_every_kind_of_point(town):
     assert abs(near[0]["expected"]["nearest_road"]["distance_m"] - best) <= 5
     root = os.path.dirname(PIPE); node = shutil.which("node")
     if node and os.path.isdir(os.path.join(root, "yolk", "node_modules", "h3-js")):
-        pack = os.path.join(town["dir"], "yolk2"); Y.build(data, pack); f = os.path.join(town["dir"], "pts.json"); json.dump({"points": pts}, open(f, "w")); r = subprocess.run([node, os.path.join(root, "yolk", "lookup.mjs"), pack, "--fixtures", f], capture_output=True, text=True); assert r.returncode == 0, r.stdout[-600:]
+        f = os.path.join(town["dir"], "pts.json"); json.dump({"points": pts}, open(f, "w"))
+        for limit in (Y.SPLIT_BYTES, 1):
+            monkeypatch.setattr(Y, "SPLIT_BYTES", limit); pack = os.path.join(town["dir"], f"yolk-read-{limit}"); Y.build(data, pack); r = subprocess.run([node, os.path.join(root, "yolk", "lookup.mjs"), pack, "--fixtures", f], capture_output=True, text=True); assert r.returncode == 0, r.stdout[-600:]
