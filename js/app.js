@@ -15,7 +15,7 @@
 import './lang.js';
 import {registerAreaNames} from './lang.js';
 import {createAreas, districtOf, EN, esc, kindOf, L, levelWord, parentOf, provinceOf} from './areas.js';
-import {codecOptions, MEASURES, pointText, readAddress, writeAddress} from './address.js';
+import {codecOptions, MEASURES, parsePlace, parsePoint, pointText, readAddress, writeAddress} from './address.js';
 import {createStore} from './data.js';
 import {splitOf} from './cells.js';
 import {boxesTouch, createTiler, levelFor, SERVICE_ONLY} from './cell-tiles.js';
@@ -291,7 +291,7 @@ function setTable(on) {
 /** The chosen context set of the open area, read once and drawn by the shared trend module. */
 async function fillTrend() {
   const set = setById(state.trend.id), at = state.at, file = set.file(at), docs = state.trend.docs;
-  const draw = kind => { const body = $('trend-body'); if (body) write(body, trendHtml({at, id: set.id, doc: docFor(set, docs.get(file), at), state: kind, chip: state.trend.chip, nameOf: a => state.areas.name(a, {word: kindOf(a) !== 'province'}), asOf: state.release ? day(state.release.asOf) : ''})); };
+  const draw = kind => { const body = $('trend-body'); if (body) write(body, trendHtml({at, id: set.id, doc: docFor(set, docs.get(file), at), state: kind, chip: state.trend.chip, nameOf: a => state.areas.name(a, {word: kindOf(a) !== 'province'}), asOf: state.release ? day(state.release.asOf) : '', t: state.t})); };
   if (!docs.has(file)) {
     draw('loading');
     try { docs.set(file, await (await fetch(file, {signal: AbortSignal.timeout(90000)})).json()); } catch (e) { console.warn('Context', e); docs.set(file, null); }
@@ -542,7 +542,7 @@ function onAction(event) {
   const {action, id} = b.dataset;
   const act = {
     open: () => open(id), only: () => set({only: state.only === id ? '' : id}), none: () => set({none: !state.none}), list: () => set({list: state.list === id ? '' : id}),
-    'open-panel': () => { openMobilePanel(); if (state.at === 'TH' && !state.pick) $('search').focus({preventScroll: true}); }, pick: () => choosePlace({cell: id}), again: () => choosePlace(state.pick, {move: false}), table: () => setTable(true),
+    'open-panel': () => { openMobilePanel(); if (state.at === 'TH' && !state.pick) $('search').focus({preventScroll: true}); }, pick: () => choosePlace({cell: id}), point: () => choosePlace({point: parsePoint(id)}), again: () => choosePlace(state.pick, {move: false}), table: () => setTable(true),
     ring: () => { const km = Number(id); Object.assign(state, {ring: state.ring === km ? 0 : km, sector: null}); update(); if (state.ring) fitRing(state.ring); },
     sector: () => { const k = Number(id); Object.assign(state, {sector: state.sector === k ? null : k, ring: 0}); update(); if (state.sector !== null) fitRing(3); },
     'trend-set': () => { state.trend = {...state.trend, id, chip: ''}; fillTrend(); },
@@ -551,12 +551,22 @@ function onAction(event) {
   }[action];
   act?.();
 }
+/** A pasted place in the search list: one press chooses it, or a line says why it cannot be chosen. */
+function spotHtml(spot) {
+  const no = text => `<li class="hint">${text}</li>`;
+  if (!spot) return no(L('ไม่พบพิกัดในลิงก์นี้ คัดลอกตัวเลขพิกัดมาวางแทนได้', 'No coordinates in this link. Paste the numbers instead'));
+  if (!state.release) return no(L('ยังไม่มีข้อมูลถนน จึงเลือกทำเลไม่ได้', 'There is no road data yet, so a place cannot be chosen'));
+  const code = spot.point ? state.areas.provinceAt(spot.point) : '';
+  if (spot.point && state.outlines && !code) return no(L('พิกัดนี้อยู่นอกประเทศไทย', 'These coordinates are outside Thailand'));
+  return `<li role="option"><button type="button" data-action="${spot.point ? 'point' : 'pick'}" data-id="${spot.point ? pointText(spot.point) : esc(spot.cell)}"><span>${L('เลือกทำเลนี้', 'Choose this place')} <span class="data-number">${spot.point ? pointText(spot.point) : esc(spot.cell)}</span></span><span class="hint">${code ? state.areas.html(code) : L('ช่องของแผนที่', 'a cell of the map')}</span></button></li>`;
+}
 function wireSearch() {
   const input = $('search'), list = $('search-results'), {areas} = state;
   const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); };
   const run = () => {
-    const q = input.value.trim();
+    const q = input.value.trim(), spot = parsePlace(q);
     if (!q) { close(); return; }
+    if (spot || /^https?:/i.test(q)) { list.innerHTML = spotHtml(spot); list.hidden = false; input.setAttribute('aria-expanded', 'true'); return; }
     const hits = areas.search(q);
     list.innerHTML = hits.map(at => { const above = [kindOf(at) === 'subdistrict' ? areas.html(districtOf(at), {word: true}) : '', kindOf(at) === 'province' ? '' : areas.html(provinceOf(at))].filter(Boolean).join(' · ');
       return `<li role="option"><button type="button" data-action="open" data-id="${esc(at)}"><span>${areas.html(at, {word: true})}</span><span class="hint">${above || esc(levelWord(at))}</span></button></li>`; }).join('')

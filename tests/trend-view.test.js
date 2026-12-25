@@ -39,6 +39,12 @@ test('the section says first that the road data has no history of its own, and n
   assert.match(html, /class="trend-svg"/);
 });
 
+test('a period in the address is marked on the chart; one that is not a period draws nothing', () => {
+  const html = t => trendHtml({at: 'KBI', id: 'vehicles-new', doc: docFor(setById('vehicles-new'), vehicles, 'KBI'), t});
+  assert.match(html('2025-03'), /<line class="trend-t"/);
+  for (const t of ['', '1999-01', 'x']) assert.doesNotMatch(html(t), /class="trend-t"/, t);
+});
+
 test('a file that is not the contract, or does not hold the area, gives a sentence and no chart', () => {
   assert.equal(docFor(SETS[0], {schema: 'other'}, 'KBI'), null);
   assert.equal(docFor(SETS[0], pack, 'CMI'), null);

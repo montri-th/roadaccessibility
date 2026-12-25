@@ -41,8 +41,8 @@ export function docFor(set, json, at) {
 }
 
 const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
-/** The section: the statement about this dataset's own history, the switch, then one set in the module's own order. */
-export function trendHtml({at, id = SETS[0].id, doc, state = 'ready', chip = '', nameOf = a => a, asOf = ''}) {
+/** The section: the statement about this dataset's own history, the switch, then one set in the module's own order; `t` marks a period. */
+export function trendHtml({at, id = SETS[0].id, doc, state = 'ready', chip = '', nameOf = a => a, asOf = '', t = ''}) {
   const set = setById(id), of = set.area(at), other = of !== at;
   const tabs = `<div class="metric-switch" role="group" aria-label="${L('เลือกข้อมูลบริบท', 'Choose a context set')}">${SETS.map(s => `<button type="button" data-action="trend-set" data-id="${s.id}" aria-pressed="${s.id === set.id}">${esc(s.label())}</button>`).join('')}</div>`;
   const own = `<p>${asOf
@@ -54,7 +54,7 @@ export function trendHtml({at, id = SETS[0].id, doc, state = 'ready', chip = '',
   const chips = chipsOf(doc, of), on = chips.includes(chip) ? chip : chips.includes('5y') ? '5y' : 'all', options = {chip: on, lang: LANG_ID, nameOf};
   const read = [set.label(), set.source(), `${spanLabel(doc.time.start, doc.time.end, LANG_ID)}${doc.source?.retrievedAt ? ` · ${L('อ่าน', 'read')} ${dateLabel(doc.source.retrievedAt, LANG_ID)}` : ''}`, set.boundary()].join(' · ');
   return `${head}<section class="trend" data-schema="${TREND_SCHEMA}" data-measure="${set.id}" data-scale="${esc(doc.display?.scale || 'landometer-series-10-v8')}">
-${other ? `<p class="trend-question">${L(`ตัวเลขนี้เป็นของ${esc(nameOf(of))}ทั้งพื้นที่`, `These figures are for the whole of ${esc(nameOf(of))}`)}</p>` : ''}<p class="trend-summary">${esc(summaryText(doc, of, options))}</p>${chartHtml(doc, of, options)}${badgeHtml(direction(doc, of, options), {lang: LANG_ID})}
+${other ? `<p class="trend-question">${L(`ตัวเลขนี้เป็นของ${esc(nameOf(of))}ทั้งพื้นที่`, `These figures are for the whole of ${esc(nameOf(of))}`)}</p>` : ''}<p class="trend-summary">${esc(summaryText(doc, of, options))}</p>${chartHtml(doc, of, {...options, t})}${badgeHtml(direction(doc, of, options), {lang: LANG_ID})}
 <p class="trend-notes">${esc(capital(set.note()))}</p>
 <details class="trend-table-fold"><summary>${L('ดูเป็นตาราง', 'View as a table')}</summary>${tableHtml(doc, of, options)}</details>${chipsHtml(doc, of, options)}
 <p class="trend-source">${esc(read)}</p></section>`;

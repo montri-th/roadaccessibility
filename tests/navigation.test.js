@@ -44,6 +44,14 @@ test('an address round trip keeps the area, the picked cell, its exact point and
   assert.ok(!query.includes('d='), 'production has no such dataset');
 });
 
+test('a place needs only its cell: the area and the exact point come from the address when they are there', () => {
+  const read = search => readAddress(codec.decode(search).own, areas);
+  assert.deepEqual(read(`?e=cell:${CELL}`).pick, {cell: CELL, point: null});
+  assert.equal(read(`?e=cell:${CELL}`).at, 'TH');
+  assert.deepEqual(read(`?at=BKK/S/103902&e=cell:${CELL.toUpperCase()}&pt=13.7,100.5`).pick, {cell: CELL, point: [100.5, 13.7]});
+  assert.equal(read('?at=BKK&pt=13.7,100.5').pick, null, 'a point without a cell is not a choice');
+});
+
 test('an address the page does not know falls back to its default, never to an error', () => {
   const read = search => readAddress(codec.decode(search).own, areas);
   assert.equal(read('?at=XXX').at, 'TH');
@@ -59,7 +67,7 @@ test('pasted places: pairs in either order, degrees and N/E, Thai digits, map ad
   for (const text of ['13.7563, 100.5018', '13.7563 100.5018', '100.5018, 13.7563', '(13.7563,100.5018)', '13.7563° N, 100.5018° E', 'N 13.7563 E 100.5018', '๑๓.๗๕๖๓, ๑๐๐.๕๐๑๘',
     'https://www.google.com/maps/@13.7563,100.5018,17z', 'https://www.google.com/maps/place/x/@13.7,100.5,17z/data=!3d13.7563!4d100.5018', 'https://maps.google.com/?q=13.7563,100.5018']) near(text, spot);
   assert.deepEqual(parsePlace(CELL.toUpperCase()), {cell: CELL});
-  for (const text of ['กระบี่', '', '13.7563', 'https://example.com/', '200, 300']) assert.equal(parsePlace(text), null, text);
+  for (const text of ['กระบี่', '', '13.7563', '10 11 12', 'https://example.com/', 'https://maps.app.goo.gl/x', '200, 300']) assert.equal(parsePlace(text), null, text);
   assert.deepEqual(parsePoint('13.66812,100.60475'), [100.60475, 13.66812]);
   assert.ok(isCellId(CELL) && !isCellId('8964a4b1147ffff'));
 });
