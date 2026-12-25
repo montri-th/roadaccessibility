@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """Distributions of every measure, for the country and for a few provinces: the evidence used to check and calibrate a release.
 
-usage: python3 -I pipeline/first_look.py <work_dir> <provinces.geojson> <out.json>
+usage: python3 -I pipeline/first_look.py <work_dir> <out.json>
 """
 import sys, os, json, importlib.util
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np
+import ra_land
 
 
 def mod(name):
@@ -23,7 +24,7 @@ def q(x, none=None):
 
 
 if __name__ == "__main__":
-    work, G = sys.argv[1], mod("10_graph.py"); codes, p8, pc = G.province_lookup(sys.argv[2]); a, b, r = load(work, "l9.npz"), load(work, "l10.npz"), load(work, "reach.npz")
+    work, G = sys.argv[1], mod("10_graph.py"); codes, p8, pc = ra_land.lookup8(ra_land.load(work)); a, b, r = load(work, "l9.npz"), load(work, "l10.npz"), load(work, "reach.npz")
     pa, pb, pr = (G.province_of(x["cell"], p8, pc) for x in (a, b, r)); out = {"schema": "roadaccessibility-first-look/1"}
     def block(ka, kb, kr):
         road = ka & a["road"]; j, d = a["win_junctions"], a["win_dead_ends"]; tot = j + d; ok = road & (j >= 3)
@@ -40,5 +41,5 @@ if __name__ == "__main__":
     sr = pr[r["side_job"]]; far = lambda x: q(x, 65535)
     out["sides"] = {"cells": int(len(r["side_job"])), "turnAbM": far(r["turn_ab"]), "turnBaM": far(r["turn_ba"]), "beyondLimitShare": round(float(((r["turn_ab"] == 65535) | (r["turn_ba"] == 65535)).mean()), 4) if len(sr) else None}
     out["provinces"] = {c: block(pa == i, pb == i, pr == i) for i, c in enumerate(codes) if c in ("BKK", "NBI", "KKN", "CMI", "MSN", "TAK", "PKT", "SKA")}
-    with open(sys.argv[3], "w", encoding="utf-8", newline="\n") as f: f.write(json.dumps(out, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+    with open(sys.argv[2], "w", encoding="utf-8", newline="\n") as f: f.write(json.dumps(out, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     n = out["national"]; print(json.dumps({k: n[k] for k in ("cells9", "fabric", "frontage", "reach1", "reach3", "reach5", "depthMainM")}))

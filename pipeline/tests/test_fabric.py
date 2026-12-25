@@ -39,10 +39,17 @@ def test_own_values_add_up_and_every_cell_has_a_type():
 
 
 def test_all_sixteen_combinations_have_exactly_one_type():
-    a = 0.86; J = np.array([0, 10, 10, 40]); four = np.array([0, 0, 0, 10]); dead = np.array([5, 20, 5, 5])
+    J = np.array([0, 10, 10, 40]); four = np.array([0, 0, 0, 10]); dead = np.array([5, 20, 5, 5])
     seen = set()
     for t, (c2, m, c5) in enumerate([(0, 0, 0), (0, 0, 1), (0, 1, 1), (1, 1, 1)]):
-        o = lambda x: np.full(4, bool(x)); tt, pp = B.levels(J, four, dead, np.full(4, a), o(c2), o(m), o(c5), P)
+        o = lambda x: np.full(4, bool(x)); tt, pp = B.levels(J, four, dead, o(c2), o(m), o(c5), P)
         assert (tt == t).all() and pp.tolist() == [0, 1, 2, 3]
         seen |= {(int(x), int(y)) for x, y in zip(tt, pp)}
     assert len(seen) == 16
+
+
+def test_the_limits_of_axis_p_hold_exactly_at_the_edge():
+    no = np.zeros(8, bool)                         # junctions, crossroads, dead ends -> level
+    J, four, dead, want = np.array([(2, 2, 0, 0), (3, 0, 0, 2), (11, 0, 9, 1), (12, 0, 9, 2), (10, 2, 3, 3), (9, 2, 2, 2), (10, 1, 3, 2), (12, 3, 4, 2)]).T
+    _, p = B.levels(J, four, dead, no, no, no, P); assert p.tolist() == want.tolist()
+    assert (P["p0MaxJunctions"], P["p1MinDeadEndShare"], P["p3MaxDeadEndShare"], P["p3MinFourWayShare"], P["p3MinJunctions"]) == (3, 0.45, 0.25, 0.2, 10)

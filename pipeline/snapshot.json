@@ -15,5 +15,22 @@
   "commit": "9b9f60ac12a5c62a7d9508338b491c3015208e8b",
   "path": "data",
   "content": "road lines and counted sections of the agencies, used for a check and for record ids only"
+ },
+ "branchPoints": {
+  "content": "branch points of three sibling demos, used only to compare where branches stand with the roads around them (receipts/backtest.json)",
+  "repositories": [
+   {
+    "repository": "montri-th/grocery",
+    "commit": "d370963d8be44f3c3879288e283633226567822e"
+   },
+   {
+    "repository": "montri-th/carservice",
+    "commit": "51e7d488cd0b954f2024a886d8bfd9e23ff9d5e0"
+   },
+   {
+    "repository": "montri-th/bank",
+    "commit": "e8d8731c6fb87eb64ba9f41bc9e1f11a57679be5"
+   }
+  ]
  }
 }

@@ -36,6 +36,8 @@ jobs:
           print("file=" + s["file"]); print("sha=" + s["sha256"])
           for k, n in (("areaOutlines", "frames"), ("agencyLines", "road")):
               print(f"{n}_repo=" + s[k]["repository"]); print(f"{n}_ref=" + s[k]["commit"]); print(f"{n}_path=" + s[k]["path"])
+          for i, p in enumerate(s["branchPoints"]["repositories"]):
+              print(f"peer{i}_repo=" + p["repository"]); print(f"peer{i}_ref=" + p["commit"]); print(f"peer{i}_dir=inputs/peers/" + p["repository"].split("/")[1])
           PY
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,6 +51,24 @@ jobs:
           ref: ${{ steps.in.outputs.road_ref }}
           path: inputs/road
           sparse-checkout: ${{ steps.in.outputs.road_path }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ steps.in.outputs.peer0_repo }}
+          ref: ${{ steps.in.outputs.peer0_ref }}
+          path: ${{ steps.in.outputs.peer0_dir }}
+          sparse-checkout: data
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ steps.in.outputs.peer1_repo }}
+          ref: ${{ steps.in.outputs.peer1_ref }}
+          path: ${{ steps.in.outputs.peer1_dir }}
+          sparse-checkout: data
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ steps.in.outputs.peer2_repo }}
+          ref: ${{ steps.in.outputs.peer2_ref }}
+          path: ${{ steps.in.outputs.peer2_dir }}
+          sparse-checkout: data
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: pbf
         with:
@@ -59,11 +79,22 @@ jobs:
       - name: Check its SHA-256
         run: echo "${{ steps.in.outputs.sha }}  work/osm/${{ steps.in.outputs.file }}" | sha256sum -c -
       - name: Compute
-        run: bash pipeline/run_all.sh "work/osm/${{ steps.in.outputs.file }}" "inputs/frames/${{ steps.in.outputs.frames_path }}" "inputs/road/${{ steps.in.outputs.road_path }}" ${{ matrix.n == 1 && 'timing' || '' }}
-      - run: mkdir -p out && cp -r data receipts out/ && cp work/steps.json out/steps.json
-        if: always()
+        run: bash pipeline/run_all.sh "work/osm/${{ steps.in.outputs.file }}" "inputs/frames/${{ steps.in.outputs.frames_path }}" "inputs/road/${{ steps.in.outputs.road_path }}" inputs/peers ${{ matrix.n == 1 && 'timing' || '' }}
+      - name: The Yolk pack answers like the release at every test point, read by another language
+        run: |
+          (cd yolk && npm install --silent --no-audit --no-fund)
+          node yolk/lookup.mjs work/yolk-pack --fixtures work/probe-points.json
+          node yolk/lookup.mjs work/yolk-pack --fixtures work/random-points.json | tail -3
+      - run: |
+          mkdir -p out/yolk && cp -r data receipts out/ && cp work/steps.json out/steps.json && cp work/probe-points.json out/yolk/
+      - name: The Yolk pack itself (about 65 MB) stays out of the repository; its checksums are in receipts/yolk-pack.json
+        if: matrix.n == 1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: yolk-pack
+          path: work/yolk-pack
+          retention-days: 90
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
         with:
           name: pass-${{ matrix.n }}
           path: out
@@ -75,15 +106,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          pattern: pass-*
           path: /tmp/pass
       - name: Both passes must give the same bytes
         run: |
           diff -r /tmp/pass/pass-1/data /tmp/pass/pass-2/data
-          for f in graph-qa coverage release first-look; do cmp /tmp/pass/pass-1/receipts/$f.json /tmp/pass/pass-2/receipts/$f.json; done
+          diff -r /tmp/pass/pass-1/yolk /tmp/pass/pass-2/yolk
+          for f in graph-qa coverage release first-look calibration backtest yolk-pack; do cmp /tmp/pass/pass-1/receipts/$f.json /tmp/pass/pass-2/receipts/$f.json; done
       - name: Keep data and receipts on the branch ra-data
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -q --orphan ra-data && git rm -rfq . && cp -r /tmp/pass/pass-1/data . && cp -r /tmp/pass/pass-1/receipts . && cp /tmp/pass/pass-1/steps.json receipts/steps.json
+          git checkout -q --orphan ra-data && git rm -rfq . && cp -r /tmp/pass/pass-1/data . && cp -r /tmp/pass/pass-1/receipts . && cp -r /tmp/pass/pass-1/yolk . && cp /tmp/pass/pass-1/steps.json receipts/steps.json
           python3 -I - <<'PY'
           import json, os
           json.dump({"run": os.environ["GITHUB_RUN_ID"], "commit": os.environ["GITHUB_SHA"], "ref": os.environ["GITHUB_REF_NAME"], "passes": 2, "identical": True}, open("receipts/build-run.json", "w"), indent=1)

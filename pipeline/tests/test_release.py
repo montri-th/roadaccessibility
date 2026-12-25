@@ -4,7 +4,7 @@ import sys, os, json, importlib.util
 
 HERE = os.path.dirname(os.path.abspath(__file__)); PIPE = os.path.dirname(HERE); sys.path[:0] = [PIPE, HERE]
 import numpy as np, h3, pytest, shapely
-import make_ways as mw
+import make_ways as mw, ra_land as RL
 from ra_common import h3_parent, haversine_m
 from ra_pack import child_from_pos, child_pos, read_gz
 
@@ -39,10 +39,10 @@ def town(tmp_path_factory):
     boundary = os.path.join(d, "provinces.geojson"); json.dump({"type": "FeatureCollection", "features": [feat("AAA", box(-9000, -9000, 0, 9000)), feat("BBB", box(0, -9000, 7000, 9000))]}, open(boundary, "w"))
     for code, parts in {"AAA": [("0101", "010101", box(-9000, -9000, 0, 0)), ("0102", "010201", box(-9000, 0, 0, 8800))], "BBB": [("0201", "020101", box(0, -9000, 7000, 0)), ("0201", "020102", box(0, 0, 7000, 9000))]}.items():
         json.dump({"areas": {"features": [{"properties": {"id": s, "district": q, "name": s}, "geometry": g} for q, s, g in parts]}}, open(os.path.join(frames, code + ".json"), "w"))
-    codes, p8, pc = G.province_lookup(boundary); save = lambda n, x: np.savez(os.path.join(work, n), **x)
-    l10 = F.frontage(net, sm, ps, P); l9 = B.fabric(net, sm, ps, P, lambda c: np.isin(h3_parent(c, 8), p8)); r = R.solve(net, sm, ps, P, G.contract); ix = I.index(l9, l10, p8, pc, I.polygons_of(boundary, codes))
+    L = RL.land(frames, {"AAA": "A", "BBB": "B"}); np.savez(os.path.join(work, "land.npz"), **L); codes, p8, pc = RL.lookup8(L); save = lambda n, x: np.savez(os.path.join(work, n), **x)
+    l10 = F.frontage(net, sm, ps, P); l9 = B.fabric(net, sm, ps, P, lambda c: np.isin(h3_parent(c, 8), p8)); r = R.solve(net, sm, ps, P, G.contract); ix = I.index(l9, l10, p8, pc, RL.outlines(L), L["unit_province"])
     for n, x in (("net.npz", net), ("samples.npz", sm), ("l9.npz", l9), ("l10.npz", l10), ("reach.npz", r), ("index.npz", {"codes": np.array(codes), **ix})): save(n, x)
-    json.dump({"input": {"file": "made-up", "dataUpTo": "2026-01-01"}, "classMapVersion": "t"}, open(os.path.join(work, "extract_meta.json"), "w"))
+    json.dump({"input": {"file": "made-up", "osmReplicationTimestamp": "2026-01-01T00:00:00Z"}, "classMapVersion": "t"}, open(os.path.join(work, "extract_meta.json"), "w"))
     return {"dir": str(d), "work": work, "frames": frames, "boundary": boundary, "l9": l9, "l10": l10, "r": r, "ix": ix, "p8": p8}
 
 
@@ -60,8 +60,8 @@ def test_index_covers_the_country_and_keeps_border_roads(town):
 
 
 def test_totals_add_up_from_subdistrict_to_country(town):
-    out = os.path.join(town["dir"], "areas"); codes, names, cells, prov = C.country9(town["boundary"]); ids, own, moved = C.subdistricts(cells, prov, codes, town["frames"])
-    assert (own >= 0).all() and moved > 0                                                # the strip above 8,800 m belongs to no outline and goes to the nearest one
+    out = os.path.join(town["dir"], "areas"); L = RL.load(town["work"]); cells, own = L["c9"], L["u9"].astype(np.int64); ids = L["unit_id"]
+    assert len(ids) == 4 and (np.bincount(own, minlength=4) > 0).all() and (np.diff(cells.astype(np.int64)) > 0).all()
     sub = C.rollup(cells, own, len(ids), town["l9"], town["l10"], town["r"]); one = C.gather(sub, np.zeros(len(ids), dtype=np.int64), 1); e = C.entries(sub, len(ids)); n = C.entries(one, 1)[0]
     for k in ("road", "service_or_track_only", "no_road_in_source"): assert sum(x["cells9"][k] for x in e) == n["cells9"][k]
     assert sum(n["cells9"].values()) == len(cells) and sum(n["fabric"].values()) == n["cells9"]["road"]
@@ -89,6 +89,7 @@ def _poly(pts):
 
 def test_packs_answer_a_point_like_the_tables_they_came_from(town):
     data = os.path.join(town["dir"], "data"); os.makedirs(os.path.join(data, "areas"), exist_ok=True); rep = K.pack(town["work"], P, data, "0.0.0-test"); again = os.path.join(town["dir"], "data2"); os.makedirs(again); rep2 = K.pack(town["work"], P, again, "0.0.0-test")
+    assert json.load(open(os.path.join(data, "index.json")))["asOf"] == "2026-01-01T00:00:00Z"
     assert rep["indexSha256"] == rep2["indexSha256"] and rep["packed"]["cells9"] + rep["outsideCountry"]["cells9"] == len(town["l9"]["cell"])
     ih, occ = read_gz(os.path.join(data, "occupancy.bin.gz")); l9, l10, r = town["l9"], town["l10"], town["r"]
     for x, y in ((-900, 300), (100, -700), (450, 2300), (1500, 1500)):

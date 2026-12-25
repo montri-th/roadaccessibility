@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """RA-13: the road fabric around each level-9 cell — its own counts, the counts of its window, the axes T and P.
 
-usage: python3 -I pipeline/13_fabric.py <work_dir> <provinces.geojson> <parameters.json>
+usage: python3 -I pipeline/13_fabric.py <work_dir> <parameters.json>
 Own values (length per class, junctions, dead ends) add up across cells. Window values cover the cell and its six
 neighbours and must never be added. Writes work_dir/l9.npz.
 """
@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from h3.api.basic_int import cell_area, grid_disk, latlng_to_cell
 from ra_common import CODE, CLASSES, F_LINK, h3_parent
+import ra_land
 from ra_pack import FABRIC
 
 
@@ -21,13 +22,13 @@ def neighbours(cells):
     return d, np.where(cells[i] == d, i, -1)
 
 
-def levels(junctions, four_way, dead_ends, area, has_c2, has_main, has_c5, P):
+def levels(junctions, four_way, dead_ends, has_c2, has_main, has_c5, P):
     """Axes T (rank of the main road in the window) and P (how far the streets connect)."""
     t = np.where(has_c2, 3, np.where(has_main, 2, np.where(has_c5, 1, 0)))
     tot = junctions + dead_ends; share = np.where(tot > 0, dead_ends / np.maximum(tot, 1), 0.0)
-    four = np.where(junctions > 0, four_way / np.maximum(junctions, 1), 0.0); dens = junctions / area
+    four = np.where(junctions > 0, four_way / np.maximum(junctions, 1), 0.0)
     p = np.full(len(junctions), 2)
-    p[(share < P["p3MaxDeadEndShare"]) & (four >= P["p3MinFourWayShare"]) & (dens >= P["p3MinJunctionDensity"])] = 3
+    p[(share < P["p3MaxDeadEndShare"]) & (four >= P["p3MinFourWayShare"]) & (junctions >= P["p3MinJunctions"])] = 3
     p[share >= P["p1MinDeadEndShare"]] = 1
     p[junctions < P["p0MaxJunctions"]] = 0
     return t.astype(np.uint8), p.astype(np.uint8)
@@ -54,7 +55,7 @@ def fabric(net, sm, ps, P, inside9=None):
     area = np.array([sum(cell_area(int(c), unit="km^2") for c in d) for d in disk])
     wj, w4, wd = win(j3), win(j4), win(dead); road_km = length[:, :CODE["C6"] + 1].sum(axis=1) / 1000
     any_ = lambda a, b: pad(touch[:, CODE[a]:CODE[b] + 1].any(axis=1))[nb].any(axis=1)
-    t, p = levels(wj, w4, wd, area, any_("C2", "C2"), any_("C3", "C4"), any_("C5", "C5"), P)
+    t, p = levels(wj, w4, wd, any_("C2", "C2"), any_("C3", "C4"), any_("C5", "C5"), P)
     # roads C2–C5 that leave the window: distinct pairs of touching cells a road passes between, one inside and one outside
     m = (np.isin(cls, [CODE[c] for c in ("C2", "C3", "C4", "C5")]) & ~link)[e]
     cross = np.nonzero(m[:-1] & m[1:] & (e[1:] == e[:-1]) & (g[1:] != g[:-1]))[0]; exits = np.zeros(n, dtype=np.int64)
@@ -73,9 +74,9 @@ if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))
     def mod(name):
         s = importlib.util.spec_from_file_location("m_" + name[:2], os.path.join(here, name)); x = importlib.util.module_from_spec(s); s.loader.exec_module(x); return x
-    work = sys.argv[1]; P = json.load(open(sys.argv[3], encoding="utf-8")); net, sm = mod("12_frontage.py").load(work)
+    work = sys.argv[1]; P = json.load(open(sys.argv[2], encoding="utf-8")); net, sm = mod("12_frontage.py").load(work)
     z = np.load(os.path.join(work, "passes.npz")); ps = {k: z[k] for k in z.files}
-    codes, p8, p8_code = mod("10_graph.py").province_lookup(sys.argv[2])
+    codes, p8, p8_code = ra_land.lookup8(ra_land.load(work))
     f = fabric(net, sm, ps, P, lambda c: np.isin(h3_parent(c, 8), p8)); np.savez(os.path.join(work, "l9.npz"), **f)
     r = f["road"]
     print(json.dumps({"cells": len(f["cell"]), "withRoad": int(r.sum()), "fabric": {f"FT{k}": int((f["fabric"][r] == k).sum()) for k in range(1, 9)}, "km": {c: round(float(f["len_m"][:, i].sum()) / 1000, 1) for i, c in enumerate(CLASSES)}}))

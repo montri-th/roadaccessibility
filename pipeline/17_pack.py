@@ -74,7 +74,7 @@ def store(path, meta, tables, layout):
 def pack(work, P, data, release):
     load = lambda f: (lambda z: {k: z[k] for k in z.files})(np.load(os.path.join(work, f))); maybe = lambda f: load(f) if os.path.exists(os.path.join(work, f)) else None
     l9, l10, r, ix, ag, lk = load("l9.npz"), load("l10.npz"), load("reach.npz"), load("index.npz"), maybe("agency.npz"), maybe("links.npz")
-    meta = json.load(open(os.path.join(work, "extract_meta.json"), encoding="utf-8")); as_of = meta["input"].get("dataUpTo"); base = {"release": release, "asOf": as_of, "source": "© OpenStreetMap contributors", "license": "ODbL-1.0"}
+    meta = json.load(open(os.path.join(work, "extract_meta.json"), encoding="utf-8")); as_of = meta["input"].get("osmReplicationTimestamp"); base = {"release": release, "asOf": as_of, "source": "© OpenStreetMap contributors", "license": "ODbL-1.0"}
     codes = [str(c) for c in ix["codes"]]; p8, pc = ix["cell"], ix["province"].astype(np.int64)
     def where(cells):
         par = h3_parent(cells, 8); i = np.minimum(np.searchsorted(p8, par), len(p8) - 1); return np.where(p8[i] == par, pc[i], -1)

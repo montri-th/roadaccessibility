@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """RA-10: the road graph every later step uses, and a report on its quality.
 
-usage: python3 -I pipeline/10_graph.py <work_dir with ways.npz> <provinces.geojson> <class_map.json> <receipts/graph-qa.json>
+usage: python3 -I pipeline/10_graph.py <work_dir with ways.npz and land.npz> <class_map.json> <receipts/graph-qa.json>
 
 A graph node is a way end or a point shared by two ways (or used twice by one). An edge is the piece of a way between two
 graph nodes and keeps its class, flags and direction. The whole country fits in memory, so the graph is not cut by province;
@@ -14,8 +14,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-import h3.api.numpy_int as h3n
 from h3.api.basic_int import latlng_to_cell
+import ra_land
 from ra_common import CLASSES, CODE, F_ONEWAY, F_REVERSE, F_BRIDGE, F_TUNNEL, F_LINK, haversine_m, h3_parent
 
 FINE = 10
@@ -111,20 +111,6 @@ def sample_edges(w, net, step_m, chunk=300000):
     return {k: (np.concatenate(v) if v else np.zeros(0)) for k, v in out.items()}
 
 
-def province_lookup(boundary_path):
-    """Level-8 cells of the country and the province that holds each one's centre."""
-    def clean(geom):
-        ok = lambda ring: len({(round(x, 7), round(y, 7)) for x, y in ring}) >= 3
-        polys = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
-        return {"type": "MultiPolygon", "coordinates": [[p[0]] + [h for h in p[1:] if ok(h)] for p in polys if p and ok(p[0])]}
-    feats = sorted(json.load(open(boundary_path, encoding="utf-8"))["features"], key=lambda f: f["properties"]["code"])
-    codes = [f["properties"]["code"] for f in feats]
-    parts = [np.asarray(h3n.geo_to_cells(clean(f["geometry"]), 8), dtype=np.uint64) for f in feats]
-    c = np.concatenate(parts); k = np.repeat(np.arange(len(parts)), [len(p) for p in parts])
-    o = np.argsort(c, kind="stable"); c, k = c[o], k[o]; keep = np.concatenate([[True], c[1:] != c[:-1]])
-    return codes, c[keep], k[keep].astype(np.int16)
-
-
 def province_of(cells, p8, p8_code):
     par = h3_parent(cells, 8); i = np.minimum(np.searchsorted(p8, par), len(p8) - 1)
     return np.where(p8[i] == par, p8_code[i], -1)
@@ -167,13 +153,13 @@ def quality(net, sm, codes, p8, p8_code, meta):
     }
 
 
-def run(work, boundary, cm, out):
+def run(work, cm, out):
     w = np.load(os.path.join(work, "ways.npz")); w = {k: w[k] for k in w.files}
     meta = json.load(open(os.path.join(work, "extract_meta.json"), encoding="utf-8"))
     net = build(w); sm = sample_edges(w, net, cm["sampleStepM"])
     drive = net["cls"] != CODE["U"]
     cu, cv, cl, cd = contract(len(net["node_lat"]), net["u"][drive], net["v"][drive], net["len"][drive], net["dir"][drive], np.zeros(len(net["node_lat"]), dtype=bool))
-    codes, p8, p8_code = province_lookup(boundary)
+    codes, p8, p8_code = ra_land.lookup8(ra_land.load(work))
     q = quality(net, sm, codes, p8, p8_code, meta)
     total = float(net["len"][drive].sum())
     q["contraction"] = {"edgesBefore": int(drive.sum()), "edgesAfter": int(len(cl)), "kmBefore": round(total / 1000, 2), "kmAfter": round(float(cl.sum()) / 1000, 2),
@@ -186,5 +172,5 @@ def run(work, boundary, cm, out):
 
 
 if __name__ == "__main__":
-    q = run(sys.argv[1], sys.argv[2], json.load(open(sys.argv[3], encoding="utf-8")), sys.argv[4])
+    q = run(sys.argv[1], json.load(open(sys.argv[2], encoding="utf-8")), sys.argv[3])
     print(json.dumps({k: v for k, v in q.items() if k != "byProvince"}, ensure_ascii=False))

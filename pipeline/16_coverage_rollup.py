@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """RA-16: totals per subdistrict, district, province and country; check of the source against agency road lines; links to counted sections.
 
-usage: python3 -I pipeline/16_coverage_rollup.py <work_dir> <provinces.geojson> <frames_dir> <road_data_dir> <parameters.json> <out_dir> <receipts/coverage.json>
+usage: python3 -I pipeline/16_coverage_rollup.py <work_dir> <road_data_dir> <parameters.json> <out_dir> <receipts/coverage.json>
 Every level-9 cell of the country belongs to exactly one subdistrict, so subdistricts add up to districts, provinces and the country.
 Only the cells' own values are added (counts, lengths); window values and reach shares never are.
 Writes out_dir/provinces.json, out_dir/units.json, work_dir/agency.npz and work_dir/links.npz.
@@ -10,54 +10,13 @@ import sys, os, json, glob, importlib.util
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-import shapely
 from scipy.spatial import cKDTree
-import h3.api.numpy_int as h3n
-from h3.api.basic_int import cell_to_latlng, grid_disk, latlng_to_cell
+from h3.api.basic_int import grid_disk, latlng_to_cell
+import ra_land
 from ra_common import CLASSES, CODE, EARTH_R_M, h3_parent, sample_points
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 AGENCIES = ("doh", "drr", "exat")
-
-
-def ring_ok(r):
-    return len({(round(p[0], 7), round(p[1], 7)) for p in r}) >= 3
-
-
-def clean(geom):
-    polys = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
-    return {"type": "MultiPolygon", "coordinates": [[p[0]] + [h for h in p[1:] if ring_ok(h)] for p in polys if p and ring_ok(p[0])]}
-
-
-def fill(geom, res):
-    return np.asarray(h3n.geo_to_cells(clean(geom), res), dtype=np.uint64)
-
-
-def country9(boundary_path):
-    """Level-9 cells whose centre lies in a province, and that province (the census counts the same cells)."""
-    feats = sorted(json.load(open(boundary_path, encoding="utf-8"))["features"], key=lambda f: f["properties"]["code"])
-    parts = [fill(f["geometry"], 9) for f in feats]; c = np.concatenate(parts); k = np.repeat(np.arange(len(parts)), [len(p) for p in parts])
-    o = np.argsort(c, kind="stable"); c, k = c[o], k[o]; first = np.concatenate([[True], c[1:] != c[:-1]])
-    return [f["properties"]["code"] for f in feats], [f["properties"].get("name", "") for f in feats], c[first], k[first]
-
-
-def subdistricts(cells, prov, codes, frames_dir):
-    """Subdistrict of every cell: the one that holds its centre, or the nearest one of the same province where the two outlines differ."""
-    ids, of_prov, geoms = [], [], []
-    for i, code in enumerate(codes):
-        p = os.path.join(frames_dir, code + ".json")
-        for f in sorted(json.load(open(p, encoding="utf-8"))["areas"]["features"], key=lambda f: f["properties"]["id"]) if os.path.exists(p) else []:
-            ids.append((code, f["properties"]["district"], f["properties"]["id"])); of_prov.append(i); geoms.append(f["geometry"])
-    of_prov = np.array(of_prov); own = np.full(len(cells), -1, dtype=np.int64); parts = [fill(g, 9) for g in geoms]
-    c = np.concatenate(parts); s = np.repeat(np.arange(len(parts)), [len(p) for p in parts]); r = np.minimum(np.searchsorted(cells, c), len(cells) - 1)
-    ok = (cells[r] == c) & (of_prov[s] == prov[r]); own[r[ok][::-1]] = s[ok][::-1]; missing = np.nonzero(own < 0)[0]
-    if len(missing):
-        shape = shapely.make_valid(shapely.from_geojson([json.dumps(clean(g)) for g in geoms])); pt = np.array([cell_to_latlng(int(x)) for x in cells[missing]])
-        for i in np.unique(prov[missing]):
-            here = np.nonzero(of_prov == i)[0]; m = missing[prov[missing] == i]
-            if len(here):
-                q = pt[prov[missing] == i]; own[m] = here[shapely.STRtree(shape[here]).nearest(shapely.points(q[:, 1], q[:, 0]))]
-    return ids, own, int(len(missing))
 
 
 def quartiles(group, value, n):
@@ -149,18 +108,19 @@ def links(cov, road):
 
 
 if __name__ == "__main__":
-    work, boundary, frames, road_dir, P, out, receipt = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], json.load(open(sys.argv[5], encoding="utf-8")), sys.argv[6], sys.argv[7]
+    work, road_dir, P, out, receipt = sys.argv[1], sys.argv[2], json.load(open(sys.argv[3], encoding="utf-8")), sys.argv[4], sys.argv[5]
     load = lambda f: (lambda z: {k: z[k] for k in z.files})(np.load(os.path.join(work, f)))
     l9, l10, reach = load("l9.npz"), load("l10.npz"), load("reach.npz"); meta = json.load(open(os.path.join(work, "extract_meta.json"), encoding="utf-8"))
-    codes, names, cells, prov = country9(boundary); ids, own, moved = subdistricts(cells, prov, codes, frames)
+    L = ra_land.load(work); codes, names = [str(c) for c in L["codes"]], [str(n) for n in L["names"]]; cells, own = L["c9"], L["u9"].astype(np.int64)
+    ids = [(codes[p], str(d), str(u)) for p, d, u in zip(L["unit_province"], L["unit_district"], L["unit_id"])]
     sub = rollup(cells, own, len(ids), l9, l10, reach); dk = sorted({(c, d) for c, d, _ in ids}); of_d = {k: i for i, k in enumerate(dk)}
     dist = gather(sub, np.array([of_d[(c, d)] for c, d, _ in ids]), len(dk)); province = gather(sub, np.array([codes.index(c) for c, _, _ in ids]), len(codes)); nation = gather(sub, np.zeros(len(ids), dtype=np.int64), 1)
-    head = {"asOf": meta["input"].get("dataUpTo"), "source": "OpenStreetMap contributors, ODbL 1.0", "unitRule": "a level-9 cell belongs to the subdistrict that holds its centre; km are lengths of road lines in OpenStreetMap, each carriageway of a dual carriageway counted"}
+    head = {"asOf": meta["input"].get("osmReplicationTimestamp"), "source": "OpenStreetMap contributors, ODbL 1.0", "unitRule": "a level-9 cell belongs to the subdistrict that holds its centre; km are lengths of road lines in OpenStreetMap, each carriageway of a dual carriageway counted"}
     os.makedirs(out, exist_ok=True); put = lambda name, doc: open(os.path.join(out, name), "w", encoding="utf-8", newline="\n").write(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n")
     pe, de, se, ne = entries(province, len(codes)), entries(dist, len(dk)), entries(sub, len(ids)), entries(nation, 1)[0]
     put("provinces.json", {"schema": "roadaccessibility-areas/1", **head, "national": ne, "provinces": [{"code": c, "name": n, **e} for c, n, e in zip(codes, names, pe)]})
     put("units.json", {"schema": "roadaccessibility-areas/1", **head, "districts": {f"{c}/D/{d}": e for (c, d), e in zip(dk, de)}, "subdistricts": {f"{c}/S/{s}": e for (c, _, s), e in zip(ids, se)}})
-    r = {"schema": "roadaccessibility-coverage/1", "input": meta["input"], "units": {"provinces": len(codes), "districts": len(dk), "subdistricts": len(ids)}, "cells9": int(len(cells)), "cellsPlacedInNearestSubdistrict": moved,
+    r = {"schema": "roadaccessibility-coverage/1", "input": meta["input"], "units": {"provinces": len(codes), "districts": len(dk), "subdistricts": len(ids)}, "cells9": int(len(cells)),
          "sumsAgree": bool(int(sub["all"].sum()) == len(cells) and np.allclose(province["km"].sum(axis=0), nation["km"][0]) and int(dist["road"].sum()) == int(nation["road"][0]))}
     spec = importlib.util.spec_from_file_location("m_12", os.path.join(HERE, "12_frontage.py")); F = importlib.util.module_from_spec(spec); spec.loader.exec_module(F); net, sm = F.load(work)
     cov = coverage(road_dir, sm, net, P["agencyLineMatchM"]) if os.path.isdir(road_dir) else None
