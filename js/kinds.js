@@ -30,7 +30,7 @@ export const FABRIC_KINDS = freeze([
   kind(4, 'FT4', 3, 'แกนสายรอง', 'Collector spine', 'แกนสายรอง', 'Collector spine',
     'ถนนสายรองเป็นแกน มีซอยแตกออก', 'A collector road is the spine and side streets branch off it'),
   kind(5, 'FT5', 7, 'ถนนแบบตาราง', 'Street grid', 'ถนนแบบตาราง', 'Street grid',
-    'ถนนตัดกันเป็นตาราง เดินทางในย่านได้หลายเส้นทาง', 'Streets cross in a grid, with several routes inside the area'),
+    'ถนนตัดกันเป็นตาราง เดินทางในย่านได้หลายเส้นทาง มีทั้งในเมืองและในหมู่บ้านที่วางผังเป็นตาราง', 'Streets cross in a grid, with several routes inside the area; found in towns and in estates laid out as a grid'),
   kind(6, 'FT6', 6, 'ซอยลึกที่ทะลุได้', 'Connected inner streets', 'ซอยลึก ทะลุได้', 'Inner, through',
     'อยู่ในซอยที่ไม่มีถนนสายรอง แต่ยังออกได้หลายทาง', 'Local streets with no collector road, still with several ways out'),
   kind(7, 'FT7', 4, 'ซอยตัน หมู่บ้านทางเข้าเดียว', 'Dead-end enclave', 'ซอยตัน หมู่บ้าน', 'Dead-end enclave',
@@ -41,7 +41,7 @@ export const FABRIC_KINDS = freeze([
 
 export const FRONTAGE_KINDS = freeze([
   kind(1, 'F1', 8, 'ทางควบคุมการเข้าออก ทางเชื่อม สะพาน หรืออุโมงค์', 'Access-controlled road, ramp, bridge or tunnel', 'ทางด่วน ทางเชื่อม สะพาน', 'Expressway, ramp, bridge',
-    'มองเห็นจากถนนได้ แต่เปิดหน้าร้านติดถนนนี้ไม่ได้', 'It can be seen from the road, but no frontage can open onto it'),
+    'มองเห็นจากถนนได้ แต่เปิดหน้าร้านติดถนนช่วงนี้ไม่ได้', 'It can be seen from the road, but no frontage can open onto this stretch'),
   kind(2, 'F2', 1, 'ถนนสายหลักแบบทางคู่หรือเดินรถทางเดียว', 'Main road, divided or one-way', 'สายหลัก ทางคู่', 'Main road, divided',
     'รถเข้าได้จากฝั่งเดียว อีกฝั่งต้องกลับรถหรืออ้อม', 'Vehicles enter from one side only; the other side has to turn round or go round'),
   kind(3, 'F3', 2, 'ถนนสายหลักที่รถสวนกันได้', 'Main road, two-way', 'สายหลัก รถสวนได้', 'Main road, two-way',

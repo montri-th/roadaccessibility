@@ -25,7 +25,7 @@
 
 | แหล่ง | ผู้เผยแพร่ | สัญญาอนุญาต | สถานะ |
 |---|---|---|---|
-| OpenStreetMap Thailand country extract | OpenStreetMap contributors · จัดไฟล์โดย Geofabrik | ODbL 1.0 · ต้องแสดงที่มา และฐานข้อมูลที่ดัดแปลงแล้วเผยแพร่ต้องใช้สัญญาเดียวกัน | planned |
+| OpenStreetMap Thailand country extract | OpenStreetMap contributors · จัดไฟล์โดย Geofabrik | ODbL 1.0 · ต้องแสดงที่มา และฐานข้อมูลที่ดัดแปลงแล้วเผยแพร่ต้องใช้สัญญาเดียวกัน | recorded |
 | ขอบเขตจังหวัดที่เดโมใช้ร่วมกัน | OpenGISData-Thailand (ผู้เผยแพร่อ้างกรมการปกครอง) | CC BY 4.0 ตามที่เดโม Road บันทึก | recorded |
 | ระยะทางถนน ปี 2560–2568 | สำนักงานนโยบายและแผนการขนส่งและจราจร | Open Data Common ตามถ้อยคำในแค็ตตาล็อก (ตามที่เดโม Road บันทึก) | recorded |
 | H3 hexagonal hierarchical spatial index | Uber Technologies · H3 project | Apache-2.0 | recorded |

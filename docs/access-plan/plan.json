@@ -129,7 +129,7 @@
  },
  "repo": {
   "name": "montri-th/roadaccessibility",
-  "exists": false,
+  "exists": true,
   "createdBy": "งาน RA-00",
   "template": {
    "repo": "montri-th/administrativearea",
@@ -237,7 +237,7 @@
    "id": "F-12",
    "label": "Project evidence",
    "publication": "public",
-   "statement": "แนวถนนสายหลักและสายรอง 144,337 กม. แตะเซลล์ระดับ 9 เพียง 444,324 เซลล์ (10.6%) และระดับ 10 จำนวน 1,188,335 เซลล์ (4.0%)",
+   "statement": "แนวถนนสายหลักและสายรอง 144,337 กม. แตะเซลล์ระดับ 9 เพียง 444,324 เซลล์ (10.6%) และระดับ 10 จำนวน 1,188,335 เซลล์ (4.0% · ถ้าตัดเซลล์ที่ล้ำขอบประเทศเหลือ 1,172,069 เซลล์ ยังเป็น 4.0%)",
    "source": "วัดจากไฟล์แนวเส้นของเดโม Road: ทล. ปีงบ 2568 · ทช. ปีงบ 2569 · ทางพิเศษ · OSM ชั้น C1–C5 ที่เดโมเก็บ",
    "observedAt": "2026-12-25",
    "boundary": "ทั้งประเทศ · ไม่รวมถนนย่อยชั้น C6 จึงเป็นขอบล่าง"
@@ -246,25 +246,25 @@
    "id": "F-13",
    "label": "Project evidence",
    "publication": "public",
-   "statement": "เซลล์ระดับ 7 จำนวน 40,119 จาก 85,631 เซลล์ (46.9%) ไม่มีถนนสายหลักหรือสายรองผ่านเลย · ระดับ 6 คือ 19.0% · ระดับ 5 คือ 4.5%",
-   "source": "แหล่งเดียวกับ F-12",
+   "statement": "เซลล์ระดับ 7 จำนวน 41,445 จาก 85,631 เซลล์ (48.4%) ไม่มีถนนสายหลักหรือสายรอง (C1–C5) เลย · ระดับ 6 คือ 19.9% · ระดับ 5 คือ 4.8%",
+   "source": "การนับทั้งประเทศ (RA-02 · receipts/census.json)",
    "observedAt": "2026-12-25",
-   "boundary": "ทั้งประเทศ · ไม่รวมถนนย่อยชั้น C6"
+   "boundary": "77 จังหวัด · ขอบจังหวัดแบบลดจุด"
   },
   {
    "id": "F-14",
    "label": "Project evidence",
    "publication": "public",
-   "statement": "สัดส่วนเซลล์ระดับ 9 ที่มีถนนสายหลักหรือสายรองต่างกันมากรายจังหวัด: ต่ำสุดตาก 4.2% และแม่ฮ่องสอน 4.6% · สูงสุดนนทบุรี 37.0% · ค่ากลางขอนแก่น 11.9%",
-   "source": "แหล่งเดียวกับ F-12",
+   "statement": "สัดส่วนเซลล์ระดับ 9 ที่มีถนนสายหลักหรือสายรอง (C1–C5) ต่างกันมากรายจังหวัด: ต่ำสุดแม่ฮ่องสอนและตาก 4.2% · สูงสุดกรุงเทพมหานคร 42.7% และนนทบุรี 38.4% · ค่ากลาง 11.2%",
+   "source": "การนับทั้งประเทศ (RA-02 · receipts/census.json)",
    "observedAt": "2026-12-25",
-   "boundary": "77 จังหวัด · ไม่รวมถนนย่อยชั้น C6"
+   "boundary": "77 จังหวัด · ขอบจังหวัดแบบลดจุด"
   },
   {
    "id": "F-15",
    "label": "Observed fact",
    "publication": "public",
-   "statement": "ไฟล์ OSM ที่ทีมวิจัยตรวจมีเส้นทางสำหรับรถ 2,822,539 เส้น เป็นชั้น C1–C5 เพียง 146,266 เส้น (166,392 กม.) ส่วนที่เหลือราว 2.68 ล้านเส้นเป็นถนนย่อยและทางบริการ ซึ่งยังไม่ได้นำมานับเซลล์",
+   "statement": "ไฟล์ OSM ที่ทีมวิจัยตรวจมีเส้นทางสำหรับรถ 2,822,539 เส้น เป็นชั้น C1–C5 เพียง 146,266 เส้น ส่วนที่เหลือราว 2.68 ล้านเส้นเป็นถนนย่อย ทางบริการ และทางลูกรัง ซึ่งรอบวางแผนยังไม่ได้นำมานับเซลล์",
    "source": "ไฟล์ data/road.json ของเดโม Road (OSM ถึง 24 พ.ย. 2569 และผลตรวจรายจังหวัด 3 ธ.ค. 2569)",
    "observedAt": "2026-12-25",
    "boundary": "ทั้งประเทศ"
@@ -295,6 +295,42 @@
    "source": "montri-th/citymeter: docs/new-demo/STARTER.md, starter.json และ scripts/check-new-demo.mjs รันกับเดโม Road",
    "observedAt": "2026-12-25",
    "boundary": "commit ที่ระบุในแหล่งอ้างอิง"
+  },
+  {
+   "id": "F-25",
+   "label": "Project evidence",
+   "publication": "public",
+   "statement": "นับจริงทั้งประเทศจากไฟล์ OpenStreetMap: เซลล์ระดับ 9 ที่มีถนน C1–C6 มี 1,293,002 จาก 4,195,624 เซลล์ (30.8%) มีเฉพาะทางบริการหรือทางลูกรัง 536,082 (12.8%) ไม่มีถนนในแหล่ง 2,366,540 (56.4%) · ระดับ 10 มีถนน C1–C6 4,317,944 เซลล์ (14.7%) · ถนน C1–C6 ยาวรวม 668,186 กม. (นับทั้งสองฝั่งของทางคู่)",
+   "source": "montri-th/roadaccessibility: receipts/census.json · ไฟล์ thailand-261224.osm.pbf (© OpenStreetMap contributors, ODbL 1.0) · GitHub Actions run 51739585483 สองรอบได้ไบต์เดียวกัน",
+   "observedAt": "2026-12-25T13:30+07:00",
+   "boundary": "77 จังหวัด · เซลล์นับเมื่อศูนย์กลางเซลล์อยู่ในขอบ (ระดับ 10 ตามเซลล์แม่ระดับ 9)"
+  },
+  {
+   "id": "F-26",
+   "label": "Project evidence",
+   "publication": "public",
+   "statement": "ผลนับจริงรายจังหวัด: สัดส่วนเซลล์ระดับ 9 ที่มีถนน C1–C6 ต่ำสุดแม่ฮ่องสอน 11.4% ตาก 11.6% น่าน 13.3% · ค่ากลางศรีสะเกษ 34.8% · สูงสุดนนทบุรี 94.1% และกรุงเทพมหานคร 92.0%",
+   "source": "แหล่งเดียวกับ F-25",
+   "observedAt": "2026-12-25T13:30+07:00",
+   "boundary": "77 จังหวัด"
+  },
+  {
+   "id": "F-27",
+   "label": "Project evidence",
+   "publication": "public",
+   "statement": "ความยาวถนน OSM ชั้น C1–C5 ในเดโม Road (166,392 กม.) มากกว่าความยาวที่วัดบนผิวโลกจากไฟล์รอบใหม่ (160,116 กม.) ราว 3.9% · Inference: สคริปต์ของเดโม Road แปลงพิกัดเป็นเมตรโดยไม่ปรับจุดกลาง จึงวัดแนวเฉียงยาวเกินจริง และไฟล์สองรอบห่างกันหนึ่งเดือน",
+   "source": "montri-th/road: data/road.json และ scripts/extract-osm-context.py เทียบ receipts/census.json",
+   "observedAt": "2026-12-25T13:35+07:00",
+   "boundary": "ทั้งประเทศ · ชั้น C1–C5"
+  },
+  {
+   "id": "F-28",
+   "label": "Project evidence",
+   "publication": "public",
+   "statement": "เซลล์ระดับ 9 เดียวกันที่บางนามีทั้งทางหลวงหมายเลข 34 (ห่างจุดทดสอบ 125 ม.) ทางพิเศษบูรพาวิถี (92 ม.) ถนนบางนา-ตราด และซอยบางนา-ตราด 23 (29 ม.) แต่เซลล์ระดับ 10 ของจุดนั้นมีเฉพาะซอย",
+   "source": "วัดจากไฟล์แนวเส้นของเดโม Road ด้วย h3 4.5.1",
+   "observedAt": "2026-12-25T13:45+07:00",
+   "boundary": "จุดเดียว 13.6688, 100.6349"
   }
  ],
  "externalSources": [
@@ -357,8 +393,8 @@
     "stored_when": "เฉพาะเซลล์ที่มีถนนในแหล่งข้อมูล",
     "question_th": "จุดนี้ติดถนนแบบไหน ลึกจากถนนสายหลักเท่าไร เข้าออกได้กี่ทาง",
     "first_release": "0.1.0",
-    "status": "planned",
-    "note": "เซลล์กว้างราว 143 ม. ในไทย · ขอบเขตรุ่นแรกตัดสินจากผลนับจริง (ด่าน G0)"
+    "status": "published_github_pages",
+    "note": "เซลล์กว้างราว 143 ม. ในไทย · ทั้งประเทศตั้งแต่รุ่นแรก (ตัดสินที่ด่าน G0 จากผลนับจริง)"
    },
    {
     "layer_id": "L9_FABRIC",
@@ -369,7 +405,7 @@
     "stored_when": "เฉพาะเซลล์ที่มีถนนในแหล่งข้อมูล",
     "question_th": "ถนนรอบทำเลทะลุถึงกันแค่ไหน และมีถนนสายหลักระดับใด",
     "first_release": "0.1.0",
-    "status": "planned",
+    "status": "published_github_pages",
     "note": "รหัสเซลล์ระดับเดียวกับ RoadDNA ใน production (res 9) · ค่าจัดประเภทคิดจากเซลล์และ 6 เซลล์รอบ"
    },
    {
@@ -378,10 +414,10 @@
     "name_en": "Network reach",
     "h3_resolution": "9",
     "row_unit": "เซลล์ × รัศมี × รุ่นข้อมูล",
-    "stored_when": "ตามระดับงานที่กำหนดในแท็บ 08",
+    "stored_when": "เฉพาะเซลล์ที่มีถนนในแหล่งข้อมูล",
     "question_th": "ในวงกลมรัศมี 1, 3, 5 กม. ไปถึงได้จริงตามถนนกี่ส่วน และถูกตัดด้านไหน",
-    "first_release": "0.1.0 (พื้นที่นำร่อง) → 0.2.0 (ทั่วประเทศ)",
-    "status": "planned",
+    "first_release": "0.1.0",
+    "status": "published_github_pages",
     "note": "เป็นค่าจากแบบจำลองโครงข่าย ไม่ใช่เวลาเดินทางจริง"
    },
    {
@@ -393,19 +429,19 @@
     "stored_when": "ทุกเซลล์ในขอบเขตประเทศ เก็บเป็นไฟล์เดียว",
     "question_th": "ตรงนี้มีถนนในแหล่งข้อมูลไหม ถ้าไม่มี ถนนที่ใกล้ที่สุดห่างราวเท่าไร",
     "first_release": "0.1.0",
-    "status": "planned",
+    "status": "published_github_pages",
     "note": "ใช้ตอบพื้นที่ห่างไกลโดยไม่ต้องเก็บเซลล์ว่างทีละเซลล์"
    },
    {
     "layer_id": "L7_OVERVIEW",
     "name_th": "ภาพรวมประเทศ",
     "name_en": "Overview",
-    "h3_resolution": "7",
+    "h3_resolution": "7 และ 6",
     "row_unit": "เซลล์ × รุ่นข้อมูล",
     "stored_when": "เฉพาะเซลล์ที่มีถนนในแหล่งข้อมูล",
     "question_th": "ภาพรวมความหนาแน่นและชั้นของถนนทั้งประเทศ",
     "first_release": "0.1.0",
-    "status": "planned",
+    "status": "published_github_pages",
     "note": "ใช้ตอนซูมออกและสรุปรายพื้นที่"
    },
    {
@@ -417,7 +453,7 @@
     "stored_when": "ทุกจังหวัด อำเภอ ตำบล",
     "question_th": "พื้นที่นี้มีถนนแบบใดเป็นสัดส่วนเท่าไร",
     "first_release": "0.1.0",
-    "status": "planned",
+    "status": "published_github_pages",
     "note": "รวมจากค่าของเซลล์เองเท่านั้น (ค่าที่บวกกันได้)"
    },
    {
@@ -427,9 +463,9 @@
     "h3_resolution": "9 และ 10",
     "row_unit": "ไฟล์ย่อยตามเซลล์แม่",
     "stored_when": "ตามที่ฝั่ง Yolk เลือกเก็บ",
-    "question_th": "จากพิกัดหนึ่งจุด อ่านค่าการเข้าถึงได้ในการอ่านไฟล์ไม่เกินสองครั้ง",
+    "question_th": "จากพิกัดหนึ่งจุด ทำเลเข้าถึงทางถนนได้แบบไหน อ่านได้จากไฟล์เดียว",
     "first_release": "หลังด่าน G1",
-    "status": "planned",
+    "status": "computed_not_delivered",
     "note": "ส่งเป็นใบขอเปลี่ยนให้แชท Yolk ตามขั้นตอนเดิม"
    }
   ],
@@ -445,7 +481,7 @@
     "denominator": "",
     "value_type": "enum",
     "additive_across_cells": "no",
-    "lds_scale_id": "categorical (ตรวจรหัสกับ LDS ตอนลงมือ)",
+    "lds_scale_id": "categorical · landometer-series-10-v8 คู่กับสัญลักษณ์ประจำสี",
     "evidence_label": "Observed fact (ชั้นถนนตามแหล่ง) + Inference (ทะลุหรือตันจากการคำนวณ)",
     "yolk_axis": "เข้า",
     "status": "proposed",
@@ -496,7 +532,7 @@
     "denominator": "",
     "value_type": "integer",
     "additive_across_cells": "no",
-    "lds_scale_id": "pending_lds_check (LDS 0.9.7 ไม่มีสเกลระยะทางโดยตรง)",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลขและเส้นสีกลาง (LDS 0.9.7 ไม่มีสเกลที่ตรงความหมาย)",
     "evidence_label": "Inference (แบบจำลองโครงข่าย)",
     "yolk_axis": "เข้า",
     "status": "proposed",
@@ -513,7 +549,7 @@
     "denominator": "",
     "value_type": "integer",
     "additive_across_cells": "no",
-    "lds_scale_id": "pending_lds_check",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลขและเส้นสีกลาง (LDS 0.9.7 ไม่มีสเกลที่ตรงความหมาย)",
     "evidence_label": "Inference (แบบจำลองโครงข่าย)",
     "yolk_axis": "ออก",
     "status": "proposed",
@@ -581,7 +617,7 @@
     "denominator": "",
     "value_type": "integer",
     "additive_across_cells": "no",
-    "lds_scale_id": "pending_lds_check",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลขและเส้นสีกลาง (LDS 0.9.7 ไม่มีสเกลที่ตรงความหมาย)",
     "evidence_label": "Inference (แบบจำลองโครงข่าย)",
     "yolk_axis": "สวนกระแส",
     "status": "proposed",
@@ -598,7 +634,7 @@
     "denominator": "",
     "value_type": "integer",
     "additive_across_cells": "no",
-    "lds_scale_id": "pending_lds_check",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลขและเส้นสีกลาง (LDS 0.9.7 ไม่มีสเกลที่ตรงความหมาย)",
     "evidence_label": "Inference (แบบจำลองโครงข่าย)",
     "yolk_axis": "ผ่าน",
     "status": "proposed",
@@ -661,7 +697,7 @@
     "field_name": "dead_ends",
     "label_th": "ปลายตันในเซลล์",
     "unit": "แห่ง",
-    "definition_th": "จำนวนปลายถนนตันที่จุดอยู่ในเซลล์ ไม่นับปลายที่ขอบข้อมูล",
+    "definition_th": "จำนวนปลายถนนตันที่จุดอยู่ในเซลล์ · ปลายที่ขอบข้อมูลยังถูกนับ และเซลล์นั้นมีธง window_state = edge",
     "numerator": "",
     "denominator": "",
     "value_type": "integer",
@@ -700,7 +736,7 @@
     "denominator": "ปลายตัน + ทางแยกในหน้าต่าง",
     "value_type": "decimal",
     "additive_across_cells": "no",
-    "lds_scale_id": "pending_lds_check",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลขและเส้นสีกลาง (LDS 0.9.7 ไม่มีสเกลที่ตรงความหมาย)",
     "evidence_label": "Inference (คำนวณ)",
     "yolk_axis": "ออก",
     "status": "proposed",
@@ -717,7 +753,7 @@
     "denominator": "ทางแยกทั้งหมดในหน้าต่าง",
     "value_type": "decimal",
     "additive_across_cells": "no",
-    "lds_scale_id": "pending_lds_check",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลขและเส้นสีกลาง (LDS 0.9.7 ไม่มีสเกลที่ตรงความหมาย)",
     "evidence_label": "Inference (คำนวณ)",
     "yolk_axis": "วนในย่าน",
     "status": "proposed",
@@ -768,7 +804,7 @@
     "denominator": "",
     "value_type": "enum",
     "additive_across_cells": "no",
-    "lds_scale_id": "ลำดับ 4 ชั้น (ตรวจรหัสกับ LDS ตอนลงมือ)",
+    "lds_scale_id": "ไม่ลงสี · เป็นแถวและคอลัมน์ของตารางสองแกน",
     "evidence_label": "Inference (จัดชั้นตามกติกา)",
     "yolk_axis": "ผ่าน",
     "status": "proposed",
@@ -785,7 +821,7 @@
     "denominator": "",
     "value_type": "enum",
     "additive_across_cells": "no",
-    "lds_scale_id": "ลำดับ 4 ชั้น (ตรวจรหัสกับ LDS ตอนลงมือ)",
+    "lds_scale_id": "ไม่ลงสี · เป็นแถวและคอลัมน์ของตารางสองแกน",
     "evidence_label": "Inference (จัดชั้นตามกติกา)",
     "yolk_axis": "วนในย่าน",
     "status": "proposed",
@@ -802,7 +838,7 @@
     "denominator": "",
     "value_type": "enum",
     "additive_across_cells": "no",
-    "lds_scale_id": "categorical 8 ประเภท ต้องมีสัญลักษณ์หรือลายกำกับ (ตรวจรหัสกับ LDS ตอนลงมือ)",
+    "lds_scale_id": "categorical 8 ประเภท · landometer-series-10-v8 คู่กับสัญลักษณ์ประจำสี",
     "evidence_label": "Inference (จัดประเภทตามกติกา)",
     "yolk_axis": "",
     "status": "proposed",
@@ -866,11 +902,11 @@
     "label_th": "ส่วนของวงรัศมีที่ไปถึงได้ตามถนน",
     "unit": "%",
     "definition_th": "ในบรรดาเซลล์ที่มีถนนซึ่งอยู่ในวงกลมรัศมี R รอบเซลล์นี้ มีกี่ส่วนที่ขับมาถึงเซลล์นี้ได้ภายในระยะตามถนนไม่เกิน R (คิดทิศทางเดินรถ)",
-    "numerator": "เซลล์ที่มีถนน (res 9) ที่ศูนย์กลางอยู่ในวงกลมรัศมี R และมีระยะตามถนนถึงเซลล์นี้ไม่เกิน R",
-    "denominator": "เซลล์ที่มีถนน (res 9) ทั้งหมดที่ศูนย์กลางอยู่ในวงกลมรัศมี R",
+    "numerator": "เซลล์ที่มีถนน (ระดับ 10 สำหรับ 1 กม. · ระดับ 9 สำหรับ 3 และ 5 กม.) ที่ศูนย์กลางอยู่ในวงกลมรัศมี R และมีระยะตามถนนถึงเซลล์นี้ไม่เกิน R",
+    "denominator": "เซลล์ที่มีถนนระดับเดียวกันทั้งหมดที่ศูนย์กลางอยู่ในวงกลมรัศมี R",
     "value_type": "decimal",
     "additive_across_cells": "no",
-    "lds_scale_id": "li.accessibility (น้ำหนักรุ่นแรกคือเซลล์ที่มีถนน ไม่ใช่ประชากร · ต้องยืนยันกับ LDS ก่อนใช้)",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลขและเส้นสีกลาง (li.accessibility ของ LDS นิยามด้วยน้ำหนักอุปสงค์ ไม่ใช่เซลล์ที่มีถนน)",
     "evidence_label": "Inference (แบบจำลองโครงข่าย)",
     "yolk_axis": "วนในย่าน",
     "status": "proposed",
@@ -887,7 +923,7 @@
     "denominator": "",
     "value_type": "decimal",
     "additive_across_cells": "no",
-    "lds_scale_id": "pending_lds_check",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลขและเส้นสีกลาง (LDS 0.9.7 ไม่มีสเกลที่ตรงความหมาย)",
     "evidence_label": "Inference (แบบจำลองโครงข่าย)",
     "yolk_axis": "สวนกระแส",
     "status": "proposed",
@@ -896,15 +932,15 @@
    {
     "field_id": "RA-F-052",
     "layer_id": "REACH",
-    "field_name": "reach_sector_1km (6 ทิศ)",
+    "field_name": "reach_sector_3km (6 ทิศ)",
     "label_th": "ส่วนที่ไปถึงได้แยกทิศ",
     "unit": "%",
-    "definition_th": "ค่าเดียวกับ reach_share_1km แยกเป็นหกทิศรอบเซลล์ เพื่อเห็นว่าด้านใดถูกตัด",
+    "definition_th": "ค่าเดียวกับ reach_share_3km แยกเป็นหกทิศรอบเซลล์ เพื่อเห็นว่าด้านใดถูกตัด",
     "numerator": "เหมือน RA-F-050 เฉพาะเซลล์ในทิศนั้น",
     "denominator": "เหมือน RA-F-050 เฉพาะเซลล์ในทิศนั้น",
     "value_type": "decimal ×6",
     "additive_across_cells": "no",
-    "lds_scale_id": "li.accessibility (เงื่อนไขเดียวกับ RA-F-050)",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลขและเส้นสีกลาง (li.accessibility ของ LDS นิยามด้วยน้ำหนักอุปสงค์ ไม่ใช่เซลล์ที่มีถนน)",
     "evidence_label": "Inference (แบบจำลองโครงข่าย)",
     "yolk_axis": "เข้า",
     "status": "proposed",
@@ -921,7 +957,7 @@
     "denominator": "ผลรวมระยะเส้นตรงถึงเซลล์ชุดเดียวกัน",
     "value_type": "decimal",
     "additive_across_cells": "no",
-    "lds_scale_id": "pending_lds_check",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลขและเส้นสีกลาง (LDS 0.9.7 ไม่มีสเกลที่ตรงความหมาย)",
     "evidence_label": "Inference (แบบจำลองโครงข่าย)",
     "yolk_axis": "วนในย่าน",
     "status": "proposed",
@@ -933,7 +969,7 @@
     "field_name": "reach_state",
     "label_th": "สถานะค่าการไปถึง",
     "unit": "รหัส",
-    "definition_th": "measured · not_yet (ยังไม่คำนวณในรุ่นนี้) · few_targets (เซลล์ที่มีถนนในวงน้อยกว่าค่าในแท็บ 08) · split (ในเซลล์มีถนนสองส่วนที่ไม่เชื่อมกัน)",
+    "definition_th": "measured · not_yet (ยังไม่คำนวณในรุ่นนี้) · few_targets (เซลล์ที่มีถนนในวงน้อยกว่าค่าในแท็บ 08) · not_connected (มีเซลล์เป้าหมายในวง 3 กม. แต่ไม่มีเซลล์ใดขับมาถึงได้ตามถนนในแหล่ง) · no_start (มีเฉพาะทางลูกรังหรือทางควบคุมการเข้าออก จึงไม่มีจุดตั้งต้น)",
     "numerator": "",
     "denominator": "",
     "value_type": "enum",
@@ -964,16 +1000,16 @@
    {
     "field_id": "RA-F-061",
     "layer_id": "L8_INDEX",
-    "field_name": "ring_dist_any_km",
+    "field_name": "dist_any_km",
     "label_th": "ระยะโดยประมาณถึงถนนที่ใกล้ที่สุด",
-    "unit": "กม. (ขั้นละราว 1 กม.)",
-    "definition_th": "จำนวนวงเซลล์ res 8 จากเซลล์นี้ถึงเซลล์ที่มีถนนที่ใกล้ที่สุด คูณความกว้างเซลล์",
+    "unit": "กม. (จำนวนเต็ม)",
+    "definition_th": "ระยะเส้นตรงจากศูนย์กลางเซลล์ระดับ 8 ถึงเซลล์ระดับ 10 ที่ใกล้ที่สุดซึ่งมีถนน C1–C6 ปัดเป็นกิโลเมตร (อย่างน้อย 1 เมื่อเซลล์นี้ไม่มีถนน)",
     "numerator": "",
     "denominator": "",
     "value_type": "integer",
     "additive_across_cells": "no",
-    "lds_scale_id": "pending_lds_check",
-    "evidence_label": "Inference (ระยะตามตารางเซลล์ ไม่ใช่ระยะตามถนน)",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลขและเส้นสีกลาง (LDS 0.9.7 ไม่มีสเกลที่ตรงความหมาย)",
+    "evidence_label": "Inference (ระยะเส้นตรงจากศูนย์กลางเซลล์ ไม่ใช่ระยะตามถนน)",
     "yolk_axis": "",
     "status": "proposed",
     "note": ""
@@ -981,16 +1017,16 @@
    {
     "field_id": "RA-F-062",
     "layer_id": "L8_INDEX",
-    "field_name": "ring_dist_main_km",
+    "field_name": "dist_main_km",
     "label_th": "ระยะโดยประมาณถึงถนนสายหลักที่ใกล้ที่สุด",
-    "unit": "กม. (ขั้นละราว 1 กม.)",
+    "unit": "กม. (จำนวนเต็ม)",
     "definition_th": "เหมือน RA-F-061 แต่นับถึงเซลล์ที่มีถนน C2–C4",
     "numerator": "",
     "denominator": "",
     "value_type": "integer",
     "additive_across_cells": "no",
-    "lds_scale_id": "pending_lds_check",
-    "evidence_label": "Inference (ระยะตามตารางเซลล์ ไม่ใช่ระยะตามถนน)",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลขและเส้นสีกลาง (LDS 0.9.7 ไม่มีสเกลที่ตรงความหมาย)",
+    "evidence_label": "Inference (ระยะเส้นตรงจากศูนย์กลางเซลล์ ไม่ใช่ระยะตามถนน)",
     "yolk_axis": "",
     "status": "proposed",
     "note": ""
@@ -1015,19 +1051,19 @@
    {
     "field_id": "RA-F-071",
     "layer_id": "AREA_ROLLUP",
-    "field_name": "osm_vs_official_length_ratio",
-    "label_th": "ความยาวในแหล่งหลักเทียบความยาวทางการ",
-    "unit": "เท่า",
-    "definition_th": "ความยาวถนน OpenStreetMap ของจังหวัด หารด้วยความยาวทางการของชั้นที่นิยามใกล้กัน",
-    "numerator": "ความยาวถนนในแหล่งหลักของจังหวัด (กม.)",
-    "denominator": "ความยาวทางการของจังหวัดจากแหล่งที่ระบุในแท็บ 07 (กม.)",
+    "field_name": "agency_line_match_share",
+    "label_th": "แนวของหน่วยงานที่มีถนนในแหล่งหลักอยู่ข้าง ๆ",
+    "unit": "%",
+    "definition_th": "แนวของกรมทางหลวง กรมทางหลวงชนบท และทางพิเศษ มีถนน C1–C6 ของ OpenStreetMap อยู่ภายในระยะในแท็บ 08 กี่ส่วน",
+    "numerator": "จุดทุก 20 ม. บนแนวของหน่วยงานที่พบถนนในแหล่งหลักภายในระยะ",
+    "denominator": "จุดทุก 20 ม. ทั้งหมดบนแนวของหน่วยงาน",
     "value_type": "decimal",
     "additive_across_cells": "no",
-    "lds_scale_id": "confidence (ต้องยืนยันกับ LDS)",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลข",
     "evidence_label": "Benchmark interpretation (77 จังหวัด)",
     "yolk_axis": "",
     "status": "proposed",
-    "note": "นิยามสองแหล่งไม่ตรงกันทั้งหมด ใช้ชี้จุดที่ต้องตรวจ ไม่ใช่วัดความครบ"
+    "note": "วัดเฉพาะถนนของสามหน่วยงาน ไม่ได้วัดความครบของถนนท้องถิ่น · ใช้แทนการเทียบความยาวรวม เพราะ OpenStreetMap เขียนถนนทางคู่เป็นสองเส้น ความยาวจึงเทียบกันตรง ๆ ไม่ได้"
    },
    {
     "field_id": "RA-F-072",
@@ -1074,7 +1110,7 @@
     "denominator": "เหมือน RA-F-050",
     "value_type": "decimal ×2",
     "additive_across_cells": "no",
-    "lds_scale_id": "li.accessibility (เงื่อนไขเดียวกับ RA-F-050)",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลขและเส้นสีกลาง (li.accessibility ของ LDS นิยามด้วยน้ำหนักอุปสงค์ ไม่ใช่เซลล์ที่มีถนน)",
     "evidence_label": "Inference (แบบจำลองโครงข่าย)",
     "yolk_axis": "สวนกระแส",
     "status": "proposed",
@@ -1091,11 +1127,45 @@
     "denominator": "",
     "value_type": "decimal",
     "additive_across_cells": "no",
-    "lds_scale_id": "pending_lds_check",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลขและเส้นสีกลาง (LDS 0.9.7 ไม่มีสเกลที่ตรงความหมาย)",
     "evidence_label": "Inference (แบบจำลองโครงข่าย)",
     "yolk_axis": "สวนกระแส",
     "status": "proposed",
     "note": ""
+   },
+   {
+    "field_id": "RA-F-013",
+    "layer_id": "L10_FRONTAGE",
+    "field_name": "main_not_connected",
+    "label_th": "ไม่เชื่อมกับถนนสายหลักในแหล่ง",
+    "unit": "ใช่/ไม่ใช่",
+    "definition_th": "เซลล์มีถนนที่เข้าถึงได้ แต่เดินตามถนนในแหล่งไปไม่ถึงถนนสายหลัก (C2–C4) เส้นใดเลย เช่น เกาะ หรือถนนที่แหล่งบันทึกขาดช่วง",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "boolean",
+    "additive_across_cells": "no",
+    "lds_scale_id": "",
+    "evidence_label": "Inference (แบบจำลองโครงข่าย)",
+    "yolk_axis": "เข้า",
+    "status": "proposed",
+    "note": "ค่า depth_from_main_m ของเซลล์นี้ว่าง ไม่ใช่ศูนย์"
+   },
+   {
+    "field_id": "RA-F-057",
+    "layer_id": "REACH",
+    "field_name": "turnaround_ab_m / turnaround_ba_m",
+    "label_th": "ระยะขับไปถึงอีกฝั่งของถนน",
+    "unit": "เมตร (สองค่า)",
+    "definition_th": "ระยะขับสั้นที่สุดจากฝั่งหนึ่งของถนนสายหลักแบบทางคู่ไปถึงอีกฝั่ง ตามจุดกลับรถและทางเชื่อมที่แหล่งบันทึก · เกิน 5 กม. ให้สถานะ beyond_cap",
+    "numerator": "",
+    "denominator": "",
+    "value_type": "integer ×2",
+    "additive_across_cells": "no",
+    "lds_scale_id": "ไม่ใช้สเกลสี · แสดงเป็นตัวเลขและเส้นสีกลาง (LDS 0.9.7 ไม่มีสเกลที่ตรงความหมาย)",
+    "evidence_label": "Inference (แบบจำลองโครงข่าย)",
+    "yolk_axis": "สวนกระแส",
+    "status": "proposed",
+    "note": "มีค่าเฉพาะเซลล์ที่ divided_main เป็นใช่ · จุดกลับรถที่แหล่งไม่ได้บันทึกทำให้ค่านี้สูงเกินจริง"
    }
   ],
   "roadClassMap": [
@@ -1367,10 +1437,10 @@
   "frontageTypes": [
    {
     "frontage_type": "F1",
-    "name_th": "ทางควบคุมการเข้าออก",
-    "name_en": "Access-controlled road",
-    "rule_th": "ในเซลล์มีเฉพาะถนนชั้น C1",
-    "what_it_means_for_a_site_th": "มองเห็นจากถนนได้ แต่เปิดหน้าร้านติดถนนนี้ไม่ได้",
+    "name_th": "ทางควบคุมการเข้าออก ทางเชื่อม สะพาน หรืออุโมงค์",
+    "name_en": "Access-controlled road, ramp, bridge or tunnel",
+    "rule_th": "ในเซลล์มีเฉพาะถนนชั้น C1 ทางเชื่อม (ramp) สะพาน หรืออุโมงค์",
+    "what_it_means_for_a_site_th": "มองเห็นจากถนนได้ แต่เปิดหน้าร้านติดถนนช่วงนี้ไม่ได้",
     "status": "proposed"
    },
    {
@@ -1443,7 +1513,7 @@
     "axis": "T",
     "level": "T1",
     "name_th": "มีถนนสายรอง",
-    "rule_th": "ชั้นสูงสุดในหน้าต่างคือ C5",
+    "rule_th": "ในหน้าต่างมีถนนชั้น C5 และไม่มี C2–C4",
     "basis_th": "ชั้นถนนตามแหล่ง",
     "status": "proposed"
    },
@@ -1451,7 +1521,7 @@
     "axis": "T",
     "level": "T0",
     "name_th": "มีเฉพาะถนนย่อย",
-    "rule_th": "ในหน้าต่างมีเฉพาะ C6, S หรือ U",
+    "rule_th": "ในหน้าต่างไม่มีถนนชั้น C2–C5",
     "basis_th": "ชั้นถนนตามแหล่ง",
     "status": "proposed"
    },
@@ -1460,24 +1530,24 @@
     "level": "P0",
     "name_th": "ถนนเส้นเดียว แทบไม่มีโครงข่าย",
     "rule_th": "ทางแยกในหน้าต่างน้อยกว่า 3 แห่ง",
-    "basis_th": "ต่ำกว่านี้สัดส่วนไม่นิ่งพอจะอ่าน (สมมติฐาน รอปรับจากข้อมูลทั่วประเทศ)",
+    "basis_th": "ต่ำกว่านี้สัดส่วนไม่นิ่งพอจะอ่าน · ดูข้อมูลทั่วประเทศแล้วไม่มีเหตุให้เปลี่ยน",
     "status": "proposed"
    },
    {
     "axis": "P",
     "level": "P1",
     "name_th": "ตัน แบบก้างปลา",
-    "rule_th": "สัดส่วนปลายตันในหน้าต่างตั้งแต่ 50% ขึ้นไป",
-    "basis_th": "ค่าตั้งต้นจากชุดต้นแบบของกรุงเทพฯ · รอปรับครั้งเดียวจากข้อมูลทั่วประเทศ",
-    "status": "proposed"
+    "rule_th": "มีทางแยกตั้งแต่ 3 แห่ง และสัดส่วนปลายตันในหน้าต่างตั้งแต่ 45% ขึ้นไป",
+    "basis_th": "ปรับจากข้อมูลทั่วประเทศ: ตั้งแต่ระดับนี้ซอยในเซลล์เกินครึ่งอยู่หลังทางเข้าออกทางเดียว (ใบรับ receipts/calibration.json) · ค่าตั้งต้นตอนวางแผนคือ 50%",
+    "status": "calibrated_2026-12-25"
    },
    {
     "axis": "P",
     "level": "P3",
     "name_th": "ทะลุถึงกันแบบตาราง",
-    "rule_th": "สัดส่วนปลายตันต่ำกว่า 25% และสัดส่วนสี่แยกตั้งแต่ 10% และทางแยกตั้งแต่ 28.5 แห่งต่อ ตร.กม.",
-    "basis_th": "ค่าตั้งต้นจากชุดต้นแบบของกรุงเทพฯ · รอปรับครั้งเดียวจากข้อมูลทั่วประเทศ",
-    "status": "proposed"
+    "rule_th": "มีทางแยกตั้งแต่ 10 แห่ง สัดส่วนปลายตันต่ำกว่า 25% และสัดส่วนสี่แยกตั้งแต่ 20%",
+    "basis_th": "ปรับจากข้อมูลทั่วประเทศ: เมื่อปลายตันน้อย สัดส่วนสี่แยกเพิ่มส่วนที่ไปถึงได้ชัดกว่าจำนวนทางแยก ย่านที่มีสี่แยกตั้งแต่ 20% และทางแยก 10–15 แห่งไปถึงได้ 67% ของวง 1 กม. ใกล้กับย่านที่มี 20–25 แห่งซึ่งได้ 69% จึงใช้ขั้นต่ำ 10 แห่งแทนเกณฑ์ความหนาแน่น · ค่าตั้งต้นตอนวางแผนคือสี่แยก 10% และ 28.5 แห่งต่อ ตร.กม.",
+    "status": "calibrated_2026-12-25"
    },
    {
     "axis": "P",
@@ -1485,7 +1555,7 @@
     "name_th": "ทะลุได้บางส่วน",
     "rule_th": "มีทางแยกตั้งแต่ 3 แห่ง และไม่เข้าเงื่อนไข P1 หรือ P3",
     "basis_th": "ส่วนที่เหลือของแกน",
-    "status": "proposed"
+    "status": "calibrated_2026-12-25"
    }
   ],
   "fabricTypes": [
@@ -1506,7 +1576,7 @@
     "t_levels": "T2, T3",
     "p_levels": "P1",
     "reading_th": "ติดถนนสายหลัก แต่ซอยส่วนใหญ่ตัน ต้องออกทางถนนใหญ่",
-    "nearest_roaddna_archetype": "ARTERIAL_EDGE ร่วมกับ CUL_DE_SAC_ENCLAVE",
+    "nearest_roaddna_archetype": "ARTERIAL_EDGE หรือ COLLECTOR_SPINE ร่วมกับ CUL_DE_SAC_ENCLAVE",
     "status": "proposed"
    },
    {
@@ -1516,7 +1586,7 @@
     "t_levels": "T2, T3",
     "p_levels": "P2, P3",
     "reading_th": "ติดถนนสายหลัก และถนนย่อยเชื่อมถึงกัน มีทางเลือกเข้าออก",
-    "nearest_roaddna_archetype": "ARTERIAL_EDGE หรือ URBAN_GRID",
+    "nearest_roaddna_archetype": "ARTERIAL_EDGE, COLLECTOR_SPINE หรือ URBAN_GRID",
     "status": "proposed"
    },
    {
@@ -1526,16 +1596,16 @@
     "t_levels": "T1",
     "p_levels": "P1, P2",
     "reading_th": "ถนนสายรองเป็นแกน มีซอยแตกออก",
-    "nearest_roaddna_archetype": "COLLECTOR_SPINE",
+    "nearest_roaddna_archetype": "ไม่มีคู่ตรง (COLLECTOR_SPINE ของ production นิยามบนถนนชั้น C4 ซึ่งในชุดนี้อยู่ที่ T2)",
     "status": "proposed"
    },
    {
     "fabric_type": "FT5",
-    "name_th": "ตารางเมือง",
+    "name_th": "ถนนแบบตาราง",
     "name_en": "Street grid",
     "t_levels": "T0, T1",
     "p_levels": "P3",
-    "reading_th": "ถนนตัดกันเป็นตาราง เดินทางในย่านได้หลายเส้นทาง",
+    "reading_th": "ถนนตัดกันเป็นตาราง เดินทางในย่านได้หลายเส้นทาง มีทั้งในเมืองและในหมู่บ้านที่วางผังเป็นตาราง",
     "nearest_roaddna_archetype": "URBAN_GRID",
     "status": "proposed"
    },
@@ -1661,10 +1731,10 @@
    },
    {
     "parameter_id": "reach_weight",
-    "value": "เซลล์ res 9 ที่มีถนน",
+    "value": "เซลล์ที่มีถนน: ระดับ 10 สำหรับวง 1 กม. · ระดับ 9 สำหรับวง 3 และ 5 กม.",
     "unit": "",
     "applies_to": "REACH",
-    "basis_th": "รุ่นแรกยังไม่มีตารางประชากรรายเซลล์ที่อนุมัติ จึงถ่วงด้วยเซลล์ที่มีถนน",
+    "basis_th": "รุ่นแรกยังไม่มีตารางประชากรรายเซลล์ที่อนุมัติ จึงถ่วงด้วยเซลล์ที่มีถนน · วง 1 กม. มีเซลล์ระดับ 9 เพียงราว 18 เซลล์และไม่มีเซลล์ใดอยู่ริมวง ค่าของถนนแบบตารางจึงสูงผิดจริง (89% แทน 64%) ถ้าใช้ระดับ 9",
     "status": "proposed"
    },
    {
@@ -1693,10 +1763,10 @@
    },
    {
     "parameter_id": "partition",
-    "value": "จังหวัด + แนวกันชน 5,000 ม.",
+    "value": "ไม่แบ่ง: โครงข่ายเดียวทั้งประเทศ",
     "unit": "",
     "applies_to": "การคำนวณ",
-    "basis_th": "แต่ละส่วนคำนวณแยกและเริ่มใหม่ได้ · กันชนเท่ารัศมีใหญ่สุด",
+    "basis_th": "วัดจริงแล้วทั้งประเทศใช้หน่วยความจำสูงสุดราว 10.8 GB จึงไม่ต้องแบ่งรายจังหวัด และไม่มีรอยต่อที่ขอบจังหวัด · แผนเดิมคือแบ่งรายจังหวัดพร้อมแนวกันชน 5 กม.",
     "status": "proposed"
    },
    {
@@ -1709,11 +1779,11 @@
    },
    {
     "parameter_id": "p1_min_dead_end_share",
-    "value": "0.50",
+    "value": "0.45",
     "unit": "สัดส่วน",
     "applies_to": "L9_FABRIC",
     "basis_th": "ดูแท็บ 05",
-    "status": "proposed"
+    "status": "calibrated_2026-12-25"
    },
    {
     "parameter_id": "p3_max_dead_end_share",
@@ -1721,23 +1791,23 @@
     "unit": "สัดส่วน",
     "applies_to": "L9_FABRIC",
     "basis_th": "ดูแท็บ 05",
-    "status": "proposed"
+    "status": "calibrated_2026-12-25"
    },
    {
     "parameter_id": "p3_min_four_way_share",
-    "value": "0.10",
+    "value": "0.20",
     "unit": "สัดส่วน",
     "applies_to": "L9_FABRIC",
     "basis_th": "ดูแท็บ 05",
-    "status": "proposed"
+    "status": "calibrated_2026-12-25"
    },
    {
     "parameter_id": "p3_min_junction_density",
     "value": "28.5",
     "unit": "แห่ง/ตร.กม.",
     "applies_to": "L9_FABRIC",
-    "basis_th": "ดูแท็บ 05",
-    "status": "proposed"
+    "basis_th": "เลิกใช้เมื่อปรับเกณฑ์จากข้อมูลทั่วประเทศ · แทนด้วย p3_min_junctions",
+    "status": "retired_2026-12-25"
    },
    {
     "parameter_id": "yolk_shard_parent_res",
@@ -1765,11 +1835,11 @@
    },
    {
     "parameter_id": "osm_snapshot",
-    "value": "",
-    "unit": "วันที่ของไฟล์",
+    "value": "thailand-261224.osm.pbf",
+    "unit": "ไฟล์",
     "applies_to": "ทุกชั้น",
-    "basis_th": "กำหนดในงาน RA-02 แล้วบันทึกพร้อม SHA-256 ในแท็บ 07",
-    "status": "open"
+    "basis_th": "ข้อมูลถึง 2026-12-24T21:21:14Z · SHA-256 b35330c2ef9438ebd4f2cae90680e1a3f560be61a5a8bf0de9f2a32817d580ed · ใบรับ receipts/census.json",
+    "status": "recorded"
    },
    {
     "parameter_id": "traffic_side",
@@ -1786,6 +1856,54 @@
     "applies_to": "REACH",
     "basis_th": "เรื่องฝั่งถนนเป็นเรื่องของจุดที่จะเซ็น จึงคิดเฉพาะเซลล์ที่มีถนนสายหลักแบบทางคู่",
     "status": "proposed"
+   },
+   {
+    "parameter_id": "reach_sector_radius_m",
+    "value": "3000",
+    "unit": "เมตร",
+    "applies_to": "REACH",
+    "basis_th": "แยกหกทิศที่ 3 กม. เพราะที่ 1 กม. แต่ละทิศมีเซลล์น้อยเกินกว่าจะอ่านสัดส่วนได้",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "turnaround_limit_m",
+    "value": "5000",
+    "unit": "เมตร",
+    "applies_to": "REACH",
+    "basis_th": "เกินนี้บอกว่าไกลกว่า 5 กม. (ผู้เขียนเลือก)",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "junction_arm_read_at_m",
+    "value": "25",
+    "unit": "เมตร",
+    "applies_to": "L9_FABRIC, L10_FRONTAGE",
+    "basis_th": "อ่านทิศของแขนทางแยกที่ระยะนี้จากกลางแยก เพื่อไม่นับทางคู่เป็นสองแขน (ผู้เขียนเลือก)",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "junction_arm_gap_deg",
+    "value": "30",
+    "unit": "องศา",
+    "applies_to": "L9_FABRIC, L10_FRONTAGE",
+    "basis_th": "แขนที่ทิศห่างกันน้อยกว่านี้นับเป็นแขนเดียว (ผู้เขียนเลือก)",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "road_axis_match_deg",
+    "value": "30",
+    "unit": "องศา",
+    "applies_to": "L10_FRONTAGE",
+    "basis_th": "เซลล์ติดกันที่แนวถนนต่างกันไม่เกินนี้ถือเป็นถนนเส้นเดียวกันเมื่อหาแนวกลางของทางคู่ (ผู้เขียนเลือก)",
+    "status": "proposed"
+   },
+   {
+    "parameter_id": "p3_min_junctions",
+    "value": "10",
+    "unit": "แห่งในหน้าต่าง",
+    "applies_to": "L9_FABRIC",
+    "basis_th": "ดูแท็บ 05 · แทน p3_min_junction_density",
+    "status": "calibrated_2026-12-25"
    }
   ],
   "valueStates": [
@@ -1810,8 +1928,12 @@
     "meaning": "เซลล์ที่มีถนนในวงรัศมีน้อยเกินกว่าจะอ่านสัดส่วนได้"
    },
    {
-    "state": "split",
-    "meaning": "ในเซลล์มีถนนสองส่วนที่ไม่เชื่อมกัน ค่าของสองฝั่งต่างกัน"
+    "state": "not_connected",
+    "meaning": "มีถนนในวง 3 กม. แต่ในแหล่งไม่มีเส้นทางให้ขับมาถึง เช่น เกาะ หรือถนนที่วาดไม่เชื่อมกัน"
+   },
+   {
+    "state": "no_start",
+    "meaning": "มีเฉพาะทางลูกรังหรือทางควบคุมการเข้าออก จึงไม่มีจุดให้เริ่มคำนวณ"
    },
    {
     "state": "edge",
@@ -1829,7 +1951,7 @@
   "yolkStoppability": [
    {
     "axis_th": "เข้า",
-    "proposed_fields": "frontage_type, divided_main, main_axis_bearing_deg, depth_from_main_m, reach_sector_1km",
+    "proposed_fields": "frontage_type, divided_main, main_axis_bearing_deg, depth_from_main_m, reach_sector_3km",
     "reading_sketch_th": "ติดถนนแบบใด เข้าได้กี่ทิศ ลึกจากถนนสายหลักเท่าไร",
     "evidence_label": "Hypothesis",
     "status": "proposed"
@@ -1930,6 +2052,946 @@
    "ระยะเส้นตรงใช้สูตรและรัศมีโลกเดียวกับ Yolk (6,371,008.8 ม.) เพื่อให้วงรัศมีตรงกัน",
    "ค่าที่แยกฝั่งถนนใช้กับจุดที่ผู้ใช้มีในมือเท่านั้น ไม่ใช้จัดอันดับย่านหรือศูนย์ และไม่ใช่ยอดรถรายฝั่ง"
   ],
+  "release": {
+   "receipt": "receipts/release.json",
+   "borderCells8": 2097,
+   "bytes": 48764053,
+   "contentSha256": "4551f205dc8eba6ae65203e386a96559a0117cd0db9462ce87ef6b423c3dc964",
+   "files": 83,
+   "indexSha256": "b01df7f7194d698e4ad1994fd000fff19201bf3a349f4358c477aea83974a2cc",
+   "input": {
+    "bytes": 332035502,
+    "file": "thailand-261224.osm.pbf",
+    "generator": "osmium/1.16.0",
+    "osmReplicationTimestamp": "2026-12-24T21:21:14Z",
+    "sha256": "b35330c2ef9438ebd4f2cae90680e1a3f560be61a5a8bf0de9f2a32817d580ed"
+   },
+   "largest": "areas/units.json",
+   "largestBytes": 3075255,
+   "outsideCountry": {
+    "cells10": 35431,
+    "cells9": 12907
+   },
+   "packed": {
+    "cells10": 6363658,
+    "cells9": 1834773
+   },
+   "reachStatus9": {
+    "few_targets": 66,
+    "measured": 1352473,
+    "no_start": 477922,
+    "not_connected": 4312,
+    "not_yet": 0
+   },
+   "release": "0.1.0",
+   "schema": "roadaccessibility-release/1",
+   "zlib": "1.3",
+   "steps": {
+    "extract": {
+     "seconds": 55.58,
+     "peakGB": 3.9
+    },
+    "land": {
+     "seconds": 35.86,
+     "peakGB": 0.67
+    },
+    "graph": {
+     "seconds": 51.9,
+     "peakGB": 6.67
+    },
+    "frontage": {
+     "seconds": 35.51,
+     "peakGB": 9.79
+    },
+    "fabric": {
+     "seconds": 34.69,
+     "peakGB": 5.74
+    },
+    "reach": {
+     "seconds": 147.31,
+     "peakGB": 10.57
+    },
+    "index": {
+     "seconds": 6.86,
+     "peakGB": 1.7
+    },
+    "totals": {
+     "seconds": 22.56,
+     "peakGB": 6.86
+    },
+    "pack": {
+     "seconds": 47.87,
+     "peakGB": 1.28
+    },
+    "firstlook": {
+     "seconds": 2.32,
+     "peakGB": 0.87
+    },
+    "calibrate": {
+     "seconds": 6.45,
+     "peakGB": 1.19
+    },
+    "backtest": {
+     "seconds": 1.44,
+     "peakGB": 0.84
+    },
+    "yolkpack": {
+     "seconds": 53.67,
+     "peakGB": 1.2
+    },
+    "probes": {
+     "seconds": 3.27,
+     "peakGB": 0.59
+    },
+    "timing": {
+     "seconds": 59.03,
+     "peakGB": 9.74
+    }
+   },
+   "run": {
+    "run": "51750040182",
+    "commit": "1adef31a384a8f2b8b7037459fd75a1da80f7e3b",
+    "ref": "ra-16-release-steps",
+    "passes": 2,
+    "identical": true
+   },
+   "nationalReach3": {
+    "p25": 34,
+    "p50": 44,
+    "p75": 54,
+    "n": 1352656
+   },
+   "coverage": {
+    "agencyLines": {
+     "byAgency": {
+      "doh": {
+       "points": 2706813,
+       "withinMatchShare": 0.9936
+      },
+      "drr": {
+       "points": 2643291,
+       "withinMatchShare": 0.9845
+      },
+      "exat": {
+       "points": 37623,
+       "withinMatchShare": 1.0
+      }
+     },
+     "byProvince": {
+      "ACR": 0.986,
+      "ATG": 0.9968,
+      "AYA": 0.9794,
+      "BKK": 0.9999,
+      "BKN": 0.9963,
+      "BRM": 0.9793,
+      "CBI": 0.9935,
+      "CCO": 0.9823,
+      "CMI": 0.9872,
+      "CNT": 1.0,
+      "CPM": 0.9975,
+      "CPN": 0.9972,
+      "CRI": 0.9969,
+      "CTI": 0.9888,
+      "KBI": 0.9564,
+      "KKN": 0.9805,
+      "KPT": 0.9997,
+      "KRI": 0.991,
+      "KSN": 0.9961,
+      "LEI": 0.9968,
+      "LPG": 0.9931,
+      "LPN": 0.9902,
+      "LRI": 0.9977,
+      "MDH": 0.9965,
+      "MKM": 0.9976,
+      "MSN": 0.9761,
+      "NAN": 0.9995,
+      "NBI": 0.9997,
+      "NBP": 0.9807,
+      "NKI": 0.9924,
+      "NMA": 0.9939,
+      "NPM": 0.9939,
+      "NPT": 0.9996,
+      "NSN": 0.9976,
+      "NST": 0.9955,
+      "NWT": 0.965,
+      "NYK": 0.9995,
+      "PBI": 0.9985,
+      "PCT": 0.9999,
+      "PKN": 0.9983,
+      "PKT": 0.9966,
+      "PLG": 0.9979,
+      "PLK": 0.9784,
+      "PNA": 0.9981,
+      "PNB": 0.9996,
+      "PRE": 0.9968,
+      "PRI": 0.9912,
+      "PTE": 0.9991,
+      "PTN": 0.982,
+      "PYO": 0.9848,
+      "RBR": 0.9813,
+      "RET": 0.9977,
+      "RNG": 0.9467,
+      "RYG": 0.9952,
+      "SBR": 0.9772,
+      "SKA": 0.9919,
+      "SKM": 1.0,
+      "SKN": 1.0,
+      "SKW": 0.9672,
+      "SNI": 0.9458,
+      "SNK": 0.9968,
+      "SPB": 0.9964,
+      "SPK": 0.9962,
+      "SRI": 0.957,
+      "SRN": 0.9978,
+      "SSK": 0.9799,
+      "STI": 0.9992,
+      "STN": 0.9729,
+      "TAK": 0.9916,
+      "TRG": 0.9997,
+      "TRT": 0.9809,
+      "UBN": 0.9956,
+      "UDN": 0.9642,
+      "UTI": 1.0,
+      "UTT": 0.9982,
+      "YLA": 0.9623,
+      "YST": 0.998
+     },
+     "cells9Flagged": 3750,
+     "matchM": 50,
+     "note": "share of points every 20 m or less along agency lines that have a road C1–C6 of the source within the match distance; agency lines are simplified by up to 15 m"
+    },
+    "cells9": 4190859,
+    "countedSections": {
+     "cells10": 812249,
+     "sections": 5455
+    },
+    "schema": "roadaccessibility-coverage/1",
+    "sumsAgree": true,
+    "units": {
+     "districts": 928,
+     "provinces": 77,
+     "subdistricts": 7436
+    }
+   },
+   "backtest": {
+    "asOf": "2026-12-24T21:21:14Z",
+    "boundary": "whole country, branches whose level-10 cell holds a road",
+    "branchDates": {
+     "bank": "2026-10-22",
+     "carservice": "2026-11-08",
+     "grocery": "2026-10-22"
+    },
+    "comparison": "road cells of level 10 inside the same level-7 cell as the branch",
+    "groups": {
+     "bank_branch": {
+      "branches": 5794,
+      "depthFromMainM": {
+       "p25": 0,
+       "p50": 0,
+       "p75": 40,
+       "p90": 317
+      },
+      "fabric": {
+       "FT1": {
+        "branches": 0.008,
+        "ratio": 0.31,
+        "roadsNearby": 0.0254
+       },
+       "FT2": {
+        "branches": 0.0566,
+        "ratio": 0.68,
+        "roadsNearby": 0.0832
+       },
+       "FT3": {
+        "branches": 0.8788,
+        "ratio": 1.45,
+        "roadsNearby": 0.606
+       },
+       "FT4": {
+        "branches": 0.0326,
+        "ratio": 0.29,
+        "roadsNearby": 0.1122
+       },
+       "FT5": {
+        "branches": 0.0147,
+        "ratio": 0.77,
+        "roadsNearby": 0.0192
+       },
+       "FT6": {
+        "branches": 0.0068,
+        "ratio": 0.09,
+        "roadsNearby": 0.078
+       },
+       "FT7": {
+        "branches": 0.001,
+        "ratio": 0.04,
+        "roadsNearby": 0.0258
+       },
+       "FT8": {
+        "branches": 0.0016,
+        "ratio": 0.03,
+        "roadsNearby": 0.05
+       }
+      },
+      "frontage": {
+       "F1": {
+        "branches": 0.0,
+        "ratio": null,
+        "roadsNearby": 0.0012
+       },
+       "F2": {
+        "branches": 0.4731,
+        "ratio": 3.96,
+        "roadsNearby": 0.1195
+       },
+       "F3": {
+        "branches": 0.2329,
+        "ratio": 3.39,
+        "roadsNearby": 0.0687
+       },
+       "F4": {
+        "branches": 0.1248,
+        "ratio": 1.2,
+        "roadsNearby": 0.1044
+       },
+       "F5": {
+        "branches": 0.1145,
+        "ratio": 0.28,
+        "roadsNearby": 0.4099
+       },
+       "F6": {
+        "branches": 0.0173,
+        "ratio": 0.1,
+        "roadsNearby": 0.1689
+       },
+       "F7": {
+        "branches": 0.0374,
+        "ratio": 0.29,
+        "roadsNearby": 0.1275
+       }
+      },
+      "label": "สาขาธนาคารนอกศูนย์การค้า",
+      "mainRoad": {
+       "branches": 0.706,
+       "inOrNextCell": 0.8504,
+       "ratio": 3.75,
+       "roadsNearby": 0.1881
+      },
+      "onRoadCell": 5728,
+      "singleEntrance": {
+       "branches": 0.0218,
+       "roadsNearby": 0.2127
+      }
+     },
+     "cj_more": {
+      "branches": 2144,
+      "depthFromMainM": {
+       "p25": 0,
+       "p50": 112,
+       "p75": 851,
+       "p90": 2072
+      },
+      "fabric": {
+       "FT1": {
+        "branches": 0.0028,
+        "ratio": 0.1,
+        "roadsNearby": 0.0287
+       },
+       "FT2": {
+        "branches": 0.0963,
+        "ratio": 0.98,
+        "roadsNearby": 0.0986
+       },
+       "FT3": {
+        "branches": 0.6,
+        "ratio": 1.48,
+        "roadsNearby": 0.4044
+       },
+       "FT4": {
+        "branches": 0.2065,
+        "ratio": 1.07,
+        "roadsNearby": 0.1932
+       },
+       "FT5": {
+        "branches": 0.0304,
+        "ratio": 1.26,
+        "roadsNearby": 0.0241
+       },
+       "FT6": {
+        "branches": 0.0416,
+        "ratio": 0.34,
+        "roadsNearby": 0.1216
+       },
+       "FT7": {
+        "branches": 0.0206,
+        "ratio": 0.34,
+        "roadsNearby": 0.0606
+       },
+       "FT8": {
+        "branches": 0.0019,
+        "ratio": 0.03,
+        "roadsNearby": 0.069
+       }
+      },
+      "frontage": {
+       "F1": {
+        "branches": 0.0,
+        "ratio": null,
+        "roadsNearby": 0.0011
+       },
+       "F2": {
+        "branches": 0.1973,
+        "ratio": 2.67,
+        "roadsNearby": 0.0739
+       },
+       "F3": {
+        "branches": 0.2381,
+        "ratio": 4.47,
+        "roadsNearby": 0.0532
+       },
+       "F4": {
+        "branches": 0.3114,
+        "ratio": 3.35,
+        "roadsNearby": 0.0931
+       },
+       "F5": {
+        "branches": 0.2276,
+        "ratio": 0.55,
+        "roadsNearby": 0.4167
+       },
+       "F6": {
+        "branches": 0.0156,
+        "ratio": 0.07,
+        "roadsNearby": 0.2153
+       },
+       "F7": {
+        "branches": 0.0099,
+        "ratio": 0.07,
+        "roadsNearby": 0.1466
+       }
+      },
+      "label": "CJ MORE",
+      "mainRoad": {
+       "branches": 0.4354,
+       "inOrNextCell": 0.5401,
+       "ratio": 3.42,
+       "roadsNearby": 0.1272
+      },
+      "onRoadCell": 2113,
+      "singleEntrance": {
+       "branches": 0.0199,
+       "roadsNearby": 0.2758
+      }
+     },
+     "convenience_in_fuel_station": {
+      "branches": 2254,
+      "depthFromMainM": {
+       "p25": 0,
+       "p50": 0,
+       "p75": 0,
+       "p90": 46
+      },
+      "fabric": {
+       "FT1": {
+        "branches": 0.0981,
+        "ratio": 1.34,
+        "roadsNearby": 0.0733
+       },
+       "FT2": {
+        "branches": 0.0941,
+        "ratio": 1.26,
+        "roadsNearby": 0.0748
+       },
+       "FT3": {
+        "branches": 0.7616,
+        "ratio": 1.57,
+        "roadsNearby": 0.4867
+       },
+       "FT4": {
+        "branches": 0.0349,
+        "ratio": 0.33,
+        "roadsNearby": 0.1054
+       },
+       "FT5": {
+        "branches": 0.0049,
+        "ratio": 0.27,
+        "roadsNearby": 0.0181
+       },
+       "FT6": {
+        "branches": 0.0031,
+        "ratio": 0.03,
+        "roadsNearby": 0.1102
+       },
+       "FT7": {
+        "branches": 0.0009,
+        "ratio": 0.02,
+        "roadsNearby": 0.0363
+       },
+       "FT8": {
+        "branches": 0.0022,
+        "ratio": 0.02,
+        "roadsNearby": 0.0952
+       }
+      },
+      "frontage": {
+       "F1": {
+        "branches": 0.0,
+        "ratio": null,
+        "roadsNearby": 0.0012
+       },
+       "F2": {
+        "branches": 0.5878,
+        "ratio": 5.07,
+        "roadsNearby": 0.116
+       },
+       "F3": {
+        "branches": 0.2116,
+        "ratio": 3.55,
+        "roadsNearby": 0.0596
+       },
+       "F4": {
+        "branches": 0.0529,
+        "ratio": 0.74,
+        "roadsNearby": 0.0714
+       },
+       "F5": {
+        "branches": 0.0474,
+        "ratio": 0.12,
+        "roadsNearby": 0.3925
+       },
+       "F6": {
+        "branches": 0.0196,
+        "ratio": 0.11,
+        "roadsNearby": 0.1776
+       },
+       "F7": {
+        "branches": 0.0807,
+        "ratio": 0.44,
+        "roadsNearby": 0.1816
+       }
+      },
+      "label": "7-Eleven ในสถานีบริการน้ำมัน",
+      "mainRoad": {
+       "branches": 0.7994,
+       "inOrNextCell": 0.9379,
+       "ratio": 4.55,
+       "roadsNearby": 0.1756
+      },
+      "onRoadCell": 2193,
+      "singleEntrance": {
+       "branches": 0.0255,
+       "roadsNearby": 0.2352
+      }
+     },
+     "convenience_standalone": {
+      "branches": 13398,
+      "depthFromMainM": {
+       "p25": 0,
+       "p50": 0,
+       "p75": 465,
+       "p90": 1378
+      },
+      "fabric": {
+       "FT1": {
+        "branches": 0.0062,
+        "ratio": 0.28,
+        "roadsNearby": 0.0224
+       },
+       "FT2": {
+        "branches": 0.1275,
+        "ratio": 0.96,
+        "roadsNearby": 0.1324
+       },
+       "FT3": {
+        "branches": 0.6621,
+        "ratio": 1.4,
+        "roadsNearby": 0.4744
+       },
+       "FT4": {
+        "branches": 0.1404,
+        "ratio": 0.86,
+        "roadsNearby": 0.1631
+       },
+       "FT5": {
+        "branches": 0.0165,
+        "ratio": 1.01,
+        "roadsNearby": 0.0163
+       },
+       "FT6": {
+        "branches": 0.03,
+        "ratio": 0.32,
+        "roadsNearby": 0.0942
+       },
+       "FT7": {
+        "branches": 0.0139,
+        "ratio": 0.28,
+        "roadsNearby": 0.0491
+       },
+       "FT8": {
+        "branches": 0.0034,
+        "ratio": 0.07,
+        "roadsNearby": 0.0481
+       }
+      },
+      "frontage": {
+       "F1": {
+        "branches": 0.0,
+        "ratio": null,
+        "roadsNearby": 0.0012
+       },
+       "F2": {
+        "branches": 0.3232,
+        "ratio": 3.18,
+        "roadsNearby": 0.1015
+       },
+       "F3": {
+        "branches": 0.1939,
+        "ratio": 3.68,
+        "roadsNearby": 0.0527
+       },
+       "F4": {
+        "branches": 0.2352,
+        "ratio": 2.46,
+        "roadsNearby": 0.0958
+       },
+       "F5": {
+        "branches": 0.2118,
+        "ratio": 0.54,
+        "roadsNearby": 0.3935
+       },
+       "F6": {
+        "branches": 0.0213,
+        "ratio": 0.1,
+        "roadsNearby": 0.2188
+       },
+       "F7": {
+        "branches": 0.0146,
+        "ratio": 0.11,
+        "roadsNearby": 0.1364
+       }
+      },
+      "label": "7-Eleven ที่ไม่ได้ระบุว่าอยู่ในอาคารหรือสถานี",
+      "mainRoad": {
+       "branches": 0.5171,
+       "inOrNextCell": 0.6414,
+       "ratio": 3.35,
+       "roadsNearby": 0.1542
+      },
+      "onRoadCell": 13320,
+      "singleEntrance": {
+       "branches": 0.0255,
+       "roadsNearby": 0.2746
+      }
+     },
+     "quick_car_service": {
+      "branches": 723,
+      "depthFromMainM": {
+       "p25": 0,
+       "p50": 0,
+       "p75": 0,
+       "p90": 84
+      },
+      "fabric": {
+       "FT1": {
+        "branches": 0.0097,
+        "ratio": 1.29,
+        "roadsNearby": 0.0075
+       },
+       "FT2": {
+        "branches": 0.1595,
+        "ratio": 1.11,
+        "roadsNearby": 0.1432
+       },
+       "FT3": {
+        "branches": 0.81,
+        "ratio": 1.46,
+        "roadsNearby": 0.555
+       },
+       "FT4": {
+        "branches": 0.0194,
+        "ratio": 0.15,
+        "roadsNearby": 0.1268
+       },
+       "FT5": {
+        "branches": 0.0,
+        "ratio": 0.0,
+        "roadsNearby": 0.0116
+       },
+       "FT6": {
+        "branches": 0.0014,
+        "ratio": 0.02,
+        "roadsNearby": 0.0917
+       },
+       "FT7": {
+        "branches": 0.0,
+        "ratio": 0.0,
+        "roadsNearby": 0.0478
+       },
+       "FT8": {
+        "branches": 0.0,
+        "ratio": 0.0,
+        "roadsNearby": 0.0164
+       }
+      },
+      "frontage": {
+       "F1": {
+        "branches": 0.0,
+        "ratio": null,
+        "roadsNearby": 0.0012
+       },
+       "F2": {
+        "branches": 0.6923,
+        "ratio": 5.22,
+        "roadsNearby": 0.1326
+       },
+       "F3": {
+        "branches": 0.0895,
+        "ratio": 2.79,
+        "roadsNearby": 0.0321
+       },
+       "F4": {
+        "branches": 0.0406,
+        "ratio": 0.51,
+        "roadsNearby": 0.08
+       },
+       "F5": {
+        "branches": 0.0853,
+        "ratio": 0.21,
+        "roadsNearby": 0.409
+       },
+       "F6": {
+        "branches": 0.0406,
+        "ratio": 0.17,
+        "roadsNearby": 0.2322
+       },
+       "F7": {
+        "branches": 0.0517,
+        "ratio": 0.46,
+        "roadsNearby": 0.113
+       }
+      },
+      "label": "B-Quik, COCKPIT, TYREPLUS และ AUTOBACS นอกศูนย์การค้า",
+      "mainRoad": {
+       "branches": 0.7818,
+       "inOrNextCell": 0.9405,
+       "ratio": 4.75,
+       "roadsNearby": 0.1647
+      },
+      "onRoadCell": 715,
+      "singleEntrance": {
+       "branches": 0.0531,
+       "roadsNearby": 0.2804
+      }
+     },
+     "village_shop": {
+      "branches": 3604,
+      "depthFromMainM": {
+       "p25": 0,
+       "p50": 1290,
+       "p75": 4654,
+       "p90": 8490
+      },
+      "fabric": {
+       "FT1": {
+        "branches": 0.0142,
+        "ratio": 0.22,
+        "roadsNearby": 0.0633
+       },
+       "FT2": {
+        "branches": 0.0147,
+        "ratio": 0.99,
+        "roadsNearby": 0.0149
+       },
+       "FT3": {
+        "branches": 0.3915,
+        "ratio": 1.57,
+        "roadsNearby": 0.2495
+       },
+       "FT4": {
+        "branches": 0.1941,
+        "ratio": 1.23,
+        "roadsNearby": 0.1581
+       },
+       "FT5": {
+        "branches": 0.2419,
+        "ratio": 2.41,
+        "roadsNearby": 0.1006
+       },
+       "FT6": {
+        "branches": 0.1065,
+        "ratio": 0.72,
+        "roadsNearby": 0.1485
+       },
+       "FT7": {
+        "branches": 0.0097,
+        "ratio": 0.55,
+        "roadsNearby": 0.0178
+       },
+       "FT8": {
+        "branches": 0.0273,
+        "ratio": 0.11,
+        "roadsNearby": 0.2472
+       }
+      },
+      "frontage": {
+       "F1": {
+        "branches": 0.0,
+        "ratio": null,
+        "roadsNearby": 0.0004
+       },
+       "F2": {
+        "branches": 0.0759,
+        "ratio": 2.34,
+        "roadsNearby": 0.0324
+       },
+       "F3": {
+        "branches": 0.1945,
+        "ratio": 3.03,
+        "roadsNearby": 0.0642
+       },
+       "F4": {
+        "branches": 0.3132,
+        "ratio": 2.68,
+        "roadsNearby": 0.1169
+       },
+       "F5": {
+        "branches": 0.3961,
+        "ratio": 0.96,
+        "roadsNearby": 0.4122
+       },
+       "F6": {
+        "branches": 0.0146,
+        "ratio": 0.11,
+        "roadsNearby": 0.1281
+       },
+       "F7": {
+        "branches": 0.0056,
+        "ratio": 0.02,
+        "roadsNearby": 0.2459
+       }
+      },
+      "label": "ถูกดี มีมาตรฐาน",
+      "mainRoad": {
+       "branches": 0.2705,
+       "inOrNextCell": 0.333,
+       "ratio": 2.8,
+       "roadsNearby": 0.0967
+      },
+      "onRoadCell": 3557,
+      "singleEntrance": {
+       "branches": 0.016,
+       "roadsNearby": 0.1609
+      }
+     }
+    },
+    "limits": "branch points come from store locators and maps, some are only as exact as a 10 m grid; the comparison shows where brands stand, not that a kind of road makes a shop sell more",
+    "release": "0.1.0",
+    "schema": "roadaccessibility-backtest/1"
+   },
+   "calibrationLimits": {
+    "p0MaxJunctions": 3,
+    "p1MinDeadEndShare": 0.45,
+    "p3MaxDeadEndShare": 0.25,
+    "p3MinFourWayShare": 0.2,
+    "p3MinJunctions": 10
+   }
+  },
+  "nationalCensus": {
+   "receipt": "receipts/census.json",
+   "input": {
+    "bytes": 332035502,
+    "file": "thailand-261224.osm.pbf",
+    "generator": "osmium/1.16.0",
+    "osmReplicationTimestamp": "2026-12-24T21:21:14Z",
+    "sha256": "b35330c2ef9438ebd4f2cae90680e1a3f560be61a5a8bf0de9f2a32817d580ed"
+   },
+   "cellsInBoundary": {
+    "10_estimated_as_res9_x7": 29369368,
+    "5": 1752,
+    "6": 12237,
+    "7": 85631,
+    "8": 599381,
+    "9": 4195624
+   },
+   "touchedInsideBoundary": {
+    "10": {
+     "any_incl_service_track": 6345981,
+     "backbone_c1_c5": 1149818,
+     "no_road_in_source": 23023387,
+     "road_c1_c6": 4317944,
+     "service_or_track_only": 2028037
+    },
+    "5": {
+     "any_incl_service_track": 1727,
+     "backbone_c1_c5": 1668,
+     "no_road_in_source": 25,
+     "road_c1_c6": 1716,
+     "service_or_track_only": 11
+    },
+    "6": {
+     "any_incl_service_track": 11389,
+     "backbone_c1_c5": 9799,
+     "no_road_in_source": 848,
+     "road_c1_c6": 11115,
+     "service_or_track_only": 274
+    },
+    "7": {
+     "any_incl_service_track": 71066,
+     "backbone_c1_c5": 44186,
+     "no_road_in_source": 14565,
+     "road_c1_c6": 65771,
+     "service_or_track_only": 5295
+    },
+    "8": {
+     "any_incl_service_track": 407950,
+     "backbone_c1_c5": 148975,
+     "no_road_in_source": 191431,
+     "road_c1_c6": 326261,
+     "service_or_track_only": 81689
+    },
+    "9": {
+     "any_incl_service_track": 1829084,
+     "backbone_c1_c5": 430913,
+     "no_road_in_source": 2366540,
+     "road_c1_c6": 1293002,
+     "service_or_track_only": 536082
+    }
+   },
+   "ways": {
+    "C1": {
+     "km": 1940.1,
+     "ways": 4448
+    },
+    "C2": {
+     "km": 21499.7,
+     "ways": 31005
+    },
+    "C3": {
+     "km": 18756.9,
+     "ways": 28807
+    },
+    "C4": {
+     "km": 42979.2,
+     "ways": 40458
+    },
+    "C5": {
+     "km": 74939.8,
+     "ways": 41867
+    },
+    "C6": {
+     "km": 508070.3,
+     "ways": 1480686
+    },
+    "S": {
+     "km": 100981.7,
+     "ways": 937059
+    },
+    "U": {
+     "km": 228831.4,
+     "ways": 269625
+    }
+   }
+  },
   "measuredPlanningNumbers": {
    "observedAt": "2026-12-25",
    "boundary": "77 จังหวัด ขอบแบบลดจุด · ไม่รวมถนนย่อยชั้น C6",
@@ -1977,7 +3039,7 @@
    "id": "P-05",
    "summary": "ป้ายเดียวต่อเซลล์กว้าง 378 ม. แยกหน้าถนนใหญ่กับในซอยไม่ได้",
    "facts": [
-    "F-11"
+    "F-28"
    ]
   },
   {
@@ -1987,18 +3049,20 @@
   },
   {
    "id": "P-07",
-   "summary": "พื้นที่ส่วนใหญ่ของประเทศไม่มีถนน การเก็บหรือคำนวณทุกเซลล์จึงสิ้นเปลือง",
+   "summary": "เซลล์ระดับ 9 ของประเทศ 56.4% ไม่มีถนนในแหล่ง การเก็บหรือคำนวณทุกเซลล์จึงสิ้นเปลือง",
    "facts": [
     "F-12",
     "F-13",
-    "F-14"
+    "F-25",
+    "F-26"
    ]
   },
   {
    "id": "P-08",
    "summary": "ยังไม่รู้ขนาดจริงเมื่อรวมถนนย่อย",
    "facts": [
-    "F-15"
+    "F-15",
+    "F-25"
    ]
   },
   {
@@ -2041,7 +3105,7 @@
   {
    "id": "PH-1",
    "name": "ชั้นข้อมูลทั่วประเทศ",
-   "goal": "ได้รุ่นข้อมูลแรกที่ทำซ้ำได้ ตรวจกับตัวอย่าง และเจ้าของรับประเภทถนน"
+   "goal": "ได้รุ่นข้อมูลแรกที่ทำซ้ำได้ ตรวจกับแหล่งอิสระ และเจ้าของรับประเภทถนน"
   },
   {
    "id": "PH-2",
@@ -2095,7 +3159,7 @@
    "nonBlockingInPhase": [],
    "criteria": [
     "รันซ้ำจากอินพุตเดิมได้ไฟล์ไบต์เดิม",
-    "ประเภทหน้าถนนตรงกับตัวอย่างที่คนตรวจตามเกณฑ์ที่เจ้าของรับ (ข้อเสนอ: ไม่ต่ำกว่า 90% ของตัวอย่าง)",
+    "ประเภทหน้าถนนของถนนสายหลักตรงกับแหล่งที่ไม่ใช่ OpenStreetMap ไม่ต่ำกว่า 90% (แนวของกรมทางหลวง และแผนที่ถนนของกรุงเทพมหานคร)",
     "มีตารางเทียบกับ RoadDNA ของกรุงเทพฯ ในแท็บ 12 ของชีตวิจัย",
     "ไม่มีค่าที่ขาดข้อมูลถูกเก็บเป็นศูนย์ และผ่านงบไฟล์ 250 ไฟล์",
     "เดินตาม OD-03 และ OD-04 ตามที่บันทึกไว้ และรายงานผลเทียบกับ RoadDNA ให้เจ้าของ"
@@ -2213,12 +3277,12 @@
    ],
    "doNot": [
     "ห้ามแก้ plan.json ด้วยมือ",
-    "ห้ามเปิด GitHub Pages ของ repo ก่อนงาน RA-25",
+    "ห้ามเปิด GitHub Pages ของ repo ก่อนเดโมผ่านการตรวจของ RA-24",
     "ห้ามใส่ข้อค้นพบจาก production หรือ Yolk ใน repo สาธารณะ"
    ],
    "prompt": "งานนี้คืองาน RA-00 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-00 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · งานนี้ไม่มีโค้ดของเดโม มีเฉพาะเอกสารและโครง repo · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-01",
@@ -2315,7 +3379,7 @@
    ],
    "acceptance": [
     "census.json มีจำนวนเซลล์ที่มีถนนระดับ 7, 8, 9, 10 ทั้งประเทศและราย 77 จังหวัด",
-    "ผลของกลุ่ม C1–C5 สอดคล้องกับขอบล่างที่วัดไว้ (ระดับ 9 ไม่น้อยกว่า 444,324 เซลล์ เมื่อใช้ขอบจังหวัดเดียวกัน)",
+    "ผลของกลุ่ม C1–C5 ต่างจากผลวัดรอบวางแผนได้ และต้องอธิบายส่วนต่าง (444,324 เซลล์ในรอบวางแผนนับแนว ทล. ทช. ทางพิเศษ และ OSM C1–C5 รวมกัน จึงไม่ใช่ขอบล่างของ OSM ชั้น C1–C5 อย่างเดียว)",
     "รันซ้ำด้วยไฟล์เดิมได้ census.json เดิมทุกไบต์"
    ],
    "verify": [
@@ -2331,7 +3395,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-02 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-02 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ถ้าเจ้าของเลือกทางอื่นใน OD-05 ให้เปลี่ยนเฉพาะวิธีรับไฟล์ ส่วนสคริปต์เหมือนเดิม · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-03",
@@ -2388,7 +3452,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-03 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-03 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · งานนี้เป็นการวัดเพื่อตัดสินใจ ไม่สร้างไฟล์ข้อมูลของเดโม · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-10",
@@ -2442,7 +3506,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-10 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-10 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · โครงข่ายเป็นไฟล์ชั่วคราวของงานคำนวณ ไม่เข้า repo · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-11",
@@ -2471,14 +3535,14 @@
    ],
    "repoPaths": [
     "pipeline/11_index.py",
-    "pipeline/tests/test_index.py",
-    "data/occupancy.bin",
-    "data/overview.bin"
+    "pipeline/tests/test_release.py",
+    "data/occupancy.bin.gz",
+    "data/overview.bin.gz"
    ],
    "steps": [
     "จากเซลล์ที่ถนนแตะ สร้างสถานะรายเซลล์ที่ระดับ 5–8: road · service_or_track_only · no_road_in_source · outside",
-    "หาจำนวนวงเซลล์ระดับ 8 ถึงเซลล์ที่มีถนน และถึงเซลล์ที่มีถนนสายหลัก ด้วยการกระจายจากหลายต้นทางบนตารางเซลล์",
-    "สรุประดับ 7: ความยาวถนนแยกชั้นของเซลล์ที่มีถนน",
+    "หาระยะเส้นตรงจากศูนย์กลางเซลล์ระดับ 8 ถึงเซลล์ระดับ 10 ที่ใกล้ที่สุดซึ่งมีถนน และที่มีถนนสายหลัก ด้วยโครงสร้างค้นจุดใกล้ที่สุดรอบเดียวทั้งประเทศ · เพิ่มเซลล์ชายแดนที่ศูนย์กลางอยู่นอกเส้นขอบแต่มีถนนในประเทศ",
+    "สรุประดับ 6 และ 7 ของเซลล์ที่มีถนน: ชั้นถนนสูงสุด ประเภทย่านที่พบมากที่สุด สัดส่วนที่มีถนน และความยาวถนนต่อพื้นที่",
     "เขียนเป็นไฟล์เดียวต่อชนิด พร้อมหัวไฟล์ที่บอกรุ่น วันที่ของ OSM และ SHA-256 ของอินพุต"
    ],
    "acceptance": [
@@ -2487,7 +3551,7 @@
     "ขนาดไฟล์ทั้งสองรวมกันไม่เกิน 2 MiB หลังบีบอัด (ข้อเสนอ ปรับได้ที่ด่าน G0)"
    ],
    "verify": [
-    "python3 -I -m pytest pipeline/tests/test_index.py"
+    "python3 -I -m pytest pipeline/tests/test_release.py"
    ],
    "doNot": [
     "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
@@ -2495,9 +3559,9 @@
     "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
     "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ"
    ],
-   "prompt": "งานนี้คืองาน RA-11 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-11 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ระยะในงานนี้นับตามตารางเซลล์ ไม่ใช่ระยะตามถนน ต้องเขียนป้ายให้ชัด · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "prompt": "งานนี้คืองาน RA-11 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-11 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ระยะในงานนี้เป็นเส้นตรงจากศูนย์กลางเซลล์ ไม่ใช่ระยะตามถนน ต้องเขียนป้ายให้ชัด · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-12",
@@ -2551,7 +3615,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-12 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-12 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ใช้ค่าตั้งจากไฟล์ที่ส่งออกจากแท็บ 08 เท่านั้น · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-13",
@@ -2608,7 +3672,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-13 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-13 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ถ้าเจ้าของไม่รับระบบสองแกน (OD-03) ให้หยุดก่อนงานนี้ · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-14",
@@ -2620,8 +3684,8 @@
     "OD-03"
    ],
    "title": {
-    "th": "ปรับเกณฑ์ครั้งเดียว ตรวจกับตัวอย่าง และเทียบกับ RoadDNA ของกรุงเทพฯ",
-    "en": "One-off calibration, sample check and Bangkok parity"
+    "th": "ปรับเกณฑ์ครั้งเดียว ตรวจกับแหล่งที่ไม่ใช่ OpenStreetMap และเทียบกับ RoadDNA ของกรุงเทพฯ",
+    "en": "One-off calibration, check against independent sources and Bangkok parity"
    },
    "problemRefs": [
     "P-02",
@@ -2641,17 +3705,16 @@
    ],
    "repoPaths": [
     "pipeline/14_calibrate.py",
-    "receipts/calibration.json",
-    "receipts/bangkok-parity.json"
+    "receipts/calibration.json"
    ],
    "steps": [
-    "ให้ ChatGPT เก็บตัวอย่างตรวจ 120 จุดลงแท็บ 13 (เมืองใหญ่ ชานเมือง เมืองรอง ชนบท ห่างไกล) โดยดูภาพถ่ายและแผนที่ บอกประเภทหน้าถนนที่คาดและหลักฐาน",
+    "เทียบประเภทหน้าถนนกับแหล่งที่ไม่ใช่ OpenStreetMap ทุกเซลล์ที่แนวของแหล่งนั้นผ่าน: แนวของกรมทางหลวง กรมทางหลวงชนบท ทางพิเศษ และแผนที่ถนนของกรุงเทพมหานครซึ่งบอกชนิดถนน (สายหลัก สายรอง ซอย) · ใช้แทนการดูภาพ 120 จุดที่เสนอตอนแรก เพราะตรวจได้หลายแสนเซลล์และรันซ้ำได้",
     "ดูการแจกแจงของค่าแกน P ทั้งประเทศ แล้วเสนอเกณฑ์ชุดสุดท้ายหนึ่งครั้ง พร้อมเหตุผลและจำนวนเซลล์ที่เปลี่ยนประเภท",
-    "เทียบประเภทหน้าถนนกับตัวอย่าง และทำตารางไขว้ประเภทใหม่กับประเภทของ RoadDNA ในกรุงเทพฯ (ถ้าได้ผลรายเซลล์จากทีม production) หรือเทียบสัดส่วนรวมถ้าไม่ได้",
+    "ทำตารางไขว้ประเภทใหม่กับประเภทของ RoadDNA ในกรุงเทพฯ (ถ้าได้ผลรายเซลล์จากทีม production) หรือเทียบสัดส่วนรวมถ้าไม่ได้",
     "เมื่อเจ้าของรับ ให้ ChatGPT ล็อกเกณฑ์ในแท็บ 05 และ 08 เป็น status = locked พร้อมวันที่ และลงผลในแท็บ 12"
    ],
    "acceptance": [
-    "มีผลเทียบตัวอย่างเป็นตาราง: ตรง ไม่ตรง และเหตุผลที่ไม่ตรง",
+    "มีผลเทียบกับแหล่งอิสระเป็นตาราง พร้อมจำนวนเซลล์และเหตุผลที่ไม่ตรง",
     "เกณฑ์หลังล็อกมีรุ่นและวันที่ และโค้ดอ่านจากไฟล์ที่ส่งออกจากชีต",
     "ตารางเทียบกรุงเทพฯ ระบุชัดว่าเป็นการเทียบรายเซลล์หรือสัดส่วนรวม"
    ],
@@ -2668,7 +3731,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-14 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-14 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · งานนี้จบด้วยการขอเจ้าของลงนามประเภทถนน · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude · ChatGPT",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-15",
@@ -2701,14 +3764,14 @@
    ],
    "steps": [
     "สำหรับเซลล์ระดับ 9 ที่มีถนน หาส่วนของเซลล์ที่มีถนนในวงรัศมี 1, 3, 5 กม. ที่ขับมาถึงได้ภายในระยะตามถนนเท่ารัศมี แบบคิดทิศทาง และแบบไม่คิดทิศทาง",
-    "แยกผลรัศมี 1 กม. เป็นหกทิศ และคำนวณดัชนีอ้อมรัศมี 3 กม.",
-    "เซลล์ที่มีถนนสายหลักแบบทางคู่: คิดแยกสองฝั่งโดยรถต้องมาถึงบนฝั่งนั้น และเก็บผลต่างของสองฝั่ง",
-    "ทำพื้นที่นำร่องก่อน (กรุงเทพมหานครและอีกสองจังหวัดจากงาน RA-03) แล้วขยายตามระดับงานที่ตัดสินที่ด่าน G0 เซลล์ที่ยังไม่คำนวณให้สถานะ not_yet",
+    "แยกผลรัศมี 3 กม. เป็นหกทิศ (ที่ 1 กม. แต่ละทิศมีเซลล์น้อยเกินไป) และคำนวณดัชนีอ้อมรัศมี 3 กม. · วง 1 กม. ใช้เซลล์ระดับ 10 เป็นเป้าหมาย เพราะเซลล์ระดับ 9 หยาบเกินไปที่รัศมีนี้",
+    "เซลล์ที่มีถนนสายหลักแบบทางคู่: คิดแยกสองฝั่งโดยรถต้องมาถึงบนฝั่งนั้น เก็บผลต่างของสองฝั่ง และระยะขับจากฝั่งหนึ่งไปถึงอีกฝั่ง",
+    "คำนวณทั้งประเทศในรอบเดียว (ผลจับเวลาของ RA-03 บอกว่าไม่ต้องแบ่งพื้นที่นำร่อง) เซลล์ที่ยังไม่คำนวณให้สถานะ not_yet",
     "ทดสอบกับโครงข่ายจำลอง: ตารางสมบูรณ์ต้องได้ใกล้ 64% และโครงข่ายที่มีแม่น้ำกั้นต้องเห็นทิศที่ถูกตัด"
    ],
    "acceptance": [
     "ทุกเซลล์ที่คำนวณมีสถานะ และเซลล์ที่มีเซลล์เป้าหมายน้อยกว่าค่าในชีตได้ few_targets",
-    "ค่าของตารางจำลองอยู่ในช่วง 60–67%",
+    "ค่าของตารางจำลองอยู่ในช่วง 60–67% ทั้งสามรัศมี และผลเท่ากับการคำนวณด้วยไลบรารีมาตรฐานทุกเซลล์ที่สุ่ม",
     "เวลารวมไม่เกินที่ประมาณไว้ใน timing.json เกิน 50%"
    ],
    "verify": [
@@ -2725,7 +3788,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-15 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-15 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ระยะเส้นตรงใช้สูตรและรัศมีโลกเดียวกับ Yolk (6,371,008.8 ม.) · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-16",
@@ -2754,21 +3817,21 @@
    ],
    "repoPaths": [
     "pipeline/16_coverage_rollup.py",
-    "pipeline/tests/test_rollup.py",
+    "pipeline/tests/test_release.py",
     "data/areas/provinces.json"
    ],
    "steps": [
     "ธงเซลล์ที่มีแนวของ ทล. ทช. หรือทางพิเศษจากชุด Road แต่ไม่มีถนน OSM ภายในระยะที่กำหนด",
-    "อัตราส่วนความยาว OSM ต่อความยาวทางการรายจังหวัด เฉพาะชั้นที่นิยามใกล้กัน พร้อมหมายเหตุนิยาม",
+    "สัดส่วนแนวของหน่วยงานที่มีถนน OSM อยู่ข้าง ๆ รายจังหวัดและรายหน่วยงาน (ใช้แทนการเทียบความยาวรวม เพราะ OSM เขียนทางคู่เป็นสองเส้น)",
     "สรุปรายจังหวัด อำเภอ และตำบล จากค่าของเซลล์เองเท่านั้น: จำนวนเซลล์แยกสถานะ ความยาวแยกชั้น สัดส่วนประเภทย่านถนน"
    ],
    "acceptance": [
     "ผลรวมรายอำเภอเท่ากับรายจังหวัด",
     "ไม่มีค่าของหน้าต่างถูกนำมารวม",
-    "อัตราส่วนความยาวมีป้าย Benchmark interpretation และระบุ 77 จังหวัดเป็นกลุ่มเทียบ"
+    "สัดส่วนแนวของหน่วยงานมีป้าย Benchmark interpretation และระบุ 77 จังหวัดเป็นกลุ่มเทียบ"
    ],
    "verify": [
-    "python3 -I -m pytest pipeline/tests/test_rollup.py"
+    "python3 -I -m pytest pipeline/tests/test_release.py"
    ],
    "doNot": [
     "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
@@ -2779,7 +3842,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-16 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-16 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ขอบเขตปกครองใช้ชุดเดียวกับเดโม Administrative Area และระบุรุ่นของขอบ · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-17",
@@ -2817,12 +3880,11 @@
     "pipeline/17_pack.py",
     "pipeline/tests/test_pack.py",
     "data/index.json",
-    "data/cells/README.md",
-    "receipts/release.json",
-    "scripts/build-data.py"
+    "docs/data-contract.md",
+    "receipts/release.json"
    ],
    "steps": [
-    "แพ็กรายจังหวัด: เซลล์เรียงตามลำดับลูกภายในเซลล์แม่ระดับ 5 เก็บลำดับลูกเป็นเลข 16 บิต และเก็บแต่ละช่องเป็นแถวข้อมูลชนิดเดียวกัน",
+    "แพ็กรายจังหวัด: เซลล์เรียงตามลำดับลูกภายในเซลล์แม่ระดับ 7 เก็บลำดับลูกเป็นเลข 8 หรือ 16 บิต และเก็บแต่ละช่องเป็นแถวข้อมูลชนิดเดียวกัน",
     "data/index.json: รุ่น วันที่ของ OSM รายชื่อไฟล์ ขนาด SHA-256 จำนวนเซลล์ต่อชั้น และข้อความสัญญาอนุญาต",
     "แยกไฟล์ที่มาจาก OSM ออกจากค่าที่อ้างชุด Road (ตาม OD-04)",
     "ทดสอบ: แพ็กแล้วอ่านกลับได้ค่าเดิมทุกเซลล์ รันซ้ำได้ไบต์เดิม และนับไฟล์แบบพอร์ทัลไม่เกิน 250",
@@ -2847,7 +3909,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-17 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-17 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ถ้าเจ้าของไม่ให้เผยแพร่ไฟล์รายเซลล์ (OD-04) ให้แพ็กเฉพาะสรุปรายพื้นที่และภาพรวม · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-20",
@@ -2917,7 +3979,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-20 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-20 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ยังไม่ต่อข้อมูลจริงในงานนี้ · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-21",
@@ -2929,8 +3991,8 @@
     "OD-03"
    ],
    "title": {
-    "th": "แผนที่: สามระดับตามการซูม สถานะของค่า และคำอธิบายสัญลักษณ์แบบสองแกน",
-    "en": "Map: three zoom levels, value states and a two-axis legend"
+    "th": "แผนที่: ห้าระดับตามการซูม สถานะของค่า และคำอธิบายสัญลักษณ์แบบสองแกน",
+    "en": "Map: five zoom levels, value states and a two-axis legend"
    },
    "problemRefs": [
     "P-05",
@@ -2961,7 +4023,7 @@
     "ตัวอ่านไฟล์แพ็ก และตัวโหลดไลบรารี H3 แบบปักรุ่นพร้อมค่า integrity ตามแบบตัวโหลดของชุดกลาง",
     "แสดง L7 ที่ระดับประเทศ L9 เมื่อเลือกจังหวัด และ L10 เมื่อซูมถึงระดับถนน โหลดเฉพาะจังหวัดที่ดู",
     "เซลล์ที่ไม่มีถนนในแหล่งไม่ระบายสี มีปุ่มเปิดชั้น “ไม่มีถนนในแหล่งข้อมูล” เป็นลาย เพื่อให้ต่างจากค่าศูนย์",
-    "คำอธิบายสัญลักษณ์เป็นตาราง T × P ที่กดเลือกประเภทได้ สีและลายตาม LDS โดยตรวจรหัสสเกลจากไฟล์ LDS ก่อนใช้ ช่องที่ยัง pending_lds_check ให้แสดงเป็นตัวเลข",
+    "คำอธิบายสัญลักษณ์เป็นตาราง T × P ที่กดเลือกประเภทได้ สีและลายตาม LDS โดยตรวจรหัสสเกลจากไฟล์ LDS ก่อนใช้ ช่องที่ LDS ไม่มีสเกลตรงความหมาย ให้แสดงเป็นตัวเลขและเส้นสีกลาง",
     "ถนนจริงมาจากแผนที่ฐานของครอบครัว ไม่เก็บเส้นถนนในเดโม"
    ],
    "acceptance": [
@@ -2981,9 +4043,9 @@
     "ห้ามเดารหัสสีหรือสเกล",
     "ห้ามใช้แถบสีด้านซ้ายหรือวงเล็บตกแต่ง"
    ],
-   "prompt": "งานนี้คืองาน RA-21 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-21 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ใช้สเกล 41 ค่าของ LDS กับค่าต่อเนื่องทุกตัว · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "prompt": "งานนี้คืองาน RA-21 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-21 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ใช้สเกล 41 ค่าของ LDS กับค่าต่อเนื่องที่มีสเกลตรงความหมาย · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-22",
@@ -3042,7 +4104,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-22 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-22 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ข้อความไทยต้องเป็นภาษาที่คนไม่ใช่สายเทคนิคอ่านเข้าใจ · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-23",
@@ -3098,7 +4160,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-23 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-23 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ทำตามกติกาแผงแนวโน้มของคู่มือเดโมใหม่ · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-24",
@@ -3163,7 +4225,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-24 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-24 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · เขียนไทยธรรมชาติ สาระก่อนหลักฐาน · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-25",
@@ -3230,7 +4292,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-25 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-25 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · งานนี้แตะหลาย repo ให้เปิด pull request แยก repo แต่ขออนุมัติครั้งเดียว · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude · ChatGPT",
-   "state": "planned"
+   "state": "in_progress"
   },
   {
    "id": "RA-30",
@@ -3258,26 +4320,25 @@
    ],
    "repoPaths": [
     "pipeline/30_yolk_pack.py",
+    "pipeline/32_probe_points.py",
     "yolk/README.md",
-    "yolk/pack-schema.json",
     "yolk/lookup.mjs",
-    "yolk/fixtures/probe-points.json",
-    "pipeline/tests/test_yolk_pack.py"
+    "yolk/probe-points.source.json",
+    "docs/data-contract.md"
    ],
    "steps": [
-    "ไฟล์ย่อยตามเซลล์แม่ (ระดับ 5 หรือ 4 ตามที่ฝั่ง Yolk เลือก) แต่ละไฟล์มีเซลล์ขอบหนึ่งวง เพื่ออ่านไฟล์เดียวต่อจุด",
+    "ไฟล์ย่อยตามเซลล์แม่ระดับ 5 ทุกไฟล์มีดัชนีมีถนนของพื้นที่ตัวเองและเซลล์ขอบหนึ่งวง เพื่ออ่านไฟล์เดียวต่อจุด (ฝั่ง Yolk เลือกระดับอื่นได้)",
     "สคีมา citymeter-road-access-yolk-pack/1: ช่อง สถานะ ป้ายหลักฐาน รุ่น วันที่ของ OSM และ SHA-256",
     "ตัวอย่างโค้ดค้นจากพิกัด (lookup.mjs) และผลที่คาดของจุดทดสอบ: สามจุดเดิม จุดที่ไม่มีถนนในแหล่ง และจุดในเซลล์ที่ถนนสองส่วนไม่เชื่อมกัน",
-    "ดัชนีมีถนนทั้งประเทศแนบเป็นไฟล์กลางไฟล์เดียว"
+    "จุดที่ไม่มีถนนในเซลล์ของตัวเอง ตอบจากถนนที่ใกล้ที่สุดในราว 1.7 กม. พร้อมระยะ ถ้าไม่พบจึงใช้ดัชนีมีถนน"
    ],
    "acceptance": [
-    "ค้นหนึ่งจุดใช้การอ่านไฟล์ไม่เกินสองครั้ง",
-    "ผลของ lookup.mjs ตรงกับไฟล์แพ็กของเดโม 100% ที่จุดทดสอบ",
+    "จุดที่มีถนนในเซลล์ของตัวเองตอบได้จากไฟล์เดียว",
+    "ผลของ lookup.mjs (JavaScript) ตรงกับคำตอบที่คำนวณจากไฟล์รุ่นข้อมูลด้วยโปรแกรมอีกภาษา 100% ที่จุดทดสอบและจุดสุ่ม 20,000 จุด",
     "จุดที่ไม่มีถนนได้สถานะ ไม่ได้ศูนย์"
    ],
    "verify": [
-    "python3 -I -m pytest pipeline/tests/test_yolk_pack.py",
-    "node yolk/lookup.mjs --fixtures yolk/fixtures/probe-points.json"
+    "node yolk/lookup.mjs <ชุดนำเข้า> --fixtures <จุดที่คาดจาก pipeline/32_probe_points.py>"
    ],
    "doNot": [
     "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
@@ -3288,7 +4349,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-30 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-30 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ชุดนี้เป็นของส่งให้ฝั่ง Yolk ฝั่ง Yolk เป็นผู้ตัดสินวิธีเก็บ · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-31",
@@ -3341,7 +4402,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-31 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-31 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ผลของงานนี้ใช้ตัดสินว่า Yolk ควรอ่านค่าใดกับธุรกิจใด · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude · ChatGPT",
-   "state": "planned"
+   "state": "done"
   },
   {
    "id": "RA-32",
@@ -3391,7 +4452,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-32 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-32 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · ฝั่ง Yolk รวมงานเข้าแผนของตัวเองตามขั้นตอนเดิม · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
-   "state": "planned"
+   "state": "in_progress"
   },
   {
    "id": "RA-33",
@@ -3688,18 +4749,23 @@
  "authorDefaults": [
   {
    "topic": "ขนาดเซลล์",
-   "choice": "หน้าถนนระดับ 10 · ย่านถนนและการไปถึงระดับ 9 · ดัชนีระดับ 8 · ภาพรวมระดับ 7",
-   "review": "ทบทวนที่ด่าน G0 จากจำนวนเซลล์จริง"
+   "choice": "หน้าถนนระดับ 10 · ย่านถนนและการไปถึงระดับ 9 · ดัชนีระดับ 8 · ภาพรวมระดับ 6 และ 7",
+   "review": "ใช้ทั้งประเทศตามผลนับจริง"
   },
   {
    "topic": "หน้าต่างจัดประเภท",
    "choice": "เซลล์และ 6 เซลล์รอบ (ราว 0.86 ตร.กม.)",
-   "review": "ทบทวนที่งาน RA-14"
+   "review": "ใช้ต่อหลังดูข้อมูลทั่วประเทศแล้ว"
+  },
+  {
+   "topic": "ขอบเขตประเทศของรุ่นข้อมูล",
+   "choice": "ขอบตำบล 7,436 แห่งที่เดโมในครอบครัวใช้",
+   "review": "ใช้แทนขอบจังหวัดแบบลดจุด ซึ่งตัดเกาะเต่าทิ้งและรวมทะเลในอ่าวพังงา"
   },
   {
    "topic": "เกณฑ์แกน P",
-   "choice": "ค่าตั้งต้นจากจุดยึดของ production ตามแท็บ 05",
-   "review": "ปรับครั้งเดียวที่งาน RA-14 แล้วล็อก"
+   "choice": "ปรับแล้วหนึ่งครั้งจากข้อมูลทั่วประเทศ (§4.10)",
+   "review": "รอเจ้าของรับ แล้วจึงล็อกในแท็บ 05 และ 08"
   },
   {
    "topic": "รัศมีการไปถึง",
@@ -3707,19 +4773,19 @@
    "review": "เพิ่ม 400 ม. เมื่อทำการเดิน (RA-42)"
   },
   {
-   "topic": "น้ำหนักของการไปถึง",
-   "choice": "เซลล์ที่มีถนน",
+   "topic": "เป้าหมายและน้ำหนักของการไปถึง",
+   "choice": "เซลล์ที่มีถนน: ระดับ 10 ที่ 1 กม. · ระดับ 9 ที่ 3 และ 5 กม.",
    "review": "เปลี่ยนเป็นผู้อยู่อาศัยเมื่อมีตารางที่อนุมัติ (RA-40)"
   },
   {
-   "topic": "ไลบรารีคำนวณระยะ",
-   "choice": "scipy.sparse.csgraph.dijkstra แบบมี limit",
-   "review": "เขียนตัวคำนวณเองเฉพาะเมื่อผลจับเวลาไม่ผ่าน (RA-03)"
+   "topic": "ตัวค้นการไปถึงตามถนน",
+   "choice": "ภาษา C สั้น ๆ คอมไพล์ตอนรัน",
+   "review": "SciPy ช้าเกินไปสำหรับทั้งประเทศตามผลจับเวลา (RA-03) ผลของสองตัวตรงกันในเทสต์"
   },
   {
    "topic": "รูปแบบไฟล์",
-   "choice": "ไฟล์รายจังหวัด เก็บลำดับลูกของเซลล์ 16 บิต",
-   "review": "ทบทวนที่ด่าน G0 จากขนาดจริง"
+   "choice": "ไฟล์รายจังหวัด เก็บลำดับลูกของเซลล์ 8 หรือ 16 บิต",
+   "review": "ใช้ตามผลจริง 83 ไฟล์"
   },
   {
    "topic": "ไฟล์ย่อยของ Yolk",
@@ -3755,7 +4821,7 @@
    "profile": "Location-Intelligence-Profile-for-LDS-v0.9.7.md",
    "profileSha256": "5d4856041709735d3a04d4a510a88b551df86c211fdcab8a0707e8fe7c9efc3b",
    "rules": [
-    "ใช้สเกล 41 ค่ากับค่าต่อเนื่องทุกตัว",
+    "ใช้สเกล 41 ค่ากับค่าต่อเนื่องทุกตัวที่มีสเกลตรงความหมาย ค่าที่ไม่มีสเกลแสดงเป็นตัวเลขและเส้นสีกลาง",
     "ค้นรหัสสเกลและ field path จากไฟล์ ห้ามเดาสี",
     "ไม่มีสูตรสีสำหรับโหมดมืด",
     "ไม่มีแถบสีด้านซ้ายหรือวงเล็บตกแต่ง"

@@ -19,10 +19,7 @@ test('the two-axis table is the contract’s, and its eight kinds tile it with n
 test('names, English names and readings are the plan’s: 8 kinds of streets and 7 kinds of frontage', () => {
   const plan = readJSON('docs/access-plan/plan.json').dataContracts;
   for (const [list, id, reading, kinds] of [[plan.fabricTypes, 'fabric_type', 'reading_th', FABRIC_KINDS], [plan.frontageTypes, 'frontage_type', 'what_it_means_for_a_site_th', FRONTAGE_KINDS]]) {
-    // two names changed with release 0.1.0, and the plan keeps the first ones: ramps, bridges and tunnels count in F1 too,
-    // and FT5 also holds villages laid out as a grid
-    const renamed = k => ['F1', 'FT5'].includes(k);
-    assert.deepEqual(kinds.filter(k => !renamed(k.code)).map(k => [k.code, k.th, k.en]), list.filter(k => !renamed(k[id])).map(k => [k[id], k.name_th, k.name_en]));
+    assert.deepEqual(kinds.map(k => [k.code, k.th, k.en]), list.map(k => [k[id], k.name_th, k.name_en]));
     // a kind of streets says that a main road passes; the plan’s “ติดถนนสายหลัก” would put the place on it
     for (const k of kinds) assert.equal(k.read(), list.find(x => x[id] === k.code)[reading].replace(/^ติดถนนสายหลัก/, 'มีถนนสายหลักผ่าน'), k.code);
   }
