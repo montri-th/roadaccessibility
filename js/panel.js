@@ -58,6 +58,8 @@ const cells = n => L(`${num(n)} ช่อง`, `${num(n)} cells`);
 /** The middle value of the 3 km circle in a sentence: at half of the places the share is no more than this. As a heading, its Thai breaks between phrases. */
 const phrase = s => `<span class="phrase">${s}</span>`;
 const half = (name, v, part = s => s) => L([`ครึ่งหนึ่งของทำเลใน${name}`, `รถเข้ามาถึงได้จากไม่เกิน ${pct(v)}`, 'ของวงรัศมี 3 กม.'].map(part).join(' '), `At half of the places in ${name}, vehicles can drive in from at most ${pct(v)} of the 3 km circle`);
+/** Points above the country from which a kind is said to stand out; below it the area reads as close to the country. */
+const STANDS_OUT = 3;
 /** The province the country's page opens with, beside the country itself. */
 const FIRST = 'BKK';
 function finding({areas, entry}, at, a, nation, name) {
@@ -68,6 +70,7 @@ function finding({areas, entry}, at, a, nation, name) {
   const beside = reach.n && (first || !country) && nation?.reach3.n ? L(`ทั้งประเทศ ${pct(nation.reach3.p50)} · `, `The country: ${pct(nation.reach3.p50)} · `) : '';
   const counted = first ? `<p class="hint">${L(`นับช่องที่มีถนนในวง ว่ามีกี่ช่องที่ขับมาถึงทำเลได้โดยไม่เกิน 3 กม. จากทำเล ${cells(first.n)}ใน${areas.html(FIRST)} และ ${cells(reach.n)}ทั้งประเทศ`, `Of the cells with a road in the circle, those that can drive to the place within 3 km; ${cells(first.n)} counted in ${areas.html(FIRST)} and ${num(reach.n)} in the country`)}</p>` : '';
   const kind = country ? L(`แบบของย่านถนนที่พบมากที่สุดคือ “${lead.th}” ${pct(mine)} ของช่องที่มีถนน`, `The most common streets are “${lead.en}”, ${pct(mine)} of the cells with a road`)
+    : mine - kindShare(nation, lead.code) < STANDS_OUT ? L(`แบบของย่านถนนที่นี่ใกล้เคียงทั้งประเทศ ไม่มีแบบไหนมากกว่าถึง ${STANDS_OUT} จุดร้อยละ`, `The kinds of streets are close to the country's: none takes up ${STANDS_OUT} points more than there`)
     : L(`แบบที่ต่างจากทั้งประเทศมากที่สุดคือ “${lead.th}” ${pct(mine)} ทั้งประเทศ ${pct(kindShare(nation, lead.code))}`, `What differs most from the country is “${lead.en}”: ${pct(mine)}, against ${pct(kindShare(nation, lead.code))} in the country`);
   return `<section class="finding"><h3>${said}</h3><p>${beside}${L(`ถนนที่ตัดเป็นตารางสมบูรณ์ได้ราว ${GRID_SHARE}%`, `${beside ? 'a' : 'A'} perfect street grid gives about ${GRID_SHARE}%`)} ${estimate()}</p>${counted}<p>${kind}</p>${first ? `<p class="actions"><button type="button" class="btn quiet" data-action="open" data-id="${FIRST}">${L('เปิด', 'Open ')}${areas.html(FIRST)}</button></p>` : ''}</section>`;
 }
