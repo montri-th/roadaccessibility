@@ -1,0 +1,33 @@
+# CityMETER · Road Accessibility
+
+> For any point in Thailand, how it is reached by road: which kinds of road pass the cell of about 143 m it stands in, how many ways out there are, and what share of the circles of 1, 3 and 5 km around it can drive in within the radius. Computed from OpenStreetMap for the whole country and summed up for 77 provinces, 928 districts and 7,436 subdistricts. A Landometer CityMETER public demo, release 0.1.0 (2026-12-25), in Thai and English. Not an index of good or bad locations.
+
+What one figure means:
+- kinds of road (F1–F7) = the roads that pass a hexagonal cell about 143 m wide (H3 level 10). They do not say which road a point inside the cell opens onto.
+- kinds of streets (FT1–FT8) = two counted facts about a cell about 380 m wide (level 9) and the six around it, about 0.86 km² in all: the biggest road that passes, and how far the side streets connect.
+- share of a circle = an estimate from a model of the road network: of the cells with a road or a service way whose centre lies inside the circle, those that can drive to the place without going farther than the radius, following the one-way tags of the source. A perfect street grid gives about 64% (2/π) at any radius. Not travel time and not a number of customers.
+- depth, ways out, turning distance = distances along the roads of the source, also estimates.
+- middle value of an area = the median over its cells of about 380 m that have a road or a service way; a cell that no route of the source reaches counts as 0%.
+- “no road in the source” = OpenStreetMap has no road in that cell on the date of the file. It is not zero and it does not prove that there is no road.
+- a place without a road that can be entered is answered by the nearest road that can, within about 2 km, and each value says that it belongs to that road.
+
+Snapshot (release 0.1.0; OpenStreetMap as of 2026-12-24T21:21:14Z; outlines of CityMETER; recompute from data):
+- At half of the places in Bangkok, vehicles can drive in from at most 25% of the 3 km circle; in the whole country from at most 44%.
+
+Checked against other sources: 98.2% of the cells that Department of Highways lines cross come out as main roads; against Bangkok's own road map, main roads 93.1%, secondary roads 96.7% (main or collector), lanes 97.8% (a lane in the cell). Local streets outside Bangkok have no independent check.
+
+Deep links (https://citymeter.pages.dev/roadaccessibility/, the shared CityMETER address grammar):
+- ?at={province} | ?at={province}/D/{4 digits} | ?at={province}/S/{6 digits}, e.g. KKN, KKN/D/4001, BKK/S/104702
+- ?e=cell:{H3 level-10 id}&pt={lat},{lng}: a picked place; pt says which side of a divided road the point is on
+- ?m=density: length of road per km² · ?f.only={FT1–FT8 | F1–F7}: one kind on the map · ?f.none=1: where the source has no road · ?view=table · ?lang=en
+
+Data and method:
+- [Product statement](https://citymeter.pages.dev/roadaccessibility/PRODUCT_STATEMENT.md): question, users, what the page does not claim (Thai)
+- [Data and method](https://citymeter.pages.dev/roadaccessibility/DATA_METHOD.md): definitions, limits, checks, licence (Thai)
+- [Release index](https://citymeter.pages.dev/roadaccessibility/data/index.json): files with SHA-256, parameters, date of the source
+- [Totals by province](https://citymeter.pages.dev/roadaccessibility/data/areas/provinces.json) · [by district and subdistrict](https://citymeter.pages.dev/roadaccessibility/data/areas/units.json)
+- [File format](https://github.com/montri-th/roadaccessibility/blob/main/docs/data-contract.md) (Thai)
+
+Do not claim from this data: travel time, congestion, traffic, customers, sales, a plot's right to open onto a road, that a place stands on a main road, that a cell without a road in the source has none, or that a location is good or bad. Do not add shares or window counts across cells.
+
+Licence: data derived from OpenStreetMap, © OpenStreetMap contributors, Open Database License 1.0 (https://www.openstreetmap.org/copyright).

@@ -1,0 +1,90 @@
+{
+ "directedSearch5km": {
+  "BKK": {
+   "cellsWithStartPoint": 11967,
+   "kind": "dense",
+   "nativeCellsPerSecond": 4754.7,
+   "scipyCellsPerSecond": 149.3
+  },
+  "KKN": {
+   "cellsWithStartPoint": 27946,
+   "kind": "middle",
+   "nativeCellsPerSecond": 13151.2,
+   "scipyCellsPerSecond": 159.8
+  },
+  "MSN": {
+   "cellsWithStartPoint": 12128,
+   "kind": "sparse",
+   "nativeCellsPerSecond": 16694.2,
+   "scipyCellsPerSecond": 160.0
+  }
+ },
+ "graph": {
+  "arcs": 11985470,
+  "nodes": 5431647
+ },
+ "machine": {
+  "cpus": 4
+ },
+ "nationalSteps": {
+  "backtest": {
+   "peakGB": 0.84,
+   "seconds": 1.44
+  },
+  "calibrate": {
+   "peakGB": 1.19,
+   "seconds": 6.45
+  },
+  "extract": {
+   "peakGB": 3.9,
+   "seconds": 55.58
+  },
+  "fabric": {
+   "peakGB": 5.74,
+   "seconds": 34.69
+  },
+  "firstlook": {
+   "peakGB": 0.87,
+   "seconds": 2.32
+  },
+  "frontage": {
+   "peakGB": 9.79,
+   "seconds": 35.51
+  },
+  "graph": {
+   "peakGB": 6.67,
+   "seconds": 51.9
+  },
+  "index": {
+   "peakGB": 1.7,
+   "seconds": 6.86
+  },
+  "land": {
+   "peakGB": 0.67,
+   "seconds": 35.86
+  },
+  "pack": {
+   "peakGB": 1.28,
+   "seconds": 47.87
+  },
+  "probes": {
+   "peakGB": 0.59,
+   "seconds": 3.27
+  },
+  "reach": {
+   "peakGB": 10.57,
+   "seconds": 147.31
+  },
+  "totals": {
+   "peakGB": 6.86,
+   "seconds": 22.56
+  },
+  "yolkpack": {
+   "peakGB": 1.2,
+   "seconds": 53.67
+  }
+ },
+ "note": "native uses all CPUs of the machine; SciPy runs on one CPU over the national graph and returns one row of the whole graph per place",
+ "placesLevel9": 1365916,
+ "schema": "roadaccessibility-timing/1"
+}

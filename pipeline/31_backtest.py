@@ -2,7 +2,7 @@
 """RA-31: do real branches stand on the kinds of road the frontage types describe? Branch points of the sibling CityMETER demos against the roads around them.
 
 usage: python3 -I pipeline/31_backtest.py <data dir> <folder with clones of grocery, carservice and bank> <receipts/backtest.json>
-For every branch the comparison is the road cells of its own level-7 cell (about 5 square kilometres): what the branch would stand on if it had
+For every branch the comparison is the road cells of its own level-7 cell (about 6 square kilometres in Thailand): what the branch would stand on if it had
 been placed on a random road cell nearby. A difference says where brands choose to be, not that such a road makes a shop succeed.
 """
 import sys, os, json

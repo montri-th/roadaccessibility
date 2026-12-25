@@ -60,6 +60,7 @@ export function lookup(lat, lon, load) {
   if (k8 < 0) return { state: "outside" };
   const out = { state: "no_road_in_source", release: head.release, asOf: head.asOf, source: head.source, h3_10: c10,
     nearest_road_km: t.cells8.dist_any[k8] || null, nearest_main_road_km: t.cells8.dist_main[k8] || null };
+  let axis = null;
   const near = () => { const r = nearestRoad(lat, lon, c10, open); if (r) out.nearest_road = r; };
   const k10 = find(t.l10.cell, c10), k9 = find(t.l9.cell, latLngToCell(lat, lon, 9));
   if (k10 >= 0) {
@@ -69,7 +70,7 @@ export function lookup(lat, lon, load) {
       depth_from_main_m: value(x.depth_main[k10], 65535), dead_end_depth_m: value(x.exit_depth[k10], 65535), enclave_km: (v >> 3 & 1) ? x.enclave[k10] / 20 : null,
       next_junction_m: x.junction[k10] >= 254 ? null : x.junction[k10] * 20, interchange_km: x.interchange[k10] >= 254 ? null : x.interchange[k10] / 5, interchange_beyond_30_km: x.interchange[k10] === 254 };
     const a = Array.prototype.indexOf.call(t.axis10.row, k10);
-    if (a >= 0) out.frontage.side = side(lat, lon, c10, t.axis10.bearing[a], t.axis10.offset[a]);
+    if (a >= 0) { axis = t.axis10.bearing[a]; out.frontage.side = side(lat, lon, c10, axis, t.axis10.offset[a]); }
     if (type === 1 || type === 7) near();
   } else {
     near();
@@ -85,6 +86,8 @@ export function lookup(lat, lon, load) {
     if (s >= 0) {
       const y = t.side9;
       out.reach.sides = { bearing: y.bearing[s], A: { share_1km: value(y.reach1a[s], 255), share_3km: value(y.reach3a[s], 255) }, B: { share_1km: value(y.reach1b[s], 255), share_3km: value(y.reach3b[s], 255) }, turnaround_ab_m: value(y.turn_ab[s], 65535), turnaround_ba_m: value(y.turn_ba[s], 65535) };
+      // the two tables can write one road's bearing from opposite ends (179 and 2 degrees): the point keeps the letter of the sides above
+      if (axis !== null && Math.abs(axis - y.bearing[s]) > 90) out.frontage.side.side = out.frontage.side.side === "A" ? "B" : "A";
     }
   }
   return out;

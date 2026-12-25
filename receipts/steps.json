@@ -1,0 +1,62 @@
+{
+ "extract": {
+  "seconds": 55.58,
+  "peakGB": 3.9
+ },
+ "land": {
+  "seconds": 35.86,
+  "peakGB": 0.67
+ },
+ "graph": {
+  "seconds": 51.9,
+  "peakGB": 6.67
+ },
+ "frontage": {
+  "seconds": 35.51,
+  "peakGB": 9.79
+ },
+ "fabric": {
+  "seconds": 34.69,
+  "peakGB": 5.74
+ },
+ "reach": {
+  "seconds": 147.31,
+  "peakGB": 10.57
+ },
+ "index": {
+  "seconds": 6.86,
+  "peakGB": 1.7
+ },
+ "totals": {
+  "seconds": 22.56,
+  "peakGB": 6.86
+ },
+ "pack": {
+  "seconds": 47.87,
+  "peakGB": 1.28
+ },
+ "firstlook": {
+  "seconds": 2.32,
+  "peakGB": 0.87
+ },
+ "calibrate": {
+  "seconds": 6.45,
+  "peakGB": 1.19
+ },
+ "backtest": {
+  "seconds": 1.44,
+  "peakGB": 0.84
+ },
+ "yolkpack": {
+  "seconds": 53.67,
+  "peakGB": 1.2
+ },
+ "probes": {
+  "seconds": 3.27,
+  "peakGB": 0.59
+ },
+ "timing": {
+  "seconds": 59.03,
+  "peakGB": 9.74
+ }
+}

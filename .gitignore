@@ -7,3 +7,7 @@ node_modules/
 *.osm
 !pipeline/tests/fixtures/*.osm
 .DS_Store
+# made-up development data, screenshots and packaging of the web demo
+.cache/
+evidence/
+.handoff-stage/

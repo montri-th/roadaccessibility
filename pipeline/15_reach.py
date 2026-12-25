@@ -127,4 +127,4 @@ if __name__ == "__main__":
     z = np.load(os.path.join(work, "passes.npz")); ps = {k: z[k] for k in z.files}; log = {}
     r = solve(net, sm, ps, P, mod("10_graph.py").contract, log=log); np.savez(os.path.join(work, "reach.npz"), **r); ok = r["reach3"] != 255
     print(json.dumps({"cells": len(r["cell"]), "divided": len(r["side_job"]), "medianReach3km": float(np.median(r["reach3"][ok])) if ok.any() else None,
-                      "log": {k: round(v, 1) for k, v in log.items()}, "peakGB": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 2)}))
+                      "log": {k: round(v, 1) for k, v in log.items()}, "peakGB": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024 / 1e9, 2)}))
