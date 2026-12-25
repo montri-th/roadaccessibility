@@ -8,6 +8,7 @@ around it, because a point near an edge can fall in a level-9 or level-8 cell of
 Format of the files: RAC1 (docs/data-contract.md).
 """
 import sys, os, json, gzip, hashlib, zlib
+from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -44,14 +45,22 @@ def by_area(rows, to, order_key):
     return {int(t[i]): r[i:j] for i, j in zip(at, np.append(at[1:], len(t)))}
 
 
-def empty_values(T):
-    """How many rows have no value, column by column, and why. A reader shows the reason, never a zero."""
-    a, b = T["l9"], T["l10"]; n9, n10 = len(a["cell"]), len(b["cell"]); track, apart, far = b["top"] == 7, b["type"] >> 7 == 1, b["interchange"] == 254; out = {}
+def empty_values(T, cells8):
+    """How many values are empty, field by field under the names the reader gives them, and why. A reader shows the reason, never a zero."""
+    a, b, side = T["l9"], T["l10"], T["side9"]; n9, n10 = len(a["cell"]), len(b["cell"]); track, apart, far = b["top"] == 7, b["type"] >> 7 == 1, b["interchange"] == 254; out = {}
     def put(name, rows, **why): why = {k: int(v.sum()) for k, v in why.items()}; out[name] = {"rows": rows, "empty": sum(why.values()), "why": {k: v for k, v in why.items() if v}}
     for name, col in (("depth_from_main_m", "depth_main"), ("dead_end_depth_m", "exit_depth")): none = b[col] == 65535; put(name, n10, track_only=none & track, main_not_connected=none & ~track & apart, no_open_road=none & ~track & ~apart)
     none = b["interchange"] == 255; put("interchange_km", n10, track_only=none & track, no_open_road=none & ~track, beyond_30_km=far); put("next_junction_m", n10, no_main_road_in_cell=b["junction"] == 255, beyond_5_km=b["junction"] == 254)
+    none = b["exit_depth"] == 65535; put("enclave_km", n10, not_single_entrance=~none & (b["type"] >> 3 & 1 == 0), track_only=none & track, no_open_road=none & ~track); put("single_entrance", n10, track_only=none & track, no_open_road=none & ~track)
+    none = (b["depth_main"] == 65535) & ~apart; put("main_not_connected", n10, track_only=none & track, no_open_road=none & ~track); put("counted_section", n10, no_main_road_in_cell=b["mask"] & 6 == 0)
     put("fabric", n9, service_or_track_only=a["state"] & 1 == 1); state = a["state"] >> 1 & 7
-    for km in (1, 3, 5): none = (state != 0) | (a[f"reach{km}"] == 255); put(f"share_{km}km", n9, few_targets=none & np.isin(state, (0, 2)), not_yet=none & (state == 1), not_connected=none & (state == 3), no_start=none & (state == 4))
+    def reach(none, rows=n9, **more): return put(name, rows, few_targets=none & np.isin(state, (0, 2)), not_yet=none & (state == 1), not_connected=none & (state == 3), no_start=none & (state == 4), **more)
+    for name, col in [(f"share_{k}km", f"reach{k}") for k in (1, 3, 5)] + [(f"oneway_penalty_{k}km", f"oneway{k}") for k in (1, 3)]: reach((state != 0) | (a[col] == 255))
+    name = "detour_3km"; reach((state != 0) | (a["detour3"] == 255), above_6_times=(state == 0) & (a["detour3"] == 254))
+    sectors = np.stack([a[f"s{k}"] for k in range(6)], axis=1); each = np.repeat(state, 6).reshape(sectors.shape); none = (each != 0) | (sectors == 255)   # six values in each row
+    put("sectors_3km", 6 * n9, few_targets_in_sector=none & (each == 0), few_targets=none & (each == 2), not_yet=none & (each == 1), not_connected=none & (each == 3), no_start=none & (each == 4))
+    for name, col in (("turnaround_ab_m", "turn_ab"), ("turnaround_ba_m", "turn_ba")): put(name, len(side[col]), beyond_5_km_or_no_way=side[col] == 65535)
+    for name, col in (("nearest_road_km", "dist_any"), ("nearest_main_road_km", "dist_main")): put(name, len(cells8[col]), such_a_road_in_the_level_8_cell=cells8[col] == 0)
     return out
 
 
@@ -80,8 +89,8 @@ def build(data, out):
     with open(os.path.join(out, "SHA256SUMS"), "w", newline="\n") as f: f.write(lines)
     report = {**head, "areaResolutions": [WIDE, NARROW], "splitAreas": len(large), "files": len(files), "bytes": int(size.sum()), "largestBytes": int(size.max()), "largestUncompressedBytes": int(full.max()), "medianBytes": int(np.median(size)),
               "rows": {"l10": int(len(b["cell"])), "l9": int(len(a["cell"])), "cells8": int(len(c8))}, "sha256sums": hashlib.sha256(lines.encode()).hexdigest(), "compressedWith": "zlib " + zlib.ZLIB_RUNTIME_VERSION,
-              "contentSha256": hashlib.sha256("".join(f"{v[3]}  {k}\n" for k, v in sorted(files.items())).encode()).hexdigest(), "contentNote": "over the uncompressed files: equal on every machine, while the compressed bytes depend on the zlib version", "emptyValues": empty_values(T)}
-    manifest = {**report, "evidence": "modelled", "attributionUrl": index["attributionUrl"], "input": index["input"], "split": [f"{s:x}" for s in large], "sha256": {k: v[2] for k, v in sorted(files.items())}}
+              "contentSha256": hashlib.sha256("".join(f"{v[3]}  {k}\n" for k, v in sorted(files.items())).encode()).hexdigest(), "contentNote": "over the uncompressed files: equal on every machine, while the compressed bytes depend on the zlib version", "emptyValues": empty_values(T, occ["cells8"])}
+    manifest = {**report, "name": "CityMETER Road Accessibility: import pack for Yolk", "createdOn": datetime.now(timezone(timedelta(hours=7))).date().isoformat(), "nextRound": None, "nextRoundWhy": "not_scheduled", "evidence": "modelled", "attributionUrl": index["attributionUrl"], "input": index["input"], "split": [f"{s:x}" for s in large], "sha256": {k: v[2] for k, v in sorted(files.items())}}
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8", newline="\n") as f: f.write(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     return report
 

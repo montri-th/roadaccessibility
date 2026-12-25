@@ -64,8 +64,10 @@ export function lookup(lat, lon, load, split) {
   const k10 = find(t.l10.cell, c10), k9 = find(t.l9.cell, latLngToCell(lat, lon, 9));
   if (k10 >= 0) {
     const x = t.l10, v = x.type[k10], type = v & 7;
+    // a yes-or-no answer is null where it was not worked out: ways out need a road that cars can use, counted sections were looked up on main roads only
+    const ways = x.exit_depth[k10] !== 65535, main = (x.mask[k10] & 6) > 0, apart = !!(v >> 7 & 1);
     out.state = x.top[k10] <= 5 ? "road" : "service_or_track_only";
-    out.frontage = { type: "F" + type, types_in_cell: [1, 2, 3, 4, 5, 6, 7].filter((n) => x.mask[k10] >> (n - 1) & 1).map((n) => "F" + n), top_class: CLASSES[x.top[k10]], single_entrance: !!(v >> 3 & 1), divided_main: !!(v >> 4 & 1), both_directions_here: !!(v >> 5 & 1), counted_section: !!(v >> 6 & 1), main_not_connected: !!(v >> 7 & 1),
+    out.frontage = { type: "F" + type, types_in_cell: [1, 2, 3, 4, 5, 6, 7].filter((n) => x.mask[k10] >> (n - 1) & 1).map((n) => "F" + n), top_class: CLASSES[x.top[k10]], single_entrance: ways ? !!(v >> 3 & 1) : null, divided_main: !!(v >> 4 & 1), both_directions_here: !!(v >> 5 & 1), counted_section: main ? !!(v >> 6 & 1) : null, main_not_connected: apart || x.depth_main[k10] !== 65535 ? apart : null,
       depth_from_main_m: value(x.depth_main[k10], 65535), dead_end_depth_m: value(x.exit_depth[k10], 65535), enclave_km: (v >> 3 & 1) ? x.enclave[k10] / 20 : null,
       next_junction_m: x.junction[k10] >= 254 ? null : x.junction[k10] * 20, interchange_km: x.interchange[k10] >= 254 ? null : x.interchange[k10] / 5, interchange_beyond_30_km: x.interchange[k10] === 254 };
     const a = Array.prototype.indexOf.call(t.axis10.row, k10);

@@ -45,7 +45,7 @@ class Release:
         r = {"state": "no_road_in_source", "release": self.index["release"], "asOf": self.index["asOf"], "source": self.index["source"], "h3_10": f"{c10:x}", "nearest_road_km": int(self.c8["dist_any"][k8]) or None, "nearest_main_road_km": int(self.c8["dist_main"][k8]) or None}
         if k10 >= 0:
             x = {k: v[k10] for k, v in T["l10"].items()}; v = int(x["type"]); bit = lambda n: bool(v >> n & 1); r["state"] = "road" if x["top"] <= 5 else "service_or_track_only"
-            f = {"type": f"F{v & 7}", "types_in_cell": [f"F{n}" for n in range(1, 8) if int(x["mask"]) >> n - 1 & 1], "top_class": CLASSES[x["top"]], "single_entrance": bit(3), "divided_main": bit(4), "both_directions_here": bit(5), "counted_section": bit(6), "main_not_connected": bit(7), "depth_from_main_m": val(x["depth_main"], 65535), "dead_end_depth_m": val(x["exit_depth"], 65535),
+            f = {"type": f"F{v & 7}", "types_in_cell": [f"F{n}" for n in range(1, 8) if int(x["mask"]) >> n - 1 & 1], "top_class": CLASSES[x["top"]], "single_entrance": bit(3) if x["exit_depth"] != 65535 else None, "divided_main": bit(4), "both_directions_here": bit(5), "counted_section": bit(6) if int(x["mask"]) & 6 else None, "main_not_connected": bit(7) if bit(7) or x["depth_main"] != 65535 else None, "depth_from_main_m": val(x["depth_main"], 65535), "dead_end_depth_m": val(x["exit_depth"], 65535),
                  "enclave_km": num(int(x["enclave"]) / 20) if bit(3) else None, "next_junction_m": None if x["junction"] >= 254 else int(x["junction"]) * 20, "interchange_km": None if x["interchange"] >= 254 else num(int(x["interchange"]) / 5), "interchange_beyond_30_km": bool(x["interchange"] == 254)}
             a = int(rr.rows(T["axis10"], [c10])[0])
             if a >= 0:

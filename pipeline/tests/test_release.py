@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """RA-11, RA-16, RA-17: index, totals and packs on a made-up town, read back the way a page reads them."""
-import sys, os, json, hashlib, importlib.util
+import sys, os, re, json, hashlib, importlib.util
 
 HERE = os.path.dirname(os.path.abspath(__file__)); PIPE = os.path.dirname(HERE); sys.path[:0] = [PIPE, HERE]
 import numpy as np, h3, pytest, shapely
@@ -140,6 +140,11 @@ def test_every_empty_value_of_the_pack_has_a_reason(town):
     data = os.path.join(town["dir"], "data"); e = Y.build(data, os.path.join(town["dir"], "yolk-empty"))["emptyValues"]; T = Y.rr.release(data)[2]; d = e["depth_from_main_m"]
     assert d["rows"] == len(T["l10"]["cell"]) and d["empty"] == int((T["l10"]["depth_main"] == 65535).sum()) > 0 and e["fabric"]["empty"] == int((T["l9"]["state"] & 1).sum())
     assert all(sum(v["why"].values()) == v["empty"] <= v["rows"] for v in e.values())
+    # every field that yolk/read.mjs can return as null is in the list, under the same name
+    reader = open(os.path.join(os.path.dirname(Y.__file__), "..", "yolk", "read.mjs"), encoding="utf-8").read(); answer = reader[reader.index("export function lookup("):reader.index("export async function lookupAsync")]
+    named = set(re.findall(r"(\w+): (?:value\(|ok |x\.(?:junction|interchange)\[k10\] >=|\(v >> 3 & 1\) \?|t\.cells8\.dist)", answer)) | {"fabric", "single_entrance", "counted_section", "main_not_connected"}
+    assert named == set(e), (named - set(e), set(e) - named)
+    m = json.load(open(os.path.join(town["dir"], "yolk-empty", "manifest.json"), encoding="utf-8")); assert m["name"] and len(m["createdOn"]) == 10 and m["nextRound"] is None and m["nextRoundWhy"] and "createdOn" not in Y.build(data, os.path.join(town["dir"], "yolk-empty"))
 
 
 def test_a_file_that_is_too_large_stops_the_release(town, monkeypatch):

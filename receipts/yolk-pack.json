@@ -9,6 +9,13 @@
  "contentNote": "over the uncompressed files: equal on every machine, while the compressed bytes depend on the zlib version",
  "contentSha256": "5a9d7baf073a93883753cd837e67b7fcc85fc3374d0b283f55b1f5b7b5fb4880",
  "emptyValues": {
+  "counted_section": {
+   "empty": 5837546,
+   "rows": 6363658,
+   "why": {
+    "no_main_road_in_cell": 5837546
+   }
+  },
   "dead_end_depth_m": {
    "empty": 1665903,
    "rows": 6363658,
@@ -23,6 +30,24 @@
    "why": {
     "main_not_connected": 35210,
     "no_open_road": 3943,
+    "track_only": 1661960
+   }
+  },
+  "detour_3km": {
+   "empty": 482300,
+   "rows": 1834773,
+   "why": {
+    "few_targets": 66,
+    "no_start": 477922,
+    "not_connected": 4312
+   }
+  },
+  "enclave_km": {
+   "empty": 5195365,
+   "rows": 6363658,
+   "why": {
+    "no_open_road": 3943,
+    "not_single_entrance": 3529462,
     "track_only": 1661960
    }
   },
@@ -42,12 +67,62 @@
     "track_only": 1661960
    }
   },
+  "main_not_connected": {
+   "empty": 1665903,
+   "rows": 6363658,
+   "why": {
+    "no_open_road": 3943,
+    "track_only": 1661960
+   }
+  },
+  "nearest_main_road_km": {
+   "empty": 72225,
+   "rows": 600801,
+   "why": {
+    "such_a_road_in_the_level_8_cell": 72225
+   }
+  },
+  "nearest_road_km": {
+   "empty": 327998,
+   "rows": 600801,
+   "why": {
+    "such_a_road_in_the_level_8_cell": 327998
+   }
+  },
   "next_junction_m": {
    "empty": 5906516,
    "rows": 6363658,
    "why": {
     "beyond_5_km": 68970,
     "no_main_road_in_cell": 5837546
+   }
+  },
+  "oneway_penalty_1km": {
+   "empty": 482567,
+   "rows": 1834773,
+   "why": {
+    "few_targets": 333,
+    "no_start": 477922,
+    "not_connected": 4312
+   }
+  },
+  "oneway_penalty_3km": {
+   "empty": 482300,
+   "rows": 1834773,
+   "why": {
+    "few_targets": 66,
+    "no_start": 477922,
+    "not_connected": 4312
+   }
+  },
+  "sectors_3km": {
+   "empty": 3920610,
+   "rows": 11008638,
+   "why": {
+    "few_targets": 396,
+    "few_targets_in_sector": 1026810,
+    "no_start": 2867532,
+    "not_connected": 25872
    }
   },
   "share_1km": {
@@ -75,6 +150,28 @@
     "few_targets": 66,
     "no_start": 477922,
     "not_connected": 4312
+   }
+  },
+  "single_entrance": {
+   "empty": 1665903,
+   "rows": 6363658,
+   "why": {
+    "no_open_road": 3943,
+    "track_only": 1661960
+   }
+  },
+  "turnaround_ab_m": {
+   "empty": 5101,
+   "rows": 63181,
+   "why": {
+    "beyond_5_km_or_no_way": 5101
+   }
+  },
+  "turnaround_ba_m": {
+   "empty": 5226,
+   "rows": 63181,
+   "why": {
+    "beyond_5_km_or_no_way": 5226
    }
   }
  },
