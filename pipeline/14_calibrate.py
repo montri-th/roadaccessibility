@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np
 from h3.api.basic_int import latlng_to_cell
 import ra_read as rr
-from ra_common import h3_parent
+from ra_common import h3_parent, sample_points
 
 
 def mod(name):
@@ -58,8 +58,22 @@ if __name__ == "__main__":
         r = rr.rows(b, cells); hit = r >= 0; ty = b["type"][r[hit]] & 7; top = b["top"][r[hit]]
         check[name] = {"cells": int(len(cells)), "withAnyRoadInSource": round(float(hit.mean()), 4), "frontage": {f"F{k}": int((ty == k).sum()) for k in range(1, 8)}, "topClass": {c: int((top == j).sum()) for j, c in enumerate(ix["classes"])},
                        "mainShare": round(float(np.isin(ty, (2, 3)).sum() / len(cells)), 4), "mainOrCollectorShare": round(float(np.isin(ty, (2, 3, 4)).sum() / len(cells)), 4)}
+    # Bangkok's own road map names the kind of every road: main road, secondary road, lane
+    sec = json.load(open(os.path.join(road_dir, "road.json"), encoding="utf-8"))["sections"]; col = {k: i for i, k in enumerate(sec["fields"])}; bma = json.load(open(os.path.join(road_dir, "lines-bma.json"), encoding="utf-8")); hits = {}
+    for r in bma["rows"]:
+        rec = sec["rows"][r[0]]; k = rec[col["rt"]] if len(rec) > col["rt"] else None; name = sec["dict"]["rt"][k] if isinstance(k, int) else ""
+        if name not in ("สายหลัก", "สายรอง", "ซอย"): continue
+        for e in r[1]:
+            q = G16.decode(e, bma["meta"]["precision"])
+            if len(q) > 1: y, x, _ = sample_points(np.array([z[0] for z in q]), np.array([z[1] for z in q]), np.array([0, len(q)]), 20); hits.setdefault(name, []).extend(latlng_to_cell(u, v, 10) for u, v in zip(y.tolist(), x.tolist()))
+    city = {}
+    for name, v in sorted(hits.items()):
+        cells, n = np.unique(np.array(v, dtype=np.uint64), return_counts=True); cells = cells[n >= 4]; r = rr.rows(b, cells); hit = r >= 0; ty = b["type"][r[hit]] & 7; mask = b["mask"][r[hit]]
+        city[name] = {"cells": int(len(cells)), "withAnyRoadInSource": round(float(hit.mean()), 4), "frontage": {f"F{k}": int((ty == k).sum()) for k in range(1, 8)}, "mainShare": round(float(np.isin(ty, (2, 3)).sum() / len(cells)), 4),
+                      "mainOrCollectorShare": round(float(np.isin(ty, (2, 3, 4)).sum() / len(cells)), 4), "holdsALaneShare": round(float(((mask & 0b110000) > 0).sum() / len(cells)), 4)}
     doc = {"schema": "roadaccessibility-calibration/1", "release": ix["release"], "asOf": ix["asOf"], "limits": {k: P[k] for k in ("p0MaxJunctions", "p1MinDeadEndShare", "p3MaxDeadEndShare", "p3MinFourWayShare", "p3MinJunctions")},
            "roadCells9": int(road.sum()), "windowsWith3Junctions": int(ok.sum()), "national": {"deadEndShare": pct(share[ok]), "fourWayShare": pct(four[ok]), "junctions": pct(J[ok])},
-           "bangkok": {"deadEndShare": pct(share[ok & bkk]), "fourWayShare": pct(four[ok & bkk]), "junctions": pct(J[ok & bkk])}, "candidates": table, "evidence": evidence, "againstAgencyLines": check}
+           "bangkok": {"deadEndShare": pct(share[ok & bkk]), "fourWayShare": pct(four[ok & bkk]), "junctions": pct(J[ok & bkk])}, "candidates": table, "evidence": evidence, "againstAgencyLines": check,
+           "againstBangkokRoadMap": {"source": bma["meta"]["sourceId"], "kinds": city, "note": "kind of road as Bangkok names it (main road, secondary road, lane) against the frontage type of the level-10 cells its line crosses; a cell at the mouth of a lane also holds the larger road and takes its type"}}
     with open(out, "w", encoding="utf-8", newline="\n") as f: f.write(json.dumps(doc, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     print(json.dumps({k: doc[k] for k in ("national", "againstAgencyLines")}, ensure_ascii=False))
