@@ -2,5 +2,18 @@
  "file": "thailand-261224.osm.pbf",
  "sha256": "b35330c2ef9438ebd4f2cae90680e1a3f560be61a5a8bf0de9f2a32817d580ed",
  "dataUpTo": "2026-12-24T21:21:14Z",
- "source": "OpenStreetMap contributors (ODbL 1.0), country file by Geofabrik"
+ "source": "OpenStreetMap contributors (ODbL 1.0), country file by Geofabrik",
+ "release": "0.1.0",
+ "areaOutlines": {
+  "repository": "montri-th/pharmacy",
+  "commit": "d23ef7d0b05f9051e04055f073dd75bc6e73fcc8",
+  "path": "data/frames",
+  "content": "outlines of 928 districts and 7,436 subdistricts used by the CityMETER demos"
+ },
+ "agencyLines": {
+  "repository": "montri-th/road",
+  "commit": "9b9f60ac12a5c62a7d9508338b491c3015208e8b",
+  "path": "data",
+  "content": "road lines and counted sections of the agencies, used for a check and for record ids only"
+ }
 }

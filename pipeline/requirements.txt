@@ -2,4 +2,5 @@ osmium==4.4.0
 h3==4.5.1
 numpy==2.5.3
 scipy==1.18.1
+shapely==2.2.0
 pytest==9.1.1
