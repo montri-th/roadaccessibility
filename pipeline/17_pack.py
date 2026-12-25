@@ -107,7 +107,8 @@ def pack(work, P, data, release):
     with open(os.path.join(data, "index.json"), "w", encoding="utf-8", newline="\n") as f: f.write(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n")
     status = {k: int(v) for k, v in zip(("measured", "not_yet", "few_targets", "not_connected", "no_start"), np.bincount(t9["state"][w9 >= 0] >> 1, minlength=5))}
     return {"schema": "roadaccessibility-release/1", "release": release, "input": meta["input"], "files": len(files) + 1, "bytes": int(sum(v["bytes"] for v in files.values())), "largest": max(files.items(), key=lambda kv: kv[1]["bytes"])[0], "largestBytes": max(v["bytes"] for v in files.values()),
-            "packed": totals, "outsideCountry": {"cells9": int((w9 < 0).sum()), "cells10": int((w10 < 0).sum())}, "borderCells8": int(ix["border"].sum()), "reachStatus9": status, "zlib": zlib.ZLIB_RUNTIME_VERSION,
+            "packed": totals, "contentSha256": hashlib.sha256("".join(f"{hashlib.sha256(gzip.decompress(open(os.path.join(data, k), 'rb').read()) if k.endswith('.gz') else open(os.path.join(data, k), 'rb').read()).hexdigest()}  {k}\n" for k in sorted(files)).encode()).hexdigest(),
+            "outsideCountry": {"cells9": int((w9 < 0).sum()), "cells10": int((w10 < 0).sum())}, "borderCells8": int(ix["border"].sum()), "reachStatus9": status, "zlib": zlib.ZLIB_RUNTIME_VERSION,
             "indexSha256": hashlib.sha256(open(os.path.join(data, "index.json"), "rb").read()).hexdigest()}
 
 

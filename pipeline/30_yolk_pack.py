@@ -45,10 +45,11 @@ def build(data, out):
                   "side9": {"row": k9, **{k: side[k][s_row[i9[k9]]] for k, _ in SIDE9[1:]}}, "axis10": {"row": k10, **{k: axis[k][x_row[i10[k10]]] for k, _ in AXIS10[1:]}}}
         raw = encode({"schema": SCHEMA, "release": index["release"], "asOf": index["asOf"], "source": index["source"], "license": index["license"], "shard": f"{s:x}"}, tables, LAYOUT); z = gzip.compress(raw, compresslevel=9, mtime=0)
         with open(os.path.join(out, f"{s:x}.bin.gz"), "wb") as f: f.write(z)
-        files[f"{s:x}.bin.gz"] = (len(z), len(raw), hashlib.sha256(z).hexdigest())
+        files[f"{s:x}.bin.gz"] = (len(z), len(raw), hashlib.sha256(z).hexdigest(), hashlib.sha256(raw).hexdigest())
     lines = "".join(f"{v[2]}  {k}\n" for k, v in sorted(files.items())); open(os.path.join(out, "SHA256SUMS"), "w", newline="\n").write(lines); size = np.array([v[0] for v in files.values()]); raw = np.array([v[1] for v in files.values()])
     return {"schema": SCHEMA, "release": index["release"], "asOf": index["asOf"], "shardResolution": PARENT, "files": len(files), "bytes": int(size.sum()), "largestBytes": int(size.max()), "largestUncompressedBytes": int(raw.max()), "medianBytes": int(np.median(size)),
-            "rows": {"l10": int(len(b["cell"])), "l9": int(len(a["cell"])), "cells8": int(len(c8))}, "sha256sums": hashlib.sha256(lines.encode()).hexdigest()}
+            "rows": {"l10": int(len(b["cell"])), "l9": int(len(a["cell"])), "cells8": int(len(c8))}, "sha256sums": hashlib.sha256(lines.encode()).hexdigest(),
+            "contentSha256": hashlib.sha256("".join(f"{v[3]}  {k}\n" for k, v in sorted(files.items())).encode()).hexdigest(), "contentNote": "over the uncompressed files: equal on every machine, while the compressed bytes depend on the zlib version"}
 
 
 if __name__ == "__main__":

@@ -133,3 +133,16 @@ def test_a_file_that_is_too_large_stops_the_release(town, monkeypatch):
 def test_scaled_values_and_their_reserved_codes():
     v = K.scaled([0, 9, 10, 5070, 5071, np.inf, np.nan], 20, 5070); assert v.tolist() == [0, 0, 1, 254, 254, 254, 255]
     v = K.scaled([0, 30000, 30001, np.nan], 200, 30000); assert v.tolist() == [0, 150, 254, 255]
+
+
+def test_two_readers_give_the_same_answer_for_every_kind_of_point(town):
+    """The Python reader of the release and the JavaScript lookup of the pack (when Node and h3-js are here) must agree."""
+    import shutil, subprocess
+    Z = mod("32_probe_points.py"); data = os.path.join(town["dir"], "data"); R0 = Z.Release(data); rng = np.random.default_rng(3); pts = []
+    for i, (x, y) in enumerate(np.concatenate([rng.uniform(-3500, 3500, (120, 2)), rng.uniform(-9500, 9500, (80, 2))])): la, lo = (round(v, 6) for v in ll(x, y)); pts.append({"id": str(i), "lat": la, "lon": lo, "expected": R0.answer(la, lo)})
+    kinds = {p["expected"]["state"] for p in pts}; assert {"road", "no_road_here_road_near", "no_road_in_source", "outside"} <= kinds and any("side" in p["expected"].get("frontage", {}) for p in pts)
+    near = [p for p in pts if p["expected"]["state"] == "no_road_here_road_near"]; best = min((haversine_m(near[0]["lat"], near[0]["lon"], *h3.cell_to_latlng(h3.int_to_str(int(c)))) for c, t in zip(town["l10"]["cell"], town["l10"]["type"]) if 2 <= t <= 6))
+    assert abs(near[0]["expected"]["nearest_road"]["distance_m"] - best) <= 5
+    root = os.path.dirname(PIPE); node = shutil.which("node")
+    if node and os.path.isdir(os.path.join(root, "yolk", "node_modules", "h3-js")):
+        pack = os.path.join(town["dir"], "yolk2"); Y.build(data, pack); f = os.path.join(town["dir"], "pts.json"); json.dump({"points": pts}, open(f, "w")); r = subprocess.run([node, os.path.join(root, "yolk", "lookup.mjs"), pack, "--fixtures", f], capture_output=True, text=True); assert r.returncode == 0, r.stdout[-600:]

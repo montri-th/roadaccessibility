@@ -8,18 +8,34 @@ import sys, os, json
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-from h3.api.basic_int import cell_to_latlng, latlng_to_cell
+from h3.api.basic_int import cell_to_latlng, cell_to_parent, grid_ring, latlng_to_cell
 import ra_read as rr
-from ra_common import CLASSES, side_of_point
+from ra_common import CLASSES, haversine_m, side_of_point
 from ra_pack import child_from_pos, read_gz
 
 STATUS = ("measured", "not_yet", "few_targets", "not_connected", "no_start")
+RINGS = 14
 
 
 class Release:
     def __init__(self, data):
         self.index, self.codes, self.T = rr.release(data); _, o = read_gz(os.path.join(data, "occupancy.bin.gz")); c = o["cells8"]
         cell = child_from_pos(np.repeat(o["parents"]["cell"], np.diff(np.append(o["parents"]["start"], len(c["pos"])))), c["pos"], 5, 8); k = np.argsort(cell); self.c8 = {"cell": cell[k], **{n: v[k] for n, v in c.items() if n != "pos"}}
+
+    def nearest_road(self, lat, lon, c10):
+        best, last, k = None, RINGS, 1; b = self.T["l10"]
+        while k <= last:
+            ring = list(grid_ring(c10, k)); r = rr.rows(b, ring)
+            for c, i in zip(ring, r):
+                if i < 0 or not 2 <= int(b["type"][i]) & 7 <= 6: continue
+                d = float(haversine_m(lat, lon, *cell_to_latlng(c)))
+                if best is None or d < best[0]: best = (d, c, int(i))
+            if best is not None and last == RINGS: last = min(RINGS, int(np.ceil(k * 1.16)) + 1)
+            k += 1
+        if best is None: return None
+        d, c, i = best; x = {n: v[i] for n, v in b.items()}; a = self.T["l9"]; k9 = int(rr.rows(a, [cell_to_parent(c, 9)])[0]); ok = k9 >= 0 and int(a["state"][k9]) >> 1 & 7 == 0; pc = lambda n: None if not ok or a[n][k9] == 255 else int(a[n][k9])
+        return {"distance_m": int(np.floor(d / 10 + 0.5)) * 10, "h3_10": f"{c:x}", "type": f"F{int(x['type']) & 7}", "top_class": CLASSES[x["top"]], "depth_from_main_m": None if x["depth_main"] == 65535 else int(x["depth_main"]), "single_entrance": bool(int(x["type"]) >> 3 & 1),
+                "share_1km": pc("reach1"), "share_3km": pc("reach3"), "share_5km": pc("reach5")}
 
     def answer(self, lat, lon):
         one = lambda t, res: int(rr.rows(t, [latlng_to_cell(lat, lon, res)])[0]); T = self.T; k8 = one(self.c8, 8); val = lambda x, none: None if x == none else int(x)
@@ -29,13 +45,19 @@ class Release:
         r = {"state": "no_road_in_source", "release": self.index["release"], "asOf": self.index["asOf"], "source": self.index["source"], "h3_10": f"{c10:x}", "nearest_road_km": int(self.c8["dist_any"][k8]) or None, "nearest_main_road_km": int(self.c8["dist_main"][k8]) or None}
         if k10 >= 0:
             x = {k: v[k10] for k, v in T["l10"].items()}; v = int(x["type"]); bit = lambda n: bool(v >> n & 1); r["state"] = "road" if x["top"] <= 5 else "service_or_track_only"
-            f = {"type": f"F{v & 7}", "top_class": CLASSES[x["top"]], "single_entrance": bit(3), "divided_main": bit(4), "both_directions_here": bit(5), "counted_section": bit(6), "main_not_connected": bit(7), "depth_from_main_m": val(x["depth_main"], 65535), "dead_end_depth_m": val(x["exit_depth"], 65535),
+            f = {"type": f"F{v & 7}", "types_in_cell": [f"F{n}" for n in range(1, 8) if int(x["mask"]) >> n - 1 & 1], "top_class": CLASSES[x["top"]], "single_entrance": bit(3), "divided_main": bit(4), "both_directions_here": bit(5), "counted_section": bit(6), "main_not_connected": bit(7), "depth_from_main_m": val(x["depth_main"], 65535), "dead_end_depth_m": val(x["exit_depth"], 65535),
                  "enclave_km": num(int(x["enclave"]) / 20) if bit(3) else None, "next_junction_m": None if x["junction"] >= 254 else int(x["junction"]) * 20, "interchange_km": None if x["interchange"] >= 254 else num(int(x["interchange"]) / 5), "interchange_beyond_30_km": bool(x["interchange"] == 254)}
             a = int(rr.rows(T["axis10"], [c10])[0])
             if a >= 0:
                 y, z = cell_to_latlng(c10); s, h = side_of_point(lat, lon, y, z, int(T["axis10"]["bearing"][a]), int(T["axis10"]["offset"][a])); f["side"] = {"side": s, "traffic_heading_deg": int(h)}
             r["frontage"] = f
-        elif k9 >= 0: r["state"] = "no_road_here_service_or_track_near" if T["l9"]["state"][k9] & 1 else "no_road_here_road_near"
+            if v & 7 in (1, 7):
+                q = self.nearest_road(lat, lon, c10)
+                if q: r["nearest_road"] = q
+        else:
+            q = self.nearest_road(lat, lon, c10)
+            if q: r["nearest_road"] = q; r["state"] = "no_road_here_road_near"
+            elif k9 >= 0: r["state"] = "no_road_here_service_or_track_near"
         if k9 >= 0:
             x = {k: v[k9] for k, v in T["l9"].items()}; tp = int(x["tp"]); st = STATUS[int(x["state"]) >> 1 & 7]; ok = st == "measured"; pc = lambda n: val(x[n], 255) if ok else None
             if not x["state"] & 1:
