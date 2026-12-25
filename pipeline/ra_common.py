@@ -50,3 +50,14 @@ def sample_points(lat, lon, offsets, step_m):
     s_lon = np.concatenate([lo1[rep] + (lo2[rep] - lo1[rep]) * t, lon[last]])
     s_way = np.concatenate([way_of_node[seg][rep], way_of_node[last]])
     return s_lat, s_lon, s_way
+
+
+def side_of_point(lat, lon, cell_lat, cell_lon, bearing, offset):
+    """Side of a divided road a point stands on, and the direction (degrees) of the traffic that reaches that side.
+
+    bearing and offset are the axis10 values of the point's level-10 cell. Traffic drives on the left.
+    """
+    k = np.radians(1) * EARTH_R_M; a = np.radians(bearing)
+    x, y = (lon - cell_lon) * k * np.cos(np.radians(cell_lat)), (lat - cell_lat) * k
+    right_of_axis = x * np.cos(a) - y * np.sin(a) - offset
+    return ("B", (bearing + 180) % 360) if right_of_axis > 0 else ("A", bearing % 360)
