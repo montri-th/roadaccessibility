@@ -1,13 +1,22 @@
 {
-  "artifact": "CityMETER Road Accessibility — a map that answers how easily a place is reached by road and from which side, from the whole country down to a cell about 140 m wide",
+  "artifact": "CityMETER Road Accessibility — a map that answers, for any point in Thailand, which kinds of road pass, how many ways out there are, and what share of the circles of 1, 3 and 5 km can drive in; from the whole country down to cells about 143 m wide",
   "productVersion": "0.1.0",
   "updatedOn": "2026-12-25",
+  "group": "Living",
   "ldsVersion": "0.9.7",
   "release": "v0.9.7-owner.1",
   "revision": "standalone-0.9.7-r1",
   "colorSetId": "color-srgb-10",
   "baseDocumentSha256": "d3085cbc0a50195f1cbf0c77b1d77c0d19b84364daf2948eb367348d65432d96",
   "locationIntelligenceProfile": "read (location-intelligence-profile-lds-0.9.7-r1, sha256 5d4856041709735d3a04d4a510a88b551df86c211fdcab8a0707e8fe7c9efc3b), not applied: li.accessibility is defined on target demand reached, and this dataset counts road cells",
+  "question": {
+    "th": "ทำเลนี้เข้าถึงทางถนนได้ง่ายแค่ไหน และเข้าทางไหน",
+    "en": "How easily is this place reached by road, and from which side?"
+  },
+  "routes": {
+    "th": "./",
+    "en": "./?lang=en"
+  },
   "fontRoles": {
     "body": "Bai Jamjuree 400/600",
     "thaiHeadings": "IBM Plex Sans Thai Looped 700",
@@ -15,5 +24,30 @@
     "dataAndMetrics": "JetBrains Mono 400; tabular numerals",
     "navigation": "Material Symbols Rounded approved nav-7 subset"
   },
-  "status": "page frame; the map, the answers and the documents follow in tasks RA-21 to RA-24"
+  "colors": {
+    "applied": "assets/theme.css — the family's tokens (foundation, map roles, states, series 1–10 with their light and dark records)",
+    "categorical": "landometer-series-10-v8, one series and its shape per kind (js/kinds.js): streets FT1 8 ring · FT2 2 square · FT3 1 circle · FT4 3 triangle · FT5 7 hexagon · FT6 6 star · FT7 4 diamond · FT8 9 dash; roads through a cell F1 8 · F2 1 · F3 2 · F4 3 · F5 6 · F6 4 · F7 9; the biggest road of a 1 km cell C1 8 · C2–C4 1 · C5 3 · C6 6 · service or unpaved 9; the name always stands beside the colour",
+    "analytical": "density.area for the length of roads C1–C6 per km² (scaleVersion 554812a7c19107b3a9b8658ba541fc8e13519cb19708e885a425f32d5b30f101): all 41 samples, base-2 log from 0.25 to 32 km/km² with declared end bins, the same HEX on both themes",
+    "withoutScale": "shares of a circle, depths and distances: LDS has no scale of that meaning, so they are figures and neutral ink beside the dashed reference of 64%",
+    "states": "no road in the source = no fill, or the EVID-05 hatch at 135° when asked for; service ways or tracks only = neutral dots; never a data colour and never 0",
+    "parity": "scripts/check-lds-parity.mjs against the LDS base file"
+  },
+  "firstAha": "at half of the places in Bangkok vehicles can drive in from at most a quarter of the 3 km circle, against the country and a perfect street grid; read from data/areas/provinces.json when the page opens",
+  "drilldown": "country → province → district → subdistrict → a place (e=cell:<H3 level 10>, pt=<lat,lng>); browser back and Escape go up a level",
+  "projection": "MapLibre (Web Mercator), 2D, display only; the hexagons are vector tiles made in the page (js/cell-tiles.js)",
+  "languages": [
+    "th",
+    "en"
+  ],
+  "accessibility": [
+    "a table for the areas and for the cells around a place",
+    "the middle of the map can be chosen with Enter or a button",
+    "the six directions are buttons with a name and a figure",
+    "every kind has a shape and a name beside its colour",
+    "one live region says the answer in a sentence",
+    "Escape goes up a level; focus stays visible",
+    "reduced motion respected",
+    "Thai names marked lang=th on the English page"
+  ],
+  "status": "release 0.1.0, checked locally with the national data; not published"
 }

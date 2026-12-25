@@ -32,6 +32,7 @@ test('no Thai is left in any view but names marked as Thai', () => {
   for (const [name, html] of Object.entries(views)) assert.doesNotMatch(own(html), THAI, name);
   for (const t of tables) assert.doesNotMatch(own(JSON.stringify(t).replaceAll('\\"', '"')), THAI);
   assert.match(panel('KBI/D/8102'), /<span lang="th" translate="no">เขาพนม \(District\)<\/span>/);
+  assert.doesNotMatch(own(areaSentence({at: 'KBI/D/8102', areas, entry})), THAI);
 });
 
 test('paragraphs, headings, answers and terms start as a sentence does', () => {
@@ -48,9 +49,9 @@ test('the three answers in English', () => {
   assert.match(text, /More than one, except in the dead end/);
   assert.match(plain(views.nearest), /The nearest road is about 660 m away .* The next two answers are those of that road, not of the chosen point/);
   assert.match(plain(views.nearest), /How many ways out\? of the nearest road estimate One/);
-  assert.equal(placeSentence(place(BLANK)), 'No road in the source around this point · the nearest road is about 660 m away · one way out · about 24% of the 3 km circle within reach');
+  assert.equal(placeSentence(place(BLANK)), 'No road in the source around this point · the nearest road is about 660 m away · one way out · about 24% of the 3 km circle within reach (estimate)');
   assert.equal(day(asOf), '25 December 2026, 04:21 Thai time');
-  assert.match(areaSentence({at: 'KBI', areas, entry}), /^At half of the places in Krabi, vehicles can drive in from at most 30% of the 3 km circle$/);
+  assert.match(areaSentence({at: 'KBI', areas, entry}), /^At half of the places in Krabi, vehicles can drive in from at most 30% of the 3 km circle \(estimate\)$/);
   assert.match(limitsText({p0MaxJunctions: 3, p1MinDeadEndShare: 0.45, p3MaxDeadEndShare: 0.25, p3MinFourWayShare: 0.2, p3MinJunctions: 10}), /fewer than 3 junctions .* at least 45% .* below 25%, crossroads at least 20% .* at least 10 junctions/);
 });
 

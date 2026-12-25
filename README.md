@@ -26,6 +26,32 @@
 | `receipts/` | ใบรับของแต่ละรอบคำนวณ: อินพุต วันที่ของข้อมูล และ SHA-256 |
 | `.github/workflows/` | งานที่รันบน GitHub Actions |
 
+## หน้าเดโม
+
+`index.html` คือหน้าเว็บของชุดข้อมูลนี้ อ่านไทยเป็นหลัก เติม `?lang=en` เพื่ออ่านอังกฤษ ยังไม่เผยแพร่ ที่อยู่เมื่อเผยแพร่คือ `https://citymeter.pages.dev/roadaccessibility/`
+
+- [Product statement](PRODUCT_STATEMENT.md): คำถาม ผู้ใช้ และสิ่งที่หน้านี้ไม่อ้าง
+- [วิธีจัดทำข้อมูล](DATA_METHOD.md): นิยาม ขีดแบ่ง ผลตรวจ และข้อจำกัด
+- [ส่งต่องาน](handoff/README.md) และ [ผลตรวจของรุ่นนี้](handoff/VERIFICATION.md)
+
+เปิดดูในเครื่องพร้อมเดโมที่หน้านี้อ่านร่วม (ขอบพื้นที่และกราฟบริบท) แล้วเข้า `http://127.0.0.1:4173/roadaccessibility/`
+
+```sh
+node scripts/dev/serve.mjs --sibling administrativearea=../administrativearea --sibling pharmacy=../pharmacy
+npm test
+```
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `js/app.js` | สถานะของหน้า การโหลด แผนที่ และปุ่ม |
+| `js/data.js` · `js/cells.js` | โหลดไฟล์ของรุ่นข้อมูล ตรวจ SHA-256 และอ่านไฟล์ `.bin.gz` |
+| `js/cell-tiles.js` · `js/map-layers.js` · `js/h3-loader.js` | สร้างช่องบนแผนที่ในเบราว์เซอร์ และวาดเป็นชั้นของแผนที่ |
+| `js/place.js` · `js/site-card.js` | อ่านทำเลหนึ่งจุด และเขียนสามคำตอบ |
+| `js/panel.js` · `js/tables.js` · `js/legend.js` · `js/trend-view.js` | แผงของพื้นที่ ตาราง คำอธิบายสี และบริบทของพื้นที่ |
+| `js/kinds.js` · `js/scales.js` | แบบของถนน สี สัญลักษณ์ และสเกล |
+| `js/areas.js` · `js/address.js` | ชื่อและรหัสพื้นที่ ที่อยู่ของหน้า และพิกัดที่วาง |
+| `js/shell/` | ชุดกลางของครอบครัวเดโม ไม่แก้ที่นี่ |
+
 ## แหล่งข้อมูลและสัญญาอนุญาต
 
 ข้อมูลถนนมาจาก OpenStreetMap © OpenStreetMap contributors ภายใต้ Open Database License (ODbL) 1.0 รายละเอียดอยู่ใน [`LICENSE-DATA.md`](LICENSE-DATA.md)

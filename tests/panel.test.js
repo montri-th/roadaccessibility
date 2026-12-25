@@ -55,6 +55,12 @@ test('every bar is a button: kinds stay on the map and list the areas that hold 
   assert.match(html, /data-list="R3"[\s\S]*data-action="open" data-id="KBI\/D\/8101"/);
 });
 
+test('where the lower quarter is zero the page says what the zero is', () => {
+  const zero = areaPanel({at: 'KBI', areas, entry: a => (a === 'KBI' ? totals({reach: [0, 12, 30, 100]}) : DATA[a] || null), only: '', list: '', none: false, folds: {}, release, day: ''});
+  assert.match(plain(zero), /อยู่ระหว่าง 0% ถึง 30% .*ไม่มีเส้นทางให้ขับมาถึงนับเป็น 0%/);
+  assert.doesNotMatch(plain(panel('KBI')), /นับเป็น 0%/);
+});
+
 test('the list inside leaves out areas with very few cells and says so', () => {
   const html = panel('KBI', {only: 'FT3'});
   assert.match(plain(html), /ไม่รวมอำเภอที่มีถนนไม่ถึง 50 ช่อง/);

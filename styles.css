@@ -49,7 +49,7 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .map-column { position: absolute; inset: 0 var(--panel-width) 0 0; min-width: 0; }
 .map-panel { position: absolute; inset: 0; background: var(--surface-alt); isolation: isolate; overflow: hidden; container-type: inline-size; }
 #map { position: absolute; inset: 0; }
-.maplibregl-ctrl-attrib { font: 11px/18px var(--font-body); }
+.maplibregl-ctrl-attrib { font: 12px/18px var(--font-body); }
 .map-panel .maplibregl-ctrl.maplibregl-ctrl-attrib { background-color: color-mix(in srgb, var(--surface-card) 92%, transparent); color: var(--text-metadata); }
 .map-panel .maplibregl-ctrl.maplibregl-ctrl-attrib a { color: var(--text-secondary); }
 :root[data-theme="dark"] .map-panel .maplibregl-ctrl-attrib-button { filter: invert(1); }
@@ -82,7 +82,7 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .search-results li.hint { padding: 8px 10px; }
 .search-results button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; background: transparent; text-align: left; white-space: normal; border-radius: 6px; }
 .search-results button:hover, .search-results button:focus-visible { background: var(--surface-alt); }
-.panel-view { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; }
+.panel-view { container: panel / inline-size; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; }
 .panel-view:focus { outline: none; }
 .panel-view:focus-visible { outline: 3px solid var(--interaction-focus-ring); outline-offset: -5px; border-radius: 12px; }
 .map-toolbar { position: absolute; left: 8px; top: 8px; right: 60px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; z-index: 5; }
@@ -178,7 +178,7 @@ td.is-number, th.is-number { text-align: end; white-space: nowrap; }
 .ramp-bar { display: flex; height: 14px; border: 1px solid var(--border-default); }
 .ramp-bar i { flex: 1 1 0; min-width: 0; }
 .ramp-tick { position: absolute; top: 18px; transform: translateX(-50%); font-size: 12px; line-height: 1.2; color: var(--text-metadata); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ramp-tick:first-of-type { transform: none; }
+.ramp-bar + .ramp-tick { transform: none; }
 .ramp-tick:last-of-type { transform: translateX(-100%); }
 
 .map-aha { display: none; }
@@ -287,16 +287,33 @@ td.is-number, th.is-number { text-align: end; white-space: nowrap; }
 .fold > summary::after { content: ""; flex: none; width: 7px; height: 7px; margin-inline: 8px 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
 .fold[open] > summary::after { transform: rotate(-135deg); }
 .fold-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 2px 0 16px; font-size: 13px; line-height: 1.6; }
-.trend-table th { white-space: normal; }
+/* A figure is never cut in two: a wide table scrolls inside its own fold (trend.css) */
+.panel .trend-table :is(th, td) { overflow-wrap: normal; }
+.panel .trend-table thead th { white-space: normal; }
+.panel .trend-table :is(td, tbody th) { white-space: nowrap; }
 
 @media (min-width: 761px) and (max-width: 1100px) {
   :root { --panel-width: min(max(300px, 36%), 400px); }
   .map-legend { width: 348px; }
 }
+/* A narrow key puts the shape above the name, so a word is never cut */
+@media (max-width: 1100px) {
+  .tp-tile { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 4px 5px; }
+}
 @media (max-width: 760px) and (orientation: landscape) {
   :root { --panel-width: min(max(280px, 44%), 440px); }
   .topbar .text-link { display: none; }
-  .map-legend { width: 300px; max-height: calc(100% - 72px); overflow: auto; }
+  .tp-tile { padding: 4px 2px; }
+}
+/* A short map (a phone on its side): the key opens below the toolbar and scrolls in what is left */
+@media (max-height: 520px) and (orientation: landscape) {
+  .map-legend { width: 316px; max-height: calc(100% - 124px); overflow: auto; }
+  .map-panel.is-legend-lifted .map-legend { max-height: calc(100% - var(--attrib-height, 32px) - 124px); }
+}
+/* A narrow panel stacks what stands side by side */
+@container panel (max-width: 309px) {
+  .rose-box, .sides { grid-template-columns: minmax(0, 1fr); }
+  .rose { margin-inline: auto; }
 }
 @media (min-width: 761px), (orientation: landscape) {
   .panel button.mobile-close, .map-toolbar button#mobile-panel { display: none; }
@@ -327,7 +344,6 @@ td.is-number, th.is-number { text-align: end; white-space: nowrap; }
   .legend-toggle[aria-expanded="true"] .legend-title small { display: block; }
   .legend-toggle[aria-expanded="false"] .legend-peek { display: inline-flex; }
   .tp { grid-template-columns: minmax(44px, min-content) repeat(4, minmax(0, 1fr)); }
-  .tp-tile { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 4px 5px; }
   .crumbs-nav { margin-bottom: 0; }
   .crumbs.is-collapsible:not(.is-expanded) .is-collapsible { display: none; }
   .crumbs.is-collapsible:not(.is-expanded) .crumb-ellipsis { display: inline-flex; }
@@ -359,7 +375,5 @@ td.is-number, th.is-number { text-align: end; white-space: nowrap; }
   .map-failure { inset: 25% 12px; }
 }
 @media (max-width: 345px) and (orientation: portrait) {
-  .rose-box { grid-template-columns: minmax(0, 1fr); }
-  .rose { margin-inline: auto; }
-  .sides { grid-template-columns: minmax(0, 1fr); }
+  .tp-tile { padding: 4px 2px; }
 }

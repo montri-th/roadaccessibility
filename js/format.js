@@ -35,6 +35,12 @@ export function day(iso) {
   return dateLabel(text, EN ? 'en' : 'th') || text;
 }
 
+/** The same day in short, for the credit on the map: 25 ธ.ค. 2569 · 25 Dec 2026. */
+export function dayShort(iso) {
+  const text = String(iso ?? ''), moment = /^\d{4}-\d{2}-\d{2}T/.test(text) ? new Date(text) : null;
+  return dateLabel(moment && Number.isFinite(moment.getTime()) ? new Intl.DateTimeFormat('en-CA', THAI_TIME).format(moment) : text, EN ? 'en' : 'th');
+}
+
 /** Metres and the bearing from a to b ([lng, lat]), on a sphere of the radius the family uses for its circles. */
 const RADIUS_M = 6371008.8, RAD = Math.PI / 180;
 export function between([lng1, lat1], [lng2, lat2]) {

@@ -6,7 +6,7 @@ import {BLANK, CELL, LANE, lib, stub} from './release-stub.js';
 import {canEnter, cellAt, cellsAround, centreOf, nearestRoad, provincesOf, readPlace} from '../js/place.js';
 import {frontageName, placeSentence, rose, siteCard} from '../js/site-card.js';
 import {splitOf} from '../js/cells.js';
-import {between, day, towards} from '../js/format.js';
+import {between, day, dayShort, towards} from '../js/format.js';
 
 const read = (cell, change, point) => readPlace({cell, point}, stub(change));
 const words = (cell, change, more, point) => plain(siteCard(read(cell, change, point), more));
@@ -157,13 +157,14 @@ test('the cells around: the place first, then each ring clockwise from north', (
 });
 
 test('one sentence says the three answers', () => {
-  assert.equal(placeSentence(read(LANE)), 'รอบจุดนี้มีซอยตันหรือกลุ่มถนนทางเข้าเดียว · ออกได้ทางเดียว · ไปถึงได้ราว 24% ของวง 3 กม.');
-  assert.equal(placeSentence(read(CELL, {nine: {state: 3 << 1, reach3: 0}})), 'รอบจุดนี้มีถนนสายหลักแบบทางคู่ และอีก 1 แบบ · ออกได้มากกว่าหนึ่งทาง', 'no share where there is none');
-  assert.equal(placeSentence(read(BLANK)), 'รอบจุดนี้ไม่มีถนนในแหล่งข้อมูล · ถนนที่ใกล้ที่สุดห่างราว 660 ม. · ออกได้ทางเดียว · ไปถึงได้ราว 24% ของวง 3 กม.');
+  assert.equal(placeSentence(read(LANE)), 'รอบจุดนี้มีซอยตันหรือกลุ่มถนนทางเข้าเดียว · ออกได้ทางเดียว · ไปถึงได้ราว 24% ของวง 3 กม. (ประมาณการ)');
+  assert.equal(placeSentence(read(CELL, {nine: {state: 3 << 1, reach3: 0}})), 'รอบจุดนี้มีถนนสายหลักแบบทางคู่ และอีก 1 แบบ · ออกได้มากกว่าหนึ่งทาง (ประมาณการ)', 'no share where there is none');
+  assert.equal(placeSentence(read(BLANK)), 'รอบจุดนี้ไม่มีถนนในแหล่งข้อมูล · ถนนที่ใกล้ที่สุดห่างราว 660 ม. · ออกได้ทางเดียว · ไปถึงได้ราว 24% ของวง 3 กม. (ประมาณการ)');
 });
 
 test('the moment of the source is printed in Thai time, a plain date as it stands', () => {
   assert.equal(day('2026-12-24T21:21:14Z'), '25 ธันวาคม 2569 เวลา 04:21 น.');
   assert.equal(day('2026-12-24'), '24 ธ.ค. 2569');
   assert.deepEqual([day(''), day(null)], ['', '']);
+  assert.deepEqual([dayShort('2026-12-24T21:21:14Z'), dayShort('2026-12-24'), dayShort('')], ['25 ธ.ค. 2569', '24 ธ.ค. 2569', '']);
 });

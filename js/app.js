@@ -19,7 +19,7 @@ import {codecOptions, MEASURES, parsePlace, parsePoint, pointText, readAddress, 
 import {createStore} from './data.js';
 import {splitOf} from './cells.js';
 import {boxesTouch, createTiler, levelFor, SERVICE_ONLY} from './cell-tiles.js';
-import {day, num, towards} from './format.js';
+import {day, dayShort, num, towards} from './format.js';
 import {loadH3} from './h3-loader.js';
 import {classKind, fabricKind, frontageKind} from './kinds.js';
 import {cellWidth, legendHtml} from './legend.js';
@@ -49,7 +49,7 @@ const state = {
   at: 'TH', pick: null, measure: 'type', only: '', none: false, tableOpen: false, t: '', page: 0, folds: {}, list: '',
   place: null, reading: '', ring: 0, sector: null, hover: '',
   release: undefined, country: null, units: null, overview: null, areas: null, frames: new Map(), index: null, h3: null, tiler: null, level: 6, under: 0, far: true, trend: {id: 'population', chip: '', docs: new Map()},
-  map: null, loaded: false, mapTheme: '', budget: mapBudget(), labels: null, legendOpen: !mobilePortrait(),
+  map: null, loaded: false, fitted: false, mapTheme: '', budget: mapBudget(), labels: null, legendOpen: !matchMedia('(max-width: 760px) and (orientation: portrait), (max-height: 520px)').matches, // folded where the map is small
 };
 const PARTIAL = {
   outlines: ['ขอบเขตจังหวัด', 'แผนที่ไม่แสดงขอบจังหวัด แผงข้อมูลยังใช้ได้', 'Province outlines', 'The map shows no province outlines; the panel still works'],
@@ -79,8 +79,8 @@ function restore(own) { Object.assign(state, readAddress(own, state.areas), {pag
 async function open(at, {fromHistory = false, fit = true} = {}) {
   const moved = at !== state.at || Boolean(state.pick);
   Object.assign(state, {at, pick: null, place: null, reading: '', ring: 0, sector: null}, moved ? {page: 0, list: ''} : {});
+  if (moved && at !== 'TH') openMobilePanel(); // before the map is fitted: a phone's sheet covers part of it
   update({fit, fromHistory, top: moved});
-  if (moved && at !== 'TH') openMobilePanel();
   if (moved && !fromHistory) keepFocus();
   const code = provinceOf(at);
   if (at === 'TH' || (state.frames.has(code) && state.units)) return;
@@ -104,8 +104,8 @@ async function choosePlace({cell = '', point = null}, {fromHistory = false, move
     if (late()) return;
     const id = cell || cellAt(h3, point), spot = point || centreOf(h3, id);
     Object.assign(state, {pick: {cell: id, point}, place: null, reading: 'loading', ring: 0, sector: null, page: 0, at: state.areas.provinceAt(spot) || state.at});
-    update({fromHistory: true, top: true});
     openMobilePanel();
+    update({fromHistory: true, top: true});
     if (move) showPlace(spot);
     const index = await readIndex(), codes = provincesOf(id, {h3, index});
     if (codes.length) {
@@ -133,14 +133,14 @@ async function choosePlace({cell = '', point = null}, {fromHistory = false, move
   if (!fromHistory) keepFocus();
 }
 const readyH3 = async () => (state.h3 ||= await loadH3());
-/** The middle of the part of the map that is in sight (a phone's sheet covers the rest). */
-function sightCentre() {
-  const map = $('map').getBoundingClientRect(), sheet = mobilePortrait() && $('panel').classList.contains('is-open') ? $('panel').getBoundingClientRect().height : 0;
-  return [map.width / 2, (map.height - Math.min(sheet, map.height * 0.8)) / 2];
-}
+/** What a phone's open sheet covers, 0 elsewhere: its resting height (styles.css), also while its content is still loading. */
+const sheetHeight = () => (mobilePortrait() && $('panel').classList.contains('is-open') ? innerHeight * 0.56 : 0);
+/** The middle of the part of the map that is in sight. */
+function sightCentre() { const map = $('map').getBoundingClientRect(); return [map.width / 2, (map.height - sheetHeight()) / 2]; }
 /** Bring a place into sight: near enough to see the street it is on; closer views stay as they are. */
 function showPlace(point) {
   if (!state.map) return;
+  state.fitted = false;
   const {map} = state, box = $('map').getBoundingClientRect(), [x, y] = sightCentre(), zoom = map.getZoom();
   map.easeTo({center: point, zoom: zoom < 12.4 ? STREET_ZOOM : zoom, offset: [x - box.width / 2, y - box.height / 2], duration: reduced() ? 0 : 700});
 }
@@ -192,10 +192,10 @@ function update({fit = false, fromHistory = false, top = false} = {}) {
   fillTrend();
   const named = areas.isThaiOnly(at) ? parentOf(at) || at : at; // an English tab title names the district when the subdistrict has no English name
   document.title = pageTitle(pick ? L(`ทำเลใน${areas.name(at)}`, `Place in ${areas.name(named)}`) : at === 'TH' ? 'Road Accessibility' : areas.name(at));
-  const said = !state.release || state.reading ? '' : state.place ? placeSentence(state.place) : areaSentence(context());
-  $('announcement').textContent = said;
+  const said = !state.release || state.reading ? '' : state.place ? esc(placeSentence(state.place)) : areaSentence(context());
+  $('announcement').innerHTML = said;
   // a phone with its sheet closed: the page's question on the first view, the answer of the view after that
-  write($('map-aha'), `<h2>${esc(at === 'TH' && !pick ? L('ทำเลนี้เข้าถึงทางถนนได้ง่ายแค่ไหน และเข้าทางไหน', 'How easily is this place reached by road, and from which side?') : said || L('กำลังอ่าน…', 'Reading…'))}</h2><button type="button" class="btn" data-action="open-panel">${at === 'TH' && !pick ? L('เลือกทำเล', 'Choose a place') : L('ดูต่อ', 'More')}</button>`);
+  write($('map-aha'), `<h2>${at === 'TH' && !pick ? L('ทำเลนี้เข้าถึงทางถนนได้ง่ายแค่ไหน และเข้าทางไหน', 'How easily is this place reached by road, and from which side?') : said || L('กำลังอ่าน…', 'Reading…')}</h2><button type="button" class="btn" data-action="open-panel">${at === 'TH' && !pick ? L('เลือกทำเล', 'Choose a place') : L('ดูต่อ', 'More')}</button>`);
   if (!fromHistory) save();
   if (fit) fitView();
 }
@@ -394,6 +394,7 @@ function renderLabels() {
 }
 function fitView() {
   if (!state.map) return;
+  state.fitted = !state.pick;
   if (state.pick) { fitRing(state.ring || 3); return; }
   const {map, at} = state, box = boxOf(at) || boxOf(provinceOf(at)) || boxOf('TH'), grow = kindOf(at) === 'subdistrict' ? 0.2 : 0.04, dx = (box[2] - box[0]) * grow, dy = (box[3] - box[1]) * grow;
   const target = at === 'TH' ? THAILAND : [[box[0] - dx, box[1] - dy], [box[2] + dx, box[3] + dy]];
@@ -411,7 +412,7 @@ function fitRing(km) {
 /** Room for the area: clear of the toolbar, and of the legend either over it or beside it, whichever shows the area larger. */
 function cameraPadding(target = THAILAND) {
   const el = $('map'), h = el.clientHeight, w = el.clientWidth, frame = el.getBoundingClientRect(), phone = mobilePortrait();
-  const legend = $(phone ? 'map-dock' : 'map-legend').getBoundingClientRect(), sheet = phone && $('panel').classList.contains('is-open') ? $('panel').getBoundingClientRect().height : 0;
+  const legend = $(phone ? 'map-dock' : 'map-legend').getBoundingClientRect(), sheet = sheetHeight();
   const top = Math.min(64, h * 0.12), right = Math.min(phone ? 24 : 64, w * 0.1), left = Math.min(32, w * 0.06);
   const over = {top, right, left, bottom: Math.min(h * 0.74, Math.max(sheet + 12, legend.height ? frame.bottom - legend.top + 12 : 36))};
   if (phone || !legend.height) return over;
@@ -422,11 +423,12 @@ const MAP_LOCALE = {
   'Map.Title': L('แผนที่การเข้าถึงทางถนน', 'Map of road access'), 'NavigationControl.ZoomIn': L('ซูมเข้า', 'Zoom in'), 'NavigationControl.ZoomOut': L('ซูมออก', 'Zoom out'),
   'NavigationControl.ResetBearing': L('หมุนกลับทิศเหนือ', 'Reset north'), 'AttributionControl.ToggleAttribution': L('เปิดหรือปิดเครดิตแผนที่', 'Toggle the map credits'),
 };
-const CREDIT = L('ถนน: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL 1.0) · ขอบพื้นที่: CityMETER', 'Roads: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL 1.0) · outlines: CityMETER');
+/** The credit on the map: whose roads, of which day, inside whose outlines. */
+const credit = date => `${L('ถนน', 'Roads')}: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL 1.0)${date ? L(` ณ ${date}`, `, ${date}`) : ''} · ${L('ขอบพื้นที่', 'outlines')}: CityMETER`;
 function initMap() {
   state.mapTheme = document.documentElement.dataset.theme;
   const map = new maplibregl.Map({container: 'map', bounds: THAILAND, fitBoundsOptions: {padding: 24}, maxPitch: 0, minZoom: MIN_ZOOM, maxZoom: 18, renderWorldCopies: false, dragRotate: false, pitchWithRotate: false,
-    attributionControl: {compact: true, customAttribution: CREDIT}, locale: MAP_LOCALE, style: buildMapStyle(state.mapTheme), pixelRatio: budgetPixelRatio(state.budget), maxTileCacheZoomLevels: state.budget.cacheZoomLevels});
+    attributionControl: {compact: true, customAttribution: credit(dayShort(state.release?.asOf))}, locale: MAP_LOCALE, style: buildMapStyle(state.mapTheme), pixelRatio: budgetPixelRatio(state.budget), maxTileCacheZoomLevels: state.budget.cacheZoomLevels});
   state.map = map;
   guardRetainedTiles(map, maplibregl.version);
   guardElevationFreeze(map, maplibregl.version);
@@ -448,6 +450,7 @@ function initMap() {
   map.on('zoom', () => syncLevel());
   map.on('sourcedata', () => { if (state.under && levelLoaded(map, state.level)) { state.under = 0; showLevel(map, state.level, {none: state.none}); } });
   map.on('load', () => { const c = state.place?.point || state.pick?.point; if (c) showPlace(c); else fitView(); dispatchEvent(new CustomEvent('citymeter:map-ready')); });
+  map.on('movestart', e => { if (e.originalEvent) state.fitted = false; });
   map.on('moveend', keepThailandInView);
   map.on('click', e => {
     const point = [e.lngLat.lng, e.lngLat.lat];
@@ -532,8 +535,10 @@ function placeTip(tip, point) {
 }
 
 /* ---------- controls ---------- */
-function openMobilePanel() { if (mobilePortrait()) { $('panel').classList.add('is-open'); $('mobile-panel').setAttribute('aria-expanded', 'true'); } }
-function closeMobilePanel() { $('panel').classList.remove('is-open', 'is-tall'); $('mobile-panel').setAttribute('aria-expanded', 'false'); $('sheet-grip').setAttribute('aria-expanded', 'false'); }
+function openMobilePanel() { if (mobilePortrait()) { $('panel').classList.add('is-open'); $('mobile-panel').setAttribute('aria-expanded', 'true'); placeCross(); } }
+function closeMobilePanel() { $('panel').classList.remove('is-open', 'is-tall'); $('mobile-panel').setAttribute('aria-expanded', 'false'); $('sheet-grip').setAttribute('aria-expanded', 'false'); placeCross(); }
+/** The cross stands where “choose the centre” will press: the middle of the part of the map in sight. */
+function placeCross() { $('map-cross').style.setProperty('--cross-y', `${sightCentre()[1]}px`); }
 /** One level back: from a place to its area, from an area to the one above. */
 function goUp() { if (state.pick) open(state.at, {fit: false}); else if (state.at !== 'TH') open(parentOf(state.at)); }
 function onAction(event) {
@@ -606,8 +611,11 @@ function wire() {
   $('theme').onchange = applyTheme;
   $('fit-map').onclick = fitView;
   $('country-map').onclick = () => open('TH');
-  $('mobile-panel').onclick = () => ($('panel').classList.contains('is-open') ? closeMobilePanel() : openMobilePanel());
-  $('close-mobile-panel').onclick = closeMobilePanel;
+  addEventListener('resize', placeCross);
+  // a phone's sheet covers or frees part of the map: an area the reader has not moved away from is fitted again
+  const refit = () => { if (state.fitted) fitView(); };
+  $('mobile-panel').onclick = () => { if ($('panel').classList.contains('is-open')) closeMobilePanel(); else openMobilePanel(); refit(); };
+  $('close-mobile-panel').onclick = () => { closeMobilePanel(); refit(); };
   $('sheet-back').onclick = goUp;
   $('sheet-grip').onclick = () => $('sheet-grip').setAttribute('aria-expanded', String($('panel').classList.toggle('is-tall')));
   wireSearch();

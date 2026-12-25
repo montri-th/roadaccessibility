@@ -180,5 +180,5 @@ export function placeSentence({state, front, near, far, read}) {
   const nearest = near ? L(`ถนนที่ใกล้ที่สุดห่างราว ${metres(near.metres)}`, `the nearest road is about ${metres(near.metres)} away`) : state !== 'road' && far?.any ? L(`ถนนที่ใกล้ที่สุดอยู่ห่าง${km(far.any)}`, `the nearest road is ${km(far.any)} away`) : '';
   const ways = !read.front || read.front.exitDepth === null ? '' : read.front.single ? L('ออกได้ทางเดียว', 'one way out') : L('ออกได้มากกว่าหนึ่งทาง', 'more than one way out');
   const reach = read.streets?.reach3 != null ? L(`ไปถึงได้ราว ${pct(read.streets.reach3)} ของวง 3 กม.`, `about ${pct(read.streets.reach3)} of the 3 km circle within reach`) : '';
-  return [own, nearest, ways, reach].filter(Boolean).join(' · ');
+  return `${[own, nearest, ways, reach].filter(Boolean).join(' · ')}${ways || reach ? ` (${L('ประมาณการ', 'estimate')})` : ''}`;
 }

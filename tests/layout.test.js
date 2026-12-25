@@ -16,9 +16,8 @@ test('buttons that hold sentences wrap; the panel is one column that can shrink'
   assert.match(rule('.panel-view'), /grid-template-columns: minmax\(0, 1fr\)/);
 });
 
-test('no text under 12 px beside the map credit, no colour written outside the theme and the scale', () => {
-  for (const [, px] of css.matchAll(/font(?:-size)?:[^;{}]*?(\d+(?:\.\d+)?)px/g)) assert.ok(Number(px) >= 11, `${px}px`);
-  assert.equal([...css.matchAll(/(?<!maplibregl-ctrl-attrib \{ )font: 11px/g)].length, 0);
+test('no text under 12 px, the map credit included; no colour written outside the theme and the scale', () => {
+  for (const [, px] of css.matchAll(/font(?:-size)?:[^;{}]*?(\d+(?:\.\d+)?)px/g)) assert.ok(Number(px) >= 12, `${px}px`);
   assert.deepEqual(css.match(/#[0-9A-Fa-f]{6}\b/g) || [], []);
 });
 

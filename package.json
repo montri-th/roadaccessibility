@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "CityMETER · Road Accessibility — how easily a place is reached by road and from which side: the kind of road it stands on, the ways out, and how much of the circle around it can drive in, from the country down to a cell about 140 m wide",
+  "description": "CityMETER · Road Accessibility — how easily a place is reached by road and from which side: the kinds of road that pass, the ways out, and how much of the circle around it can drive in, from the country down to a cell about 143 m wide",
   "engines": {
     "node": ">=20.0.0"
   },

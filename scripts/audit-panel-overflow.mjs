@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
  * Layout audit: views of the page are opened in a real browser and measured. A view fails when the panel, the legend, the
- * table or the page scrolls sideways, when an element leaves the panel or its card, when text runs past its box or is cut,
- * when text is smaller than 12 px, or when a control is smaller than 44 px high. Folds (<details>) are opened first.
- * Run it before a release at 320, 360 and 393 px and on a desktop, in Thai and English; it must report 0 issues.
+ * table, the help, the map credit or the page scrolls sideways, when an element leaves the panel or its card, when text
+ * runs past its box or is cut, when a word or a figure is broken over two lines, when text is smaller than 12 px, or when a
+ * control is smaller than 44 px high. Folds (<details>) and the legend are opened first; the length of roads, the table of
+ * an area and of a place, the help and a pasted place in the search box are views of their own. Run it before a release at
+ * 320, 360 and 393 px and on a desktop, in Thai and English, light and dark; it must report 0 issues.
  *
  *   node scripts/dev/serve.mjs --sibling administrativearea=<dir> --sibling pharmacy=<dir>    # the page and its siblings
  *   npm i --no-save playwright-core                                                           # once; uses an installed Chrome
@@ -38,22 +40,41 @@ catch { console.error('The page did not start:', errors.join(' | ')); await brow
 
 await page.evaluate(() => {
   const name = el => `${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className.trim() ? `.${el.className.trim().split(/\s+/).slice(0, 2).join('.')}` : ''} «${(el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 48)}»`;
-  // left out: what is there for screen readers only (the dataset heading of an open area), and a control drawn as a symbol alone
-  const skip = el => el.closest('.sr-only, [hidden]') || el.closest('.dataset-heading, .measure-field span')?.offsetWidth <= 1 || !el.checkVisibility();
+  // left out: what is there for screen readers only (the dataset heading of an open area), and the map library's credit
+  // button, whose press area of 44 px is drawn by the shared styles outside its box
+  const skip = el => el.closest('.sr-only, [hidden], .maplibregl-ctrl-attrib-button') || el.closest('.dataset-heading, .measure-field span')?.offsetWidth <= 1 || !el.checkVisibility();
+  const words = new Intl.Segmenter('th', {granularity: 'word'});
+  /** The first word of a text that stands on two lines; long codes and addresses may break. */
+  const broken = el => {
+    for (const node of el.childNodes) {
+      if (node.nodeType !== 3 || !node.nodeValue.trim()) continue;
+      for (const {segment, index, isWordLike} of words.segment(node.nodeValue)) {
+        if (!isWordLike || segment.length < 2 || segment.length > 20) continue;
+        const range = document.createRange();
+        range.setStart(node, index); range.setEnd(node, index + segment.length);
+        const tops = [...range.getClientRects()].filter(r => r.width > 0.5).map(r => r.top);
+        if (tops.length > 1 && Math.max(...tops) - Math.min(...tops) > 6) return segment;
+      }
+    }
+    return '';
+  };
   window.__audit = () => {
-    const found = [], roots = ['panel', 'map-legend', 'results'].map(id => document.getElementById(id)).filter(e => e && e.checkVisibility());
+    const found = [], roots = [...['panel', 'map-legend', 'map-aha', 'results', 'usage-help'].map(id => document.getElementById(id)), document.querySelector('.maplibregl-ctrl-attrib')].filter(e => e && e.checkVisibility());
     if (document.documentElement.scrollWidth > document.documentElement.clientWidth + 1) found.push({k: 'page-scrolls-sideways'});
     for (const root of roots) {
       const edge = root.getBoundingClientRect();
-      if (root.scrollWidth > root.clientWidth + 1) found.push({k: 'scrolls-sideways', el: root.id, by: root.scrollWidth - root.clientWidth});
+      if (root.scrollWidth > root.clientWidth + 1 && !root.querySelector('.maplibregl-ctrl-attrib-button')) found.push({k: 'scrolls-sideways', el: root.id, by: root.scrollWidth - root.clientWidth});
       for (const el of root.querySelectorAll('*')) {
-        if (skip(el) || el.closest('.table-scroll')) continue;
+        if (skip(el)) continue;
         const r = el.getBoundingClientRect(), cs = getComputedStyle(el), svg = el.ownerSVGElement;
         if (!r.width && !r.height) continue;
-        const by = Math.max(r.right - edge.right, edge.left - r.left);
+        const scrolls = Boolean(el.closest('.table-scroll, .trend-table-fold')); // a table may be wider than its box and scroll inside it
+        const by = scrolls ? 0 : Math.max(r.right - edge.right, edge.left - r.left);
         if (by > 1.5 && !svg) found.push({k: 'leaves-root', el: name(el), by: Math.round(by)});
-        const words = [...el.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim());
-        if (words && !el.matches('.ctl-decorated') && parseFloat(cs.fontSize) < 11.9) found.push({k: 'small-text', el: name(el), by: cs.fontSize});
+        const text = [...el.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim());
+        if (text && !el.matches('.ctl-decorated') && parseFloat(cs.fontSize) < 11.9) found.push({k: 'small-text', el: name(el), by: cs.fontSize});
+        const cut = text && !svg ? broken(el) : '';
+        if (cut) found.push({k: 'word-broken', el: name(el), by: cut});
         if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1 && !svg && !['auto', 'scroll'].includes(cs.overflowX) && !el.closest('.trend-plot')) found.push({k: 'text-runs-past-box', el: name(el), by: el.scrollWidth - el.clientWidth});
         if (el.matches('button, select, input, summary, a.btn') && !el.matches('.link-button, .crumb') && r.height < 43.5) found.push({k: 'small-target', el: name(el), by: Math.round(r.height)});
       }
@@ -67,13 +88,21 @@ await page.evaluate(() => {
   };
 });
 const provinces = await page.evaluate(() => window.__citymeter.state.areas.provinces), views = (cfg.areas || ['TH', ...provinces.filter((_, i) => i % 7 === 0)]).map(at => ({at})).concat(cfg.picks.map(([lat, lng]) => ({pick: [lng, lat]})));
+const first = cfg.picks[0];
+views.push({at: 'TH', density: true}, {at: 'TH', table: true}, {at: 'KBI', table: true, only: 'FT3'}, ...(first ? [{pick: [first[1], first[0]], table: true}] : []), {at: 'TH', paste: '13.7563, 100.5018'}, {at: 'TH', help: true});
 const issues = [];
 for (const v of views) {
-  await page.evaluate(async v => { const c = window.__citymeter; if (v.pick) await c.pick(v.pick); else await c.open(v.at); }, v);
+  await page.evaluate(async v => {
+    const c = window.__citymeter, help = document.getElementById('usage-help'), search = document.getElementById('search');
+    c.set({legendOpen: true, tableOpen: Boolean(v.table), only: v.only || '', measure: v.density ? 'density' : 'type'});
+    if (v.pick) await c.pick(v.pick); else await c.open(v.at);
+    if (search.value || v.paste) { search.value = v.paste || ''; search.dispatchEvent(new Event('input')); }
+    if (v.help) help.showModal(); else if (help.open) help.close();
+  }, v);
   await page.waitForTimeout(250);
   await page.evaluate(() => document.querySelectorAll('#panel-view details').forEach(d => { d.open = true; }));
   await page.waitForTimeout(120);
-  for (const f of await page.evaluate(() => window.__audit())) issues.push({view: v.at || v.pick.join(','), ...f});
+  for (const f of await page.evaluate(() => window.__audit())) issues.push({view: `${v.at || v.pick.join(',')}${['density', 'table', 'paste', 'help'].filter(k => v[k]).map(k => ` ${k}`).join('')}`, ...f});
 }
 const missing = await page.evaluate(() => [...(window.__citymeterI18n?.missing || [])]);
 if (cfg.lang === 'en') for (const text of missing) issues.push({view: 'language', k: 'thai-left', el: text});

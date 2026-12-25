@@ -4,6 +4,7 @@
   "productId": "citymeter-roadaccessibility",
   "productVersion": "0.1.0",
   "releaseTag": "20261225-r1",
+  "updatedOn": "2026-12-25",
   "repository": "https://github.com/montri-th/roadaccessibility",
   "liveUrl": "https://montri-th.github.io/roadaccessibility/",
   "familyUrl": "https://citymeter.pages.dev/roadaccessibility/",
@@ -12,7 +13,7 @@
   },
   "delivery": {
     "cacheTag": "?v=20261225-r1",
-    "status": "in development, not published",
+    "status": "release candidate, not published",
     "routes": {
       "th": "./",
       "en": "./?lang=en"
@@ -22,11 +23,103 @@
     "th": "ทำเลนี้เข้าถึงทางถนนได้ง่ายแค่ไหน และเข้าทางไหน",
     "en": "How easily is this place reached by road, and from which side?"
   },
+  "answers": [
+    {
+      "th": "มีถนนแบบไหนผ่าน",
+      "en": "What kinds of road pass here?",
+      "basis": "counted from the source in the cell of about 143 m; the depth from a main road is an estimate"
+    },
+    {
+      "th": "ออกได้กี่ทาง",
+      "en": "How many ways out?",
+      "basis": "estimate from the network of the source"
+    },
+    {
+      "th": "วงรัศมี 1, 3, 5 กม. ไปถึงได้กี่ส่วน",
+      "en": "How much of the circles of 1, 3 and 5 km is within reach?",
+      "basis": "estimate, beside 64% of a perfect street grid; six directions at 3 km"
+    }
+  ],
+  "levels": [
+    {
+      "id": "country",
+      "address": "",
+      "areas": "77 provinces"
+    },
+    {
+      "id": "province",
+      "address": "at={CODE}",
+      "areas": "its districts"
+    },
+    {
+      "id": "district",
+      "address": "at={CODE}/D/{4 digits}",
+      "areas": "its subdistricts"
+    },
+    {
+      "id": "subdistrict",
+      "address": "at={CODE}/S/{6 digits}",
+      "areas": "none inside"
+    },
+    {
+      "id": "place",
+      "address": "e=cell:{H3 level-10 id}&pt={lat},{lng}",
+      "areas": "the cell of about 143 m and the wider one of about 380 m"
+    }
+  ],
+  "measures": {
+    "type": "kinds of streets, the biggest road, or the roads through a cell, by zoom",
+    "density": "length of roads C1–C6 per km²",
+    "address": "m=density | f.only={FT1–FT8, F1–F7, C1, C2, C5, C6, S} | f.none=1 | view=table"
+  },
+  "data": {
+    "index": "data/index.json",
+    "contract": "docs/data-contract.md",
+    "files": 83,
+    "integrity": "every file is asked for by its SHA-256 and checked before use",
+    "siblings": [
+      "../administrativearea/data/provinces.geojson",
+      "../pharmacy/data/frames/{CODE}.json",
+      "../pharmacy/data/area-index.json",
+      "../administrativearea/data/trend/population-pack/{CODE}.json",
+      "../administrativearea/data/trend/vehicles-new.json"
+    ],
+    "links": "../road/?e=section:{id} for road sections with a published count, never a count or an estimate on this page"
+  },
+  "provenance": {
+    "source": "© OpenStreetMap contributors, ODbL 1.0",
+    "asOf": "data/index.json asOf, printed in Thai time",
+    "boundary": "CityMETER outlines: 77 provinces, 928 districts, 7,436 subdistricts",
+    "line": "one line per view: dataset · source · date · boundary"
+  },
+  "states": {
+    "no_release": "the page opens, says that there is no data yet and keeps search, outlines and context",
+    "no_road_in_source": "text or hatch, never 0",
+    "service_or_track_only": "named, then answered by the nearest road that can be entered",
+    "few_targets": "a sentence instead of a share",
+    "not_connected": "a sentence instead of 0%",
+    "outside": "a sentence"
+  },
+  "nonMapReading": "the table of areas or of the 19 cells around a place; one sentence in a live region",
   "languages": [
     "th",
     "en"
   ],
   "discovery": {
     "robots": "noindex, nofollow"
-  }
+  },
+  "acceptance": [
+    "A1 the first view leads with a finding read from the release",
+    "A2 a press, Enter on the map, or pasted coordinates choose a place and give three answers",
+    "A3 the first answer names every kind of road that passes the cell and never puts the place on a main road",
+    "A4 a cell without a road to enter is answered by the nearest one, and every value says so",
+    "A5 modelled values carry the word estimate; circles stand beside 64%",
+    "A6 a missing value is a sentence or a dash, never 0",
+    "A7 dataset, source, date and boundary on every view",
+    "A8 every bar, petal and row can be pressed and leads to its area or place",
+    "A9 the address reopens the same area, place, exact point and table",
+    "A10 English has no Thai left but names without an English form",
+    "A11 no side scroll, no text outside its card, 44 px controls and 12 px text at 320, 360, 393 px and on a desktop, in both languages and themes",
+    "A12 at most 250 files on the portal; the first load without the basemap is at most 1.5 MiB"
+  ]
 }

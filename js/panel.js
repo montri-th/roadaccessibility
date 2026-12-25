@@ -78,8 +78,8 @@ function insideList({at, areas, entry, code, limit = 6}) {
   const all = areas.inside(at).map(id => ({id, a: entry(id)})).filter(r => r.a), rows = all.filter(r => (reach ? r.a.reach3.n : r.a.cells9.road) >= least).map(r => ({...r, v: kindShare(r.a, code)})).filter(r => r.v !== null && r.v > 0).sort((x, y) => y.v - x.v || (x.id < y.id ? -1 : 1));
   const small = all.some(r => (reach ? r.a.reach3.n : r.a.cells9.road) < least);
   if (!rows.length) return '';
-  const top = reach ? 100 : Math.max(rows[0].v, 1), word = insideWord(at), title = reach ? L(`ค่ากลางของแต่ละ${word}`, `Middle value of each of the ${word}`) : L(`${word}ที่มี “${kind.th}” เป็นสัดส่วนมากที่สุด`, `The ${word} with the largest share of “${kind.en}”`);
-  return `<div class="inside-list" data-list="${code}"><h4 class="answer-sub">${esc(title)}</h4><ul class="bar-list">${rows.slice(0, limit).map(r => `<li><button type="button" class="bar-row no-mark${kind ? ` s${kind.series}` : ''}" data-action="open" data-id="${esc(r.id)}"><span class="bar-name">${areas.html(r.id)}</span><b class="bar-value data-number">${pct(r.v)}</b><span class="bar-track" aria-hidden="true"><i style="width:${(100 * r.v / top).toFixed(1)}%"></i></span></button></li>`).join('')}</ul>${small ? `<p class="hint">${L(`ไม่รวม${word}ที่มีถนนไม่ถึง ${least} ช่อง`, `${word.charAt(0).toUpperCase()}${word.slice(1)} with fewer than ${least} cells with a road are left out`)}</p>` : ''}${rows.length > limit ? `<p class="actions"><button type="button" class="btn quiet" data-action="table">${L(`ดูทั้ง ${num(rows.length)} ${word}ในตาราง`, `See all ${num(rows.length)} ${word} in the table`)}</button></p>` : ''}</div>`;
+  const word = insideWord(at), title = reach ? L(`ค่ากลางของแต่ละ${word}`, `Middle value of each of the ${word}`) : L(`${word}ที่มี “${kind.th}” เป็นสัดส่วนมากที่สุด`, `The ${word} with the largest share of “${kind.en}”`);
+  return `<div class="inside-list" data-list="${code}"><h4 class="answer-sub">${esc(title)}</h4><ul class="bar-list">${rows.slice(0, limit).map(r => `<li><button type="button" class="bar-row no-mark${kind ? ` s${kind.series}` : ''}" data-action="open" data-id="${esc(r.id)}"><span class="bar-name">${areas.html(r.id)}</span><b class="bar-value data-number">${pct(r.v)}</b><span class="bar-track" aria-hidden="true"><i style="width:${r.v.toFixed(1)}%"></i></span></button></li>`).join('')}</ul>${small ? `<p class="hint">${L(`ไม่รวม${word}ที่มีถนนไม่ถึง ${least} ช่อง`, `${word.charAt(0).toUpperCase()}${word.slice(1)} with fewer than ${least} cells with a road are left out`)}</p>` : ''}${rows.length > limit ? `<p class="actions"><button type="button" class="btn quiet" data-action="table">${L(`ดูทั้ง ${num(rows.length)} ${word}ในตาราง`, `See all ${num(rows.length)} ${word} in the table`)}</button></p>` : ''}</div>`;
 }
 
 /** The kinds of a list as bars to press, each with its share here and a mark at the share of the country. */
@@ -105,7 +105,7 @@ function reachSection(ctx, a) {
   const inside = insideKind(ctx.at);
   return `<section class="section" id="reach"><div class="section-heading"><h3>${L('วงรัศมี 3 กม. ไปถึงได้กี่ส่วน', 'How much of the 3 km circle is within reach')}</h3>${estimate()}</div>
 <button type="button" class="reach-row" data-action="list" data-id="${REACH}" aria-pressed="${open}"${inside ? '' : ' disabled'}><span>${L('ค่ากลาง', 'Middle')}</span><span class="track" aria-hidden="true"><i style="left:${p25}%;width:${Math.max(p75 - p25, 1)}%"></i><span class="median" style="left:${p50}%"></span><span class="ref" style="left:${GRID_SHARE}%"></span></span><b class="data-number">${pct(p50)}</b></button>
-<p>${L(`ครึ่งหนึ่งของช่องอยู่ระหว่าง <strong>${pct(p25)}</strong> ถึง <strong>${pct(p75)}</strong> นับจาก ${cells(n)}ที่มีถนนหรือทางบริการ`, `Half of the cells lie between <strong>${pct(p25)}</strong> and <strong>${pct(p75)}</strong>, out of ${cells(n)} with a road or a service way`)}${inside ? ` · ${L(`กดแถบเพื่อดูราย${insideWord(ctx.at)}`, `press the bar for each of the ${insideWord(ctx.at)}`)}` : ''}</p>${gridNote()}${open ? insideList({...ctx, code: REACH}) : ''}</section>`;
+<p>${L(`ครึ่งหนึ่งของช่องอยู่ระหว่าง <strong>${pct(p25)}</strong> ถึง <strong>${pct(p75)}</strong> นับจาก ${cells(n)}ที่มีถนนหรือทางบริการ`, `Half of the cells lie between <strong>${pct(p25)}</strong> and <strong>${pct(p75)}</strong>, out of ${cells(n)} with a road or a service way`)}${inside ? ` · ${L(`กดแถบเพื่อดูราย${insideWord(ctx.at)}`, `press the bar for each of the ${insideWord(ctx.at)}`)}` : ''}</p>${p25 === 0 ? `<p class="hint">${L('ช่องที่แหล่งข้อมูลไม่มีเส้นทางให้ขับมาถึงนับเป็น 0% ในค่ากลางของพื้นที่', 'Cells that the source has no route to count as 0% in the middle value of an area')}</p>` : ''}${gridNote()}${open ? insideList({...ctx, code: REACH}) : ''}</section>`;
 }
 
 function frontageFold(ctx, a, nation) {
@@ -133,8 +133,8 @@ export function areaPanel(ctx) {
   const start = at === 'TH' ? `<p class="hint">${L('กดแผนที่เพื่อเจาะลงไปจนถึงทำเล หรือวางพิกัดในช่องค้นหา', 'Press the map to go down to a place, or paste coordinates in the search box')}</p>` : '';
   return `${head}${finding(ctx, at, a, nation, name)}${start}${streetsSection(ctx, a, nation)}${reachSection(ctx, a)}<div class="folds">${frontageFold(ctx, a, nation)}${lengthFold(ctx, a)}${blankFold(ctx, a)}</div>${contextSection('')}${provenance({release, day, boundary: at === 'TH' ? L('ประเทศไทยและจังหวัด', 'Thailand and its provinces') : name})}`;
 }
-/** The finding in one sentence, for screen readers. */
+/** The finding in one sentence, for screen readers and the closed sheet of a phone; in HTML, since a name can be Thai on an English page. */
 export function areaSentence({at, areas, entry}) {
-  const a = entry(at), name = areas.name(at, {word: kindOf(at) !== 'province'});
-  return a?.reach3.n ? half(name, a.reach3.p50) : name;
+  const a = entry(at), name = areas.html(at, {word: kindOf(at) !== 'province'});
+  return a?.reach3.n ? `${half(name, a.reach3.p50)} (${L('ประมาณการ', 'estimate')})` : name;
 }
