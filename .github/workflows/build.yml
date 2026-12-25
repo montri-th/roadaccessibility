@@ -87,7 +87,7 @@ jobs:
           node yolk/lookup.mjs work/yolk-pack --fixtures work/random-points.json | tail -3
       - run: |
           mkdir -p out/yolk && cp -r data receipts out/ && cp work/steps.json out/steps.json && cp work/probe-points.json out/yolk/
-      - name: The Yolk pack itself (about 65 MB) stays out of the repository; its checksums are in receipts/yolk-pack.json
+      - name: The Yolk pack itself (about 60 MB) stays out of the repository; its checksums are in receipts/yolk-pack.json
         if: matrix.n == 1
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
