@@ -1,0 +1,34 @@
+{
+ "schema": "roadaccessibility-parameters/1",
+ "version": "calibrated-2026-12-25",
+ "exportedFrom": "research master tabs 05_FABRIC_AXES and 08_PARAMETERS",
+ "status": "limits of axis P set once from the national data of release 0.1.0 (receipts/calibration.json); calibrated, not locked",
+ "mainClasses": [
+  "C2",
+  "C3",
+  "C4"
+ ],
+ "junctionMergeM": 20,
+ "singleEntranceMaxKm": 5,
+ "interchangeCapKm": 30,
+ "reachRadiiM": [
+  1000,
+  3000,
+  5000
+ ],
+ "reachMinTargets": 7,
+ "agencyLineMatchM": 50,
+ "trafficSide": "left",
+ "p0MaxJunctions": 3,
+ "p1MinDeadEndShare": 0.45,
+ "p3MaxDeadEndShare": 0.25,
+ "p3MinFourWayShare": 0.2,
+ "method": {
+  "armReadAtM": 25,
+  "armGapDeg": 30,
+  "axisMatchDeg": 30,
+  "turnLimitM": 5000,
+  "note": "chosen by the author for the first release"
+ },
+ "p3MinJunctions": 10
+}
