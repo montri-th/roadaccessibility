@@ -38,6 +38,12 @@ test('an area leads with its own middle value, then with the kind that differs m
   assert.match(text, /ครึ่งหนึ่งของช่องอยู่ระหว่าง 20% ถึง 44% นับจาก 100 ช่องที่มีถนนหรือทางบริการ/);
 });
 
+test('an area whose kinds are close to the country is said to be close, never to stand out by a point or two', () => {
+  const near = areaPanel({at: 'KBI', areas, entry: x => (x === 'KBI' ? totals({road: 100, ft: [9, 2, 17, 12, 4, 17, 2, 37]}) : DATA[x] || null), only: '', list: '', none: false, folds: {}, release, day: ''});
+  assert.match(plain(near), /ใกล้เคียงทั้งประเทศ ไม่มีแบบไหนมากกว่าถึง 3 จุดร้อยละ/);
+  assert.doesNotMatch(plain(near), /แบบที่ต่างจากทั้งประเทศมากที่สุด/);
+});
+
 test('an area without totals says so; an area without an ordinary road says so; neither shows a share of zero', () => {
   assert.match(plain(panel('KBI/D/8103')), /ไม่มียอดรวมของพื้นที่นี้ในข้อมูลรุ่นนี้/);
   assert.match(plain(panel('KBI/D/8103', {loading: true})), /กำลังโหลดตัวเลขของพื้นที่/);

@@ -26,18 +26,21 @@ export function cssVar(name, fallback = '') {
 }
 const width = (a, b, c) => ['interpolate', ['linear'], ['zoom'], 5, a, 9, b, 14, c];
 const is = part => ['==', ['get', 'part'], part];
+/** The outline of the opened area: [casing, line], and thinner while a place is chosen. */
+const OPEN_LINE = {full: [width(3.6, 5.2, 6.4), width(1.6, 2.4, 3)], quiet: [width(2, 2.6, 3.2), width(0.8, 1, 1.3)]};
 
 /** Add the outline and focus layers to a loaded style (called again after every theme change). */
 export function installOutlines(map, {provinces, frame = null}) {
   const line = cssVar('--border-emphasis', '#7D877F'), ink = cssVar('--text-primary', '#182327'), halo = cssVar('--surface-canvas', '#F6F7F3'), hover = cssVar('--map-hover-stroke', '#347DA8'), chosen = cssVar('--map-selected-stroke', '#176B82');
   const data = {provinces, districts: frame?.districts, subdistricts: frame?.areas};
   for (const [key, id] of Object.entries(SOURCES)) map.addSource(id, {type: 'geojson', data: data[key] || EMPTY, ...(key === 'provinces' || key === 'open' ? {} : {maxzoom: 16})});
-  const add = (id, source, paint, more = {}) => map.addLayer({id, type: 'line', source, layout: {'line-join': 'round', 'line-cap': 'round', ...more.layout}, paint, ...(more.filter ? {filter: more.filter} : {}), ...(more.minzoom ? {minzoom: more.minzoom} : {})});
+  const add = (id, source, paint, more = {}) => map.addLayer({id, type: 'line', source, layout: {'line-join': 'round', 'line-cap': 'round', ...more.layout}, paint, ...(more.filter ? {filter: more.filter} : {}), ...(more.minzoom ? {minzoom: more.minzoom} : {}), ...(more.maxzoom ? {maxzoom: more.maxzoom} : {})});
   add('ra-subdistrict-line', SOURCES.subdistricts, {'line-color': line, 'line-width': width(0.3, 0.6, 1.2)}, {minzoom: 10.5});
   add('ra-district-line', SOURCES.districts, {'line-color': line, 'line-width': width(0.4, 1.1, 2)});
-  add('ra-province-line', SOURCES.provinces, {'line-color': ink, 'line-width': width(0.5, 1.1, 1.8)});
-  add('ra-open-casing', SOURCES.open, {'line-color': halo, 'line-width': width(3.6, 5.2, 6.4)});
-  add('ra-open-line', SOURCES.open, {'line-color': ink, 'line-width': width(1.6, 2.4, 3)});
+  // the provinces' outlines are drawn for the country; closer in they would run beside the finer line of the opened area
+  add('ra-province-line', SOURCES.provinces, {'line-color': ink, 'line-width': width(0.5, 1.1, 1.8)}, {maxzoom: 10.5});
+  add('ra-open-casing', SOURCES.open, {'line-color': halo, 'line-width': OPEN_LINE.full[0]});
+  add('ra-open-line', SOURCES.open, {'line-color': ink, 'line-width': OPEN_LINE.full[1]});
   add('ra-ring-casing', SOURCES.focus, {'line-color': halo, 'line-width': 4}, {filter: is('ring')});
   add('ra-ring', SOURCES.focus, {'line-color': ink, 'line-width': 1.6, 'line-dasharray': [3, 2]}, {filter: is('ring'), layout: {'line-cap': 'butt'}});
   add('ra-wedge-casing', SOURCES.focus, {'line-color': halo, 'line-width': 6}, {filter: is('wedge')});
@@ -46,9 +49,33 @@ export function installOutlines(map, {provinces, frame = null}) {
   // a place with no road of its own: the cell of the nearest road, and the straight line to it
   add('ra-way-casing', SOURCES.focus, {'line-color': halo, 'line-width': 5}, {filter: ['in', ['get', 'part'], ['literal', ['near', 'way']]]});
   add('ra-way', SOURCES.focus, {'line-color': chosen, 'line-width': 2.2, 'line-dasharray': [1.6, 1.4]}, {filter: ['in', ['get', 'part'], ['literal', ['near', 'way']]], layout: {'line-cap': 'butt'}});
-  add('ra-pick-casing', SOURCES.focus, {'line-color': halo, 'line-width': 7}, {filter: is('pick')});
-  add('ra-pick', SOURCES.focus, {'line-color': chosen, 'line-width': 3.4}, {filter: is('pick')});
-  map.addLayer({id: 'ra-point', type: 'circle', source: SOURCES.focus, filter: is('point'), paint: {'circle-radius': 5, 'circle-color': chosen, 'circle-stroke-color': cssVar('--map-marker-halo', '#FFFFFF'), 'circle-stroke-width': 2.5}});
+  add('ra-pick-casing', SOURCES.focus, {'line-color': halo, 'line-width': 10}, {filter: is('pick')});
+  add('ra-pick', SOURCES.focus, {'line-color': ink, 'line-width': 4}, {filter: is('pick')});
+  map.addLayer({id: 'ra-point', type: 'circle', source: SOURCES.focus, filter: is('point'), paint: {'circle-radius': 6, 'circle-color': chosen, 'circle-stroke-color': cssVar('--map-marker-halo', '#FFFFFF'), 'circle-stroke-width': 2.5}});
+}
+/** With a place chosen the outline of the opened area steps back: the place and its streets are the subject. */
+export function quietOpenLine(map, quiet) {
+  if (!map.getLayer('ra-open-line')) return;
+  const [casing, line] = OPEN_LINE[quiet ? 'quiet' : 'full'];
+  map.setPaintProperty('ra-open-casing', 'line-width', casing);
+  map.setPaintProperty('ra-open-line', 'line-width', line);
+}
+/**
+ * The base map under the cells. Its streets are the lines of this picture: buildings stay out, the names of the main roads
+ * come in with the view of a place, and every name is written in full ink, because it stands on a colour. Towns wait for the
+ * zoom at which the page's own chips no longer name the provinces, and Bangkok's name is left to the chips.
+ */
+export function settleBase(map) {
+  const ink = cssVar('--text-primary', '#182327'), halo = cssVar('--surface-canvas', '#F6F7F3');
+  if (map.getLayer('building')) map.setLayoutProperty('building', 'visibility', 'none');
+  for (const [id, from, to] of [['place-town', 9.2, 12], ['road-name-major', 12.2, 24]]) if (map.getLayer(id)) map.setLayerZoomRange(id, from, to);
+  if (map.getLayer('place-town')) map.setFilter('place-town', ['all', map.getFilter('place-town'), ['!=', ['get', 'name:en'], 'Bangkok']]);
+  for (const id of ['water-name', 'road-name-major', 'road-name-minor', 'place-quarter', 'place-town']) {
+    if (!map.getLayer(id)) continue;
+    map.setPaintProperty(id, 'text-color', ink);
+    map.setPaintProperty(id, 'text-halo-color', halo);
+    map.setPaintProperty(id, 'text-halo-width', 1.8);
+  }
 }
 /* ---------- the cells ---------- */
 export const LEVELS = Object.freeze([6, 7, 8, 9, 10]);
@@ -57,7 +84,8 @@ const sourceOf = level => `ra-cells-${level}`, noneOf = level => `ra-none-${leve
 /** Tiles are asked for at these zooms; closer in, the last one is stretched. */
 const TILE_ZOOMS = {6: [3, 7], 7: [6, 10], 8: [8, 10], 9: [9, 13], 10: [13, 15]};
 /** Where a cell is wide enough for a hairline round it, and for its shape. */
-const EDGE_FROM = {6: 6.2, 7: 7.6, 8: 9.1, 9: 10.7, 10: 13}, SHAPE_FROM = {7: 9.3, 9: 12.1, 10: 13.6};
+/** Edges for the wide cells only: from level 8 on the streets of the base map are the lines, and a mesh of hexagons would hide them. */
+const EDGE_FROM = {6: 6.2, 7: 7.6}, SHAPE_FROM = {7: 9.3, 9: 12.1, 10: 13.6};
 
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 /** 135° hatch (EVID-05 no data) and the dots of “service ways only”, as repeating pictures. */
@@ -105,7 +133,7 @@ export function installCells(map, {url, bounds, look}) {
     map.addLayer({id: `ra-none-${level}`, type: 'fill', source: noneOf(level), 'source-layer': 'n', layout, paint: {'fill-pattern': 'ra-hatch'}}, before);
     map.addLayer({id: `ra-fill-${level}`, type: 'fill', ...cells, filter: ['!=', kind, SERVICE_ONLY], paint: {'fill-color': fillOf(level, look), 'fill-antialias': false}}, before);
     if (level === 9) map.addLayer({id: 'ra-service-9', type: 'fill', ...cells, filter: ['==', kind, SERVICE_ONLY], paint: {'fill-pattern': 'ra-dots'}}, before);
-    map.addLayer({id: `ra-edge-${level}`, type: 'line', ...cells, minzoom: EDGE_FROM[level], paint: {'line-color': edge, 'line-width': ['interpolate', ['linear'], ['zoom'], EDGE_FROM[level], 0.3, EDGE_FROM[level] + 2, 1]}}, before);
+    if (EDGE_FROM[level]) map.addLayer({id: `ra-edge-${level}`, type: 'line', ...cells, minzoom: EDGE_FROM[level], paint: {'line-color': edge, 'line-width': ['interpolate', ['linear'], ['zoom'], EDGE_FROM[level], 0.3, EDGE_FROM[level] + 2, 1]}}, before);
     if (SHAPE_FROM[level]) map.addLayer({id: `ra-shape-${level}`, type: 'symbol', source: sourceOf(level), 'source-layer': 'c', minzoom: SHAPE_FROM[level], filter: ['!=', kind, SERVICE_ONLY], paint: {'icon-opacity': shapeOf(level, look)},
       layout: {...layout, 'icon-image': by('k', kindsOf(level).map((k, i) => [i + 1, `ra-shape-${k.series}`]), ''), 'icon-size': ['interpolate', ['linear'], ['zoom'], SHAPE_FROM[level], 0.62, SHAPE_FROM[level] + 1.6, 1], 'icon-allow-overlap': true, 'icon-ignore-placement': true}}, labels);
   }

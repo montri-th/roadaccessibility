@@ -28,7 +28,7 @@ import {cellAt, cellsAround, centreOf, provincesOf, readPlace} from './place.js'
 import {placeSentence, RADII, siteCard} from './site-card.js';
 import {areaTable, nearTable} from './tables.js';
 import {docFor, setById, trendHtml} from './trend-view.js';
-import {EMPTY, collection, installAreaLabels, installCells, installOutlines, levelLoaded, paintCells, PROTOCOL, renewCells, setData, setFrame, showLevel} from './map-layers.js';
+import {EMPTY, collection, installAreaLabels, installCells, installOutlines, levelLoaded, paintCells, PROTOCOL, quietOpenLine, renewCells, setData, setFrame, settleBase, showLevel} from './map-layers.js';
 import {MIN_ZOOM, THAILAND, thailandShift} from './bounds.js';
 import {loadMapLibrary} from './shell/vendors.js';
 import {buildMapStyle} from './shell/map-style.js';
@@ -367,6 +367,7 @@ function renderFocus() {
     renderRingLabels(shown ? centre : null);
   } else renderRingLabels(null);
   setData(map, 'focus', collection(out));
+  quietOpenLine(map, Boolean(pick));
 }
 let ringLabels = [];
 function renderRingLabels(centre) {
@@ -439,6 +440,7 @@ function initMap() {
     reservedBottom: () => { const boxes = [$('map').querySelector('.maplibregl-ctrl-attrib'), ...(mobilePortrait() ? [$('map-dock')] : [])].map(e => e?.getBoundingClientRect()).filter(b => b?.height);
       return Math.max(28, $('map').getBoundingClientRect().bottom - Math.min(...boxes.map(b => b.top)) + 4); }});
   map.on('style.load', () => {
+    settleBase(map);
     if (state.tiler) { installCells(map, {url: cellUrl, bounds: [97.2, 5.4, 105.9, 20.7], look: state}); state.tiledFor = openCode(); }
     installOutlines(map, {provinces: state.outlines});
     state.loaded = true;
