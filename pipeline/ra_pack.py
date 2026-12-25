@@ -32,6 +32,9 @@ INDEX_PARENTS = [("cell", "uint64"), ("start", "uint32")]
 INDEX8 = [("pos", "uint16"), ("state", "uint8"), ("top", "uint8"), ("dist_any", "uint8"), ("dist_main", "uint8"), ("province", "uint8")]
 INDEX_TABLES = {"parents": INDEX_PARENTS, "cells8": INDEX8}
 
+LINKS10 = [("pos", "uint16"), ("section", "uint16")]
+LINK_TABLES = {"parents": INDEX_PARENTS, "links10": LINKS10}
+
 OVER = [("cell", "uint64"), ("top", "uint8"), ("fabric", "uint8"), ("share", "uint8"), ("density", "uint16")]
 OVERVIEW_TABLES = {"cells6": OVER, "cells7": OVER}
 

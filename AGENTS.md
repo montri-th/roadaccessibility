@@ -28,12 +28,13 @@
 - ไม่เก็บไฟล์ OpenStreetMap ดิบทั้งประเทศใน repo
 - ไม่ใส่ลิงก์เอกสารภายใน รหัสไฟล์ หรือ path ในเครื่องในไฟล์ของ repo
 - ไม่แก้ `docs/access-plan/plan.json` ด้วยมือ
-- ไม่ merge เข้า `main` เมื่อ acceptance หรือ verify ยังไม่ผ่าน และไม่เปิด GitHub Pages ก่อนงาน RA-25
+- ไม่ merge เข้า `main` เมื่อ acceptance หรือ verify ยังไม่ผ่าน และไม่เปิด GitHub Pages ก่อนหน้าเดโมผ่านการตรวจครบ
 
 ## คำสั่งตรวจ
 
 ```sh
 python3 -I -m pytest pipeline/tests        # งานคำนวณ
+bash pipeline/run_all.sh <ไฟล์ .osm.pbf> <ขอบตำบล> <data ของเดโม Road> <repo ของเดโมสาขา>   # คำนวณทั้งประเทศ (หน่วยความจำราว 11 GB)
 ```
 
 คำสั่งตรวจของเดโมเว็บจะเพิ่มเมื่อโครงเดโมเข้ามา (งาน RA-20)

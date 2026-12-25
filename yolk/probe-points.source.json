@@ -1,0 +1,20 @@
+{
+ "note": "Points used to check the Yolk pack. The first three are the points where the access levels of Yolk were read on 2026-12-25.",
+ "points": [
+  {"id": "bangna-lane", "name": "บางนา ในซอย ห่างทางหลวง 34 ราว 125 ม.", "lat": 13.6688, "lon": 100.6349},
+  {"id": "latphrao-lane", "name": "ลาดพร้าว ในซอย", "lat": 13.8196, "lon": 100.6102},
+  {"id": "thaphra-khonkaen", "name": "ท่าพระ ขอนแก่น", "lat": 16.3478, "lon": 102.8127},
+  {"id": "asok", "name": "อโศก สุขุมวิท ริมถนนสายหลัก", "lat": 13.7372, "lon": 100.5604},
+  {"id": "rangsit-highway", "name": "รังสิต ริมพหลโยธิน", "lat": 13.989, "lon": 100.617},
+  {"id": "siam-square", "name": "สยามสแควร์", "lat": 13.7447, "lon": 100.5336},
+  {"id": "chiangmai-old-town", "name": "เชียงใหม่ ในคูเมือง", "lat": 18.7883, "lon": 98.9853},
+  {"id": "maehongson-town", "name": "แม่ฮ่องสอน ตัวเมือง", "lat": 19.301, "lon": 97.966},
+  {"id": "nongkhai-riverside", "name": "หนองคาย ริมแม่น้ำโขง", "lat": 17.885, "lon": 102.748},
+  {"id": "rongkluea-border", "name": "ตลาดโรงเกลือ ชายแดนอรัญประเทศ", "lat": 13.664, "lon": 102.548},
+  {"id": "samui-nathon", "name": "หน้าทอน เกาะสมุย", "lat": 9.534, "lon": 99.936},
+  {"id": "kohtao", "name": "เกาะเต่า", "lat": 10.095, "lon": 99.84},
+  {"id": "kaengkrachan-forest", "name": "ป่าแก่งกระจาน", "lat": 12.85, "lon": 99.3},
+  {"id": "thungyai-forest", "name": "ป่าทุ่งใหญ่นเรศวร", "lat": 15.35, "lon": 98.85},
+  {"id": "gulf-of-thailand", "name": "กลางอ่าวไทย", "lat": 12.0, "lon": 100.6}
+ ]
+}
