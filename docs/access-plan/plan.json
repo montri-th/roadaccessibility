@@ -4292,7 +4292,7 @@
    ],
    "prompt": "งานนี้คืองาน RA-25 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-25 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · งานนี้แตะหลาย repo ให้เปิด pull request แยก repo แต่ขออนุมัติครั้งเดียว · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude · ChatGPT",
-   "state": "in_progress"
+   "state": "done"
   },
   {
    "id": "RA-30",
