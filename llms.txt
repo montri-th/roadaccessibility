@@ -26,7 +26,6 @@ Data and method:
 - [Data and method](https://citymeter.pages.dev/roadaccessibility/DATA_METHOD.md): definitions, limits, checks, licence (Thai)
 - [Release index](https://citymeter.pages.dev/roadaccessibility/data/index.json): files with SHA-256, parameters, date of the source
 - [Totals by province](https://citymeter.pages.dev/roadaccessibility/data/areas/provinces.json) · [by district and subdistrict](https://citymeter.pages.dev/roadaccessibility/data/areas/units.json)
-- [File format](https://github.com/montri-th/roadaccessibility/blob/main/docs/data-contract.md) (Thai)
 
 Do not claim from this data: travel time, congestion, traffic, customers, sales, a plot's right to open onto a road, that a place stands on a main road, that a cell without a road in the source has none, or that a location is good or bad. Do not add shares or window counts across cells.
 
