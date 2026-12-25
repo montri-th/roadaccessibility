@@ -41,7 +41,7 @@ class Release:
         one = lambda t, res: int(rr.rows(t, [latlng_to_cell(lat, lon, res)])[0]); T = self.T; k8 = one(self.c8, 8); val = lambda x, none: None if x == none else int(x)
         num = lambda x: int(x) if float(x).is_integer() else float(x)
         if k8 < 0: return {"state": "outside"}
-        c10 = latlng_to_cell(lat, lon, 10); k9, k10 = one(T["l9"], 9), one(T["l10"], 10)
+        axis = None; c10 = latlng_to_cell(lat, lon, 10); k9, k10 = one(T["l9"], 9), one(T["l10"], 10)
         r = {"state": "no_road_in_source", "release": self.index["release"], "asOf": self.index["asOf"], "source": self.index["source"], "h3_10": f"{c10:x}", "nearest_road_km": int(self.c8["dist_any"][k8]) or None, "nearest_main_road_km": int(self.c8["dist_main"][k8]) or None}
         if k10 >= 0:
             x = {k: v[k10] for k, v in T["l10"].items()}; v = int(x["type"]); bit = lambda n: bool(v >> n & 1); r["state"] = "road" if x["top"] <= 5 else "service_or_track_only"
@@ -49,7 +49,7 @@ class Release:
                  "enclave_km": num(int(x["enclave"]) / 20) if bit(3) else None, "next_junction_m": None if x["junction"] >= 254 else int(x["junction"]) * 20, "interchange_km": None if x["interchange"] >= 254 else num(int(x["interchange"]) / 5), "interchange_beyond_30_km": bool(x["interchange"] == 254)}
             a = int(rr.rows(T["axis10"], [c10])[0])
             if a >= 0:
-                y, z = cell_to_latlng(c10); s, h = side_of_point(lat, lon, y, z, int(T["axis10"]["bearing"][a]), int(T["axis10"]["offset"][a])); f["side"] = {"side": s, "traffic_heading_deg": int(h)}
+                axis = int(T["axis10"]["bearing"][a]); y, z = cell_to_latlng(c10); s, h = side_of_point(lat, lon, y, z, int(T["axis10"]["bearing"][a]), int(T["axis10"]["offset"][a])); f["side"] = {"side": s, "traffic_heading_deg": int(h)}
             r["frontage"] = f
             if v & 7 in (1, 7):
                 q = self.nearest_road(lat, lon, c10)
@@ -66,6 +66,8 @@ class Release:
             s = int(rr.rows(T["side9"], [T["l9"]["cell"][k9]])[0])
             if s >= 0:
                 y = {k: v[s] for k, v in T["side9"].items()}; q["sides"] = {"bearing": int(y["bearing"]), "A": {"share_1km": val(y["reach1a"], 255), "share_3km": val(y["reach3a"], 255)}, "B": {"share_1km": val(y["reach1b"], 255), "share_3km": val(y["reach3b"], 255)}, "turnaround_ab_m": val(y["turn_ab"], 65535), "turnaround_ba_m": val(y["turn_ba"], 65535)}
+                # the two tables can write one road's bearing from opposite ends (179 and 2 degrees): the point keeps the letter of the sides above
+                if axis is not None and abs(axis - int(y["bearing"])) > 90: r["frontage"]["side"]["side"] = "B" if r["frontage"]["side"]["side"] == "A" else "A"
             r["reach"] = q
         return r
 

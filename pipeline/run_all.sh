@@ -6,7 +6,7 @@ OSM="$1"; FRAMES="$2"; ROAD="$3"; PEERS="$4"; W=work/run; PM=pipeline/parameters
 RELEASE=$(python3 -I -c "import json; print(json.load(open('pipeline/snapshot.json'))['release'])")
 rm -rf data; mkdir -p "$W" receipts data/areas; : > work/steps.tsv
 step() { local name="$1"; shift; echo "== $name"; /usr/bin/time -f "$name\t%e\t%M" -a -o work/steps.tsv "$@"
-  python3 -I -c "import json; r=[l.rstrip('\n').split('\t') for l in open('work/steps.tsv') if l.count('\t')==2]; json.dump({a:{'seconds':float(b),'peakGB':round(int(c)/1e6,2)} for a,b,c in r}, open('work/steps.json','w'), indent=1)"; }
+  python3 -I -c "import json; r=[l.rstrip('\n').split('\t') for l in open('work/steps.tsv') if l.count('\t')==2]; json.dump({a:{'seconds':float(b),'peakGB':round(int(c)*1024/1e9,2)} for a,b,c in r}, open('work/steps.json','w'), indent=1)"; }
 step extract   python3 -I pipeline/01_extract.py "$OSM" pipeline/class_map.json "$W"
 step land      python3 -I pipeline/ra_land.py "$FRAMES" pipeline/boundaries/provinces.geojson "$W"
 step graph     python3 -I pipeline/10_graph.py "$W" pipeline/class_map.json receipts/graph-qa.json
