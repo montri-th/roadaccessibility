@@ -1,0 +1,4 @@
+{"type": "FeatureCollection", "features": [
+ {"type": "Feature", "properties": {"code": "AAA"}, "geometry": {"type": "Polygon", "coordinates": [[[100.45, 13.65], [100.515, 13.65], [100.515, 13.75], [100.45, 13.75], [100.45, 13.65]]]}},
+ {"type": "Feature", "properties": {"code": "BBB"}, "geometry": {"type": "Polygon", "coordinates": [[[100.515, 13.65], [100.58, 13.65], [100.58, 13.75], [100.515, 13.75], [100.515, 13.65]]]}}
+]}

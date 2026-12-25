@@ -1,0 +1,86 @@
+{
+ "schema": "roadaccessibility-class-map/1",
+ "version": "proposed-2026-12-25",
+ "exportedFrom": "research master tab 03_ROAD_CLASS_MAP",
+ "classes": [
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "C6",
+  "S",
+  "U"
+ ],
+ "highway": {
+  "motorway": "C1",
+  "motorway_link": "C1",
+  "trunk": "C2",
+  "trunk_link": "C2",
+  "primary": "C3",
+  "primary_link": "C3",
+  "secondary": "C4",
+  "secondary_link": "C4",
+  "tertiary": "C5",
+  "tertiary_link": "C5",
+  "unclassified": "C6",
+  "residential": "C6",
+  "living_street": "C6",
+  "road": "C6",
+  "service": "S",
+  "track": "U"
+ },
+ "excludedHighway": [
+  "pedestrian",
+  "footway",
+  "path",
+  "cycleway",
+  "steps",
+  "bridleway",
+  "corridor",
+  "construction",
+  "proposed",
+  "platform",
+  "raceway",
+  "busway",
+  "bus_guideway",
+  "escape",
+  "rest_area",
+  "services"
+ ],
+ "excludedWhen": {
+  "access": [
+   "no"
+  ],
+  "motor_vehicle": [
+   "no"
+  ],
+  "vehicle": [
+   "no"
+  ],
+  "area": [
+   "yes"
+  ]
+ },
+ "privateWhen": {
+  "access": [
+   "private"
+  ]
+ },
+ "onewayForward": [
+  "yes",
+  "true",
+  "1"
+ ],
+ "onewayReverse": [
+  "-1",
+  "reverse"
+ ],
+ "roundaboutImpliesOneway": true,
+ "mainClasses": [
+  "C2",
+  "C3",
+  "C4"
+ ],
+ "sampleStepM": 20
+}

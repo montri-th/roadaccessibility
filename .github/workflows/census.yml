@@ -1,0 +1,68 @@
+name: RA-02 census of road-touched cells
+on:
+  workflow_dispatch:
+    inputs:
+      osm_date:
+        description: "Date of the country file as YYMMDD (blank: newest available)"
+        required: false
+        default: ""
+  push:
+    branches: ["ra-02-census"]
+    paths: ["pipeline/**", ".github/workflows/census.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: census-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  census:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r pipeline/requirements.txt
+      - name: Tests
+        run: python3 -I -m pytest pipeline/tests -q
+      - name: Choose the dated country file
+        id: osm
+        env:
+          OSM_DATE: ${{ inputs.osm_date }}
+        run: echo "file=$(python3 -I pipeline/00_fetch.py choose $OSM_DATE)" >> "$GITHUB_OUTPUT"
+      - name: Cached country file
+        id: pbf
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: work/osm
+          key: osm-${{ steps.osm.outputs.file }}
+      - name: Download
+        if: steps.pbf.outputs.cache-hit != 'true'
+        run: python3 -I pipeline/00_fetch.py download "${{ steps.osm.outputs.file }}" "work/osm/${{ steps.osm.outputs.file }}"
+      - name: Extract roads
+        run: |
+          /usr/bin/time -v python3 -I pipeline/01_extract.py "work/osm/${{ steps.osm.outputs.file }}" pipeline/class_map.json work/a 2> work/time_extract.txt
+          grep -E "Elapsed|Maximum resident" work/time_extract.txt
+      - name: Census
+        run: |
+          /usr/bin/time -v python3 -I pipeline/02_census.py work/a pipeline/boundaries/provinces.geojson receipts/census.json 2> work/time_census.txt
+          grep -E "Elapsed|Maximum resident" work/time_census.txt
+      - name: Run everything a second time from the same file and compare bytes
+        run: |
+          python3 -I pipeline/01_extract.py "work/osm/${{ steps.osm.outputs.file }}" pipeline/class_map.json work/b > /dev/null
+          python3 -I pipeline/02_census.py work/b pipeline/boundaries/provinces.geojson work/b/census.json > /dev/null
+          cmp receipts/census.json work/b/census.json
+          cmp work/a/ways.npz work/b/ways.npz && echo "both passes gave the same bytes"
+          sha256sum receipts/census.json
+      - name: Summary
+        run: python3 -I pipeline/census_summary.py receipts/census.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the receipt to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add receipts/census.json
+          git diff --cached --quiet || git commit -m "RA-02: census receipt from ${{ steps.osm.outputs.file }} (run ${{ github.run_id }})"
+          git push
