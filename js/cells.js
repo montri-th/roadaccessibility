@@ -141,7 +141,7 @@ export function openCells({meta, tables}) {
         detour3: detour === null ? null : {ratio: 1 + detour / 50, capped: detour === 254},
       };
     },
-    /** The frontage of one cell about 140 m wide. */
+    /** The roads of one cell about 143 m wide. */
     read10(row) {
       const type = l10.type[row], mask = l10.mask[row], junction = missing(l10.junction[row], 255), interchange = missing(l10.interchange[row], 255);
       return {

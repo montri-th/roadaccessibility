@@ -27,8 +27,13 @@ const COMPASS = [['เหนือ', 'north'], ['ตะวันออกเฉ�
 /** The nearest of eight compass words for a bearing in degrees clockwise from north. */
 export const compass = degrees => L(...COMPASS[Math.round((((degrees % 360) + 360) % 360) / 45) % 8]);
 
-/** An ISO date (or date and time) as the page prints it: 24 ธ.ค. 2569 · 24 Dec 2026. */
-export const day = iso => (/^\d{4}-\d{2}-\d{2}/.test(String(iso ?? '')) ? dateLabel(String(iso).slice(0, 10), EN ? 'en' : 'th') : String(iso ?? ''));
+/** The day of the data: a date as it stands (24 ธ.ค. 2569), a moment in Thai time (25 ธันวาคม 2569 เวลา 04:21 น. · 25 December 2026, 04:21 Thai time). */
+const THAI_TIME = {timeZone: 'Asia/Bangkok'}, DATE = new Intl.DateTimeFormat(EN ? 'en-GB' : 'th-TH-u-nu-latn', {...THAI_TIME, day: 'numeric', month: 'long', year: 'numeric'}), CLOCK = new Intl.DateTimeFormat('en-GB', {...THAI_TIME, hour: '2-digit', minute: '2-digit'});
+export function day(iso) {
+  const text = String(iso ?? ''), moment = /^\d{4}-\d{2}-\d{2}T/.test(text) ? new Date(text) : null;
+  if (moment && Number.isFinite(moment.getTime())) return L(`${DATE.format(moment)} เวลา ${CLOCK.format(moment)} น.`, `${DATE.format(moment)}, ${CLOCK.format(moment)} Thai time`);
+  return dateLabel(text, EN ? 'en' : 'th') || text;
+}
 
 /** Metres and the bearing from a to b ([lng, lat]), on a sphere of the radius the family uses for its circles. */
 const RADIUS_M = 6371008.8, RAD = Math.PI / 180;

@@ -39,7 +39,7 @@ catch { console.error('The page did not start:', errors.join(' | ')); await brow
 await page.evaluate(() => {
   const name = el => `${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className.trim() ? `.${el.className.trim().split(/\s+/).slice(0, 2).join('.')}` : ''} «${(el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 48)}»`;
   // left out: what is there for screen readers only (the dataset heading of an open area), and a control drawn as a symbol alone
-  const skip = el => el.closest('.sr-only, [hidden]') || el.closest('.dataset-heading')?.offsetWidth <= 1 || !el.checkVisibility();
+  const skip = el => el.closest('.sr-only, [hidden]') || el.closest('.dataset-heading, .measure-field span')?.offsetWidth <= 1 || !el.checkVisibility();
   window.__audit = () => {
     const found = [], roots = ['panel', 'map-legend', 'results'].map(id => document.getElementById(id)).filter(e => e && e.checkVisibility());
     if (document.documentElement.scrollWidth > document.documentElement.clientWidth + 1) found.push({k: 'page-scrolls-sideways'});
@@ -69,7 +69,7 @@ await page.evaluate(() => {
 const provinces = await page.evaluate(() => window.__citymeter.state.areas.provinces), views = (cfg.areas || ['TH', ...provinces.filter((_, i) => i % 7 === 0)]).map(at => ({at})).concat(cfg.picks.map(([lat, lng]) => ({pick: [lng, lat]})));
 const issues = [];
 for (const v of views) {
-  await page.evaluate(async v => { const c = window.__citymeter; if (v.pick) await c.choose(v.pick); else await c.open(v.at); }, v);
+  await page.evaluate(async v => { const c = window.__citymeter; if (v.pick) await c.pick(v.pick); else await c.open(v.at); }, v);
   await page.waitForTimeout(250);
   await page.evaluate(() => document.querySelectorAll('#panel-view details').forEach(d => { d.open = true; }));
   await page.waitForTimeout(120);

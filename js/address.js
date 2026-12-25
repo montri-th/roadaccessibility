@@ -3,7 +3,7 @@
  *
  * The production grammar of js/shell/url.js plus this page's own words:
  *   at       the area: none = Thailand · BKK · BKK/D/1039 · BKK/S/103902
- *   e        the picked place: cell:<15-digit id of its cell, about 140 m wide>
+ *   e        the picked place: cell:<15-digit id of its cell, about 143 m wide>
  *   pt       the exact point of the pick (lat,lng to 5 decimals): it says which side of a divided road the point is on
  *   m        density = the map reads the length of road per km² (none = the kinds of road)
  *   f.only   one kind on the map: FT1–FT8 (streets round a place), F1–F7 (frontage), C1 C2 C5 C6 S (the 1 km index)

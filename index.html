@@ -10,7 +10,7 @@
   <link rel="alternate" hreflang="en" href="https://montri-th.github.io/roadaccessibility/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://montri-th.github.io/roadaccessibility/">
   <title>Road Accessibility · CityMETER</title>
-  <meta name="description" content="ทำเลนี้เข้าถึงทางถนนได้ง่ายแค่ไหน และเข้าทางไหน — แผนที่ถนนของไทยตั้งแต่ทั้งประเทศจนถึงช่องราว 140 เมตร">
+  <meta name="description" content="ทำเลนี้เข้าถึงทางถนนได้ง่ายแค่ไหน และเข้าทางไหน — แผนที่ถนนของไทยตั้งแต่ทั้งประเทศจนถึงช่องราว 143 เมตร">
   <meta name="theme-color" content="#F6F7F3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#11191D" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Road Accessibility · CityMETER">
@@ -62,7 +62,10 @@
       "./js/map-layers.js": "./js/map-layers.js?v=20261225-r1",
       "./js/navigation.js": "./js/navigation.js?v=20261225-r1",
       "./js/panel.js": "./js/panel.js?v=20261225-r1",
+      "./js/place.js": "./js/place.js?v=20261225-r1",
       "./js/scales.js": "./js/scales.js?v=20261225-r1",
+      "./js/site-card.js": "./js/site-card.js?v=20261225-r1",
+      "./js/tables.js": "./js/tables.js?v=20261225-r1",
       "./js/trend-view.js": "./js/trend-view.js?v=20261225-r1",
       "./js/shell/area-path.js": "./js/shell/area-path.js?v=20261225-r1",
       "./js/shell/breadcrumb.js": "./js/shell/breadcrumb.js?v=20261225-r1",
@@ -136,8 +139,9 @@
         <button id="open-help" type="button" aria-haspopup="dialog" aria-controls="usage-help">วิธีใช้</button>
         <button id="mobile-panel" type="button" aria-expanded="false" aria-controls="panel">ข้อมูล</button>
       </div>
-      <!-- Phone dock: the legend as one compact card that opens on a press; on wider screens it adds no box. -->
+      <!-- Phone dock: the answer of the view and the legend as one compact card; on wider screens it adds no box. -->
       <div class="map-dock" id="map-dock">
+        <section id="map-aha" class="map-aha" aria-label="คำตอบของมุมมองนี้"></section>
         <section class="map-legend" id="map-legend" aria-label="คำอธิบายแผนที่">
           <button id="legend-toggle" class="legend-toggle" type="button" aria-expanded="false" aria-controls="legend-body"></button>
           <div id="legend-body" class="legend-body"></div>
@@ -181,7 +185,7 @@
         </label>
         <ul id="search-results" class="search-results" role="listbox" aria-label="ผลค้นหา" hidden></ul>
         <div class="filter-row">
-          <label class="measure-field">แผนที่แสดง
+          <label class="measure-field"><span>แผนที่แสดง</span>
             <select id="measure"></select>
           </label>
           <button id="open-table" type="button" class="btn quiet" aria-expanded="false" aria-controls="results">ตาราง</button>
@@ -197,19 +201,20 @@
     <div><p class="eyebrow">CITYMETER ROAD ACCESSIBILITY</p><h2 id="usage-help-title">วิธีใช้</h2></div>
     <button id="close-help" type="button">ปิดวิธีใช้</button>
   </div>
-  <p id="usage-help-intro" class="help-intro">กดทำเลบนแผนที่ หรือวางพิกัดในช่องค้นหา แล้วอ่านคำตอบสามข้อ: ติดถนนแบบไหน ออกได้กี่ทาง และวงรัศมี 1, 3, 5 กม. ไปถึงได้กี่ส่วน</p>
+  <p id="usage-help-intro" class="help-intro">กดทำเลบนแผนที่ หรือวางพิกัดในช่องค้นหา แล้วอ่านคำตอบสามข้อ: มีถนนแบบไหนผ่าน ออกได้กี่ทาง และวงรัศมี 1, 3, 5 กม. ไปถึงได้กี่ส่วน</p>
   <ol class="help-steps">
     <li><strong>เลือกทำเล</strong><p>กดแผนที่เพื่อเจาะจากประเทศลงถึงอำเภอ เมื่อซูมใกล้พอ จุดที่กดคือทำเลที่เลือก หรือวางพิกัด เช่น 13.7563, 100.5018</p></li>
     <li><strong>อ่านสี</strong><p>แต่ละสีคือแบบของถนน 8 แบบ แถวบอกถนนใหญ่สุดในย่าน คอลัมน์บอกว่าซอยเชื่อมถึงกันแค่ไหน กดหนึ่งแบบเพื่อดูว่าอยู่ตรงไหน</p></li>
-    <li><strong>ซูมแล้วรายละเอียดเปลี่ยน</strong><p>ช่องหกเหลี่ยมเล็กลงตามการซูม จากราว 7 กม. จนเหลือราว 140 ม. ซึ่งบอกว่าตรงนั้นติดถนนแบบไหน</p></li>
+    <li><strong>ซูมแล้วรายละเอียดเปลี่ยน</strong><p>ช่องหกเหลี่ยมเล็กลงตามการซูม จากราว 7 กม. จนเหลือราว 143 ม. ซึ่งบอกว่ามีถนนแบบไหนผ่าน</p></li>
     <li><strong>ช่องที่ไม่ระบายสี</strong><p>แหล่งข้อมูลไม่มีถนนตรงนั้น เปิดปุ่ม “ไม่มีถนนในแหล่งข้อมูล” เพื่อดูเป็นลายทแยง ไม่ได้แปลว่าไม่มีถนนจริง และไม่ใช่ศูนย์</p></li>
     <li><strong>อ่านเป็นตาราง</strong><p>ปุ่มตารางแสดงสิ่งเดียวกับแผนที่: รายพื้นที่ หรือช่องรอบทำเลที่เลือก</p></li>
   </ol>
   <section id="help-method" class="help-method">
     <h3>ตัวเลขมาจากไหน</h3>
     <p>เส้นถนนมาจาก OpenStreetMap ทั้งประเทศรอบเดียวกัน วันที่ของแหล่งแสดงท้ายแผงทุกหน้า</p>
-    <p>แบบของย่านถนนดูจากช่องราว 380 ม. กับอีก 6 ช่องที่ล้อมรอบ รวมราว 0.86 ตร.กม. โดยนับทางแยก ปลายซอยตัน และถนนใหญ่สุดที่ผ่าน</p>
-    <p>วงรัศมีไปถึงได้กี่ส่วน: นับช่องที่มีถนนในวง แล้วดูว่ามีกี่ช่องที่ขับรถมาถึงทำเลได้โดยไม่ไกลเกินรัศมีนั้น ถนนที่ตัดเป็นตารางสมบูรณ์ได้ราว 64% ไม่ใช่ 100% เพราะรถวิ่งเป็นเส้นตรงไม่ได้</p>
+    <p>แบบของย่านถนนดูจากช่องราว 380 ม. กับอีก 6 ช่องที่ล้อมรอบ รวมราว 0.86 ตร.กม. โดยนับทางแยก ปลายซอยตัน และถนนใหญ่สุดที่ผ่าน แถว “ไม่มีทั้งคู่” รวมย่านที่มีแต่ทางด่วนผ่านด้วย</p>
+    <p id="help-limits" hidden></p>
+    <p>วงรัศมีไปถึงได้กี่ส่วน: นับช่องที่มีถนนหรือทางบริการในวง แล้วดูว่ามีกี่ช่องที่ขับรถมาถึงทำเลได้โดยไม่ไกลเกินรัศมีนั้น ถนนที่ตัดเป็นตารางสมบูรณ์ได้ราว 64% ไม่ใช่ 100% เพราะรถวิ่งเป็นเส้นตรงไม่ได้</p>
     <p>ความลึกในซอย วงรัศมี ระยะอ้อม และระยะกลับรถ เป็นประมาณการจากแบบจำลองโครงข่ายถนน จึงมีป้ายประมาณการกำกับ</p>
     <p>ข้อมูลนี้ไม่ได้บอกจำนวนรถ เวลาเดินทาง จำนวนลูกค้า หรือสิทธิ์เชื่อมทางเข้าออกของที่ดิน และหน้านี้ไม่ให้คะแนนทำเล</p>
     <p>ขอบพื้นที่เป็นขอบของ CityMETER สำหรับนำทางและอ่านข้อมูล ไม่ใช่ขอบตามกฎหมาย</p>

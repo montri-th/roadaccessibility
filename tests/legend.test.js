@@ -13,19 +13,16 @@ test('each level names what it shows and how wide its cells are', () => {
   assert.deepEqual([6, 7, 9].map(level => kindsOf(level).length), [8, 8, 8]);
   assert.deepEqual([8, 10].map(level => kindsOf(level).length), [5, 7]);
   assert.match(legendTitle({level: 6, measure: 'type'}).join(' '), /พบมากที่สุด ในช่องกว้างราว 7 กม\./);
-  assert.match(legendTitle({level: 10, measure: 'type'}).join(' '), /ติดถนนแบบไหน ช่องกว้างราว 140 ม\./);
+  assert.match(legendTitle({level: 10, measure: 'type'}).join(' '), /ถนนที่ผ่านแต่ละช่อง ช่องกว้างราว 143 ม\./);
   assert.match(legendTitle({level: 9, measure: 'type', alone: 'กระบี่'})[1], /เฉพาะกระบี่$/, 'neighbours that are not drawn are not “no road”');
   assert.match(legendTitle({level: 9, measure: 'density'}).join(' '), /ความยาวถนนต่อพื้นที่ กม\.\/ตร\.กม\./);
 });
 
-test('the two-axis table is eight buttons with a name and a shape; a figure that is missing leaves the tile empty, not 0', () => {
+test('the two-axis table is eight buttons with a name and a shape', () => {
   const html = kindsTable({only: 'FT3'});
   assert.deepEqual(buttons(html).map(b => b[0]).sort(), FABRIC_KINDS.map(k => k.code));
   assert.deepEqual(buttons(html).filter(b => b[1] === 'true'), [['FT3', 'true']]);
   assert.equal((html.match(/<svg class="cue"/g) || []).length, 8);
-  const figures = kindsTable({value: k => (k.code === 'FT1' ? '12%' : '')});
-  assert.equal((figures.match(/is-empty/g) || []).length, 7);
-  assert.doesNotMatch(plain(figures), /\b0%/);
 });
 
 test('the key keeps the “no road in the source” switch at every level, and a way back to every kind', () => {

@@ -4,7 +4,8 @@
  *
  * Kinds and rules are the plan's (docs/access-plan/plan.json `fabricAxes`, `fabricTypes`, `frontageTypes`; the same table
  * in docs/data-contract.md); tests/kinds.test.js compares them, so the page never drifts from the contract. A kind says
- * what the streets are like. No kind is called better or worse than another.
+ * what the streets are like, and that a road passes, never that a place stands on it. No kind is called better or worse
+ * than another.
  *
  * Colour is identity, never a scale (LDS 0.9.7 DATAVIZ-05, landometer-series-10-v8): each kind is bound by its id to one
  * series, which brings the fill of the page's theme (assets/theme.css) and the shape LDS assigns to that series. The two
@@ -23,14 +24,14 @@ export const FABRIC_KINDS = freeze([
   kind(1, 'FT1', 8, 'ทางผ่าน', 'Through road', 'ทางผ่าน', 'Through road',
     'ถนนสายหลักผ่านพื้นที่ที่แทบไม่มีถนนแยก เช่น ทางเลี่ยงเมือง ทางหลวงนอกเมือง', 'A main road crosses land with hardly any side road, such as a bypass or a highway outside town'),
   kind(2, 'FT2', 2, 'ถนนใหญ่ ซอยตัน', 'Main road with dead-end streets', 'ถนนใหญ่ ซอยตัน', 'Main road, dead ends',
-    'ติดถนนสายหลัก แต่ซอยส่วนใหญ่ตัน ต้องออกทางถนนใหญ่', 'On a main road, but most side streets are dead ends, so the way out is the main road'),
+    'มีถนนสายหลักผ่าน แต่ซอยส่วนใหญ่ตัน ต้องออกทางถนนใหญ่', 'A main road passes, but most side streets are dead ends, so the way out is the main road'),
   kind(3, 'FT3', 1, 'ถนนใหญ่ ซอยทะลุ', 'Main road with connected streets', 'ถนนใหญ่ ซอยทะลุ', 'Main road, connected',
-    'ติดถนนสายหลัก และถนนย่อยเชื่อมถึงกัน มีทางเลือกเข้าออก', 'On a main road, and the side streets join up, so there is more than one way in and out'),
+    'มีถนนสายหลักผ่าน และถนนย่อยเชื่อมถึงกัน มีทางเลือกเข้าออก', 'A main road passes, and the side streets join up, so there is more than one way in and out'),
   kind(4, 'FT4', 3, 'แกนสายรอง', 'Collector spine', 'แกนสายรอง', 'Collector spine',
     'ถนนสายรองเป็นแกน มีซอยแตกออก', 'A collector road is the spine and side streets branch off it'),
-  kind(5, 'FT5', 7, 'ตารางเมือง', 'Street grid', 'ตารางเมือง', 'Street grid',
+  kind(5, 'FT5', 7, 'ถนนแบบตาราง', 'Street grid', 'ถนนแบบตาราง', 'Street grid',
     'ถนนตัดกันเป็นตาราง เดินทางในย่านได้หลายเส้นทาง', 'Streets cross in a grid, with several routes inside the area'),
-  kind(6, 'FT6', 6, 'ซอยลึกที่ทะลุได้', 'Connected inner streets', 'ซอยลึก ทะลุได้', 'Inner, connected',
+  kind(6, 'FT6', 6, 'ซอยลึกที่ทะลุได้', 'Connected inner streets', 'ซอยลึก ทะลุได้', 'Inner, through',
     'อยู่ในซอยที่ไม่มีถนนสายรอง แต่ยังออกได้หลายทาง', 'Local streets with no collector road, still with several ways out'),
   kind(7, 'FT7', 4, 'ซอยตัน หมู่บ้านทางเข้าเดียว', 'Dead-end enclave', 'ซอยตัน หมู่บ้าน', 'Dead-end enclave',
     'อยู่ในกลุ่มถนนที่ส่วนใหญ่ตัน', 'Inside a group of streets that are mostly dead ends'),
@@ -82,9 +83,9 @@ export function kindByCode(code) {
   return null;
 }
 
-/** The two axes in words: rows merge T2 and T3, which give the same kinds. */
+/** The two axes in words: rows merge T2 and T3, which give the same kinds. The last row has neither a main road nor a collector; streets with only an expressway across them land there too. */
 export const ROWS = freeze([
-  freeze({t: [2, 3], name: () => L('ถนนสายหลัก', 'Main road')}), freeze({t: [1], name: () => L('ถนนสายรอง', 'Collector')}), freeze({t: [0], name: () => L('ถนนย่อย', 'Local only')}),
+  freeze({t: [2, 3], name: () => L('ถนนสายหลัก', 'Main road')}), freeze({t: [1], name: () => L('ถนนสายรอง', 'Collector')}), freeze({t: [0], name: () => L('ไม่มีทั้งคู่', 'Neither')}),
 ]);
 export const COLUMNS = freeze([
   freeze({p: 0, name: () => L('เส้นเดียว', 'One road')}), freeze({p: 1, name: () => L('ซอยตัน', 'Dead ends')}), freeze({p: 2, name: () => L('ทะลุบางส่วน', 'Partly joined')}), freeze({p: 3, name: () => L('เป็นตาราง', 'Grid')}),

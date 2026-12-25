@@ -226,5 +226,5 @@ export function levelFor(zoom, {open = false, density = false, near = 9} = {}) {
   return zoom >= 9.1 && !open && !density ? 8 : 7;
 }
 /** How wide a cell of a level is, in metres, as the page says it (rounded; Thailand). */
-export const CELL_METRES = Object.freeze({6: 7000, 7: 2600, 8: 1000, 9: 380, 10: 140});
+export const CELL_METRES = Object.freeze({6: 7000, 7: 2600, 8: 1000, 9: 380, 10: 143});
 export {childPosition, parentId};

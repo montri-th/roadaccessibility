@@ -43,6 +43,9 @@ export function installOutlines(map, {provinces, frame = null}) {
   add('ra-wedge-casing', SOURCES.focus, {'line-color': halo, 'line-width': 6}, {filter: is('wedge')});
   add('ra-wedge', SOURCES.focus, {'line-color': chosen, 'line-width': 3}, {filter: is('wedge')});
   add('ra-hover', SOURCES.focus, {'line-color': hover, 'line-width': 2.4}, {filter: is('hover')});
+  // a place with no road of its own: the cell of the nearest road, and the straight line to it
+  add('ra-way-casing', SOURCES.focus, {'line-color': halo, 'line-width': 5}, {filter: ['in', ['get', 'part'], ['literal', ['near', 'way']]]});
+  add('ra-way', SOURCES.focus, {'line-color': chosen, 'line-width': 2.2, 'line-dasharray': [1.6, 1.4]}, {filter: ['in', ['get', 'part'], ['literal', ['near', 'way']]], layout: {'line-cap': 'butt'}});
   add('ra-pick-casing', SOURCES.focus, {'line-color': halo, 'line-width': 7}, {filter: is('pick')});
   add('ra-pick', SOURCES.focus, {'line-color': chosen, 'line-width': 3.4}, {filter: is('pick')});
   map.addLayer({id: 'ra-point', type: 'circle', source: SOURCES.focus, filter: is('point'), paint: {'circle-radius': 5, 'circle-color': chosen, 'circle-stroke-color': cssVar('--map-marker-halo', '#FFFFFF'), 'circle-stroke-width': 2.5}});
