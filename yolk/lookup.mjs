@@ -80,7 +80,7 @@ export function lookup(lat, lon, load) {
     const x = t.l9, tp = x.tp[k9], T = tp & 3, P = tp >> 2 & 3, st = ["measured", "not_yet", "few_targets", "not_connected", "no_start"][x.state[k9] >> 1 & 7], ok = st === "measured";
     if (!(x.state[k9] & 1)) out.fabric = { type: "FT" + FABRIC[T][P], t: "T" + T, p: "P" + P, junctions: x.junctions[k9], four_way: x.four_way[k9], dead_ends: x.dead_ends[k9], exits: x.exits[k9], road_km_per_km2: x.density[k9] / 10, access_controlled_road: !!(tp >> 5 & 1), window_at_edge: !!(tp >> 6 & 1) };
     out.reach = { state: st, reference_grid_percent: 64, share_1km: ok ? value(x.reach1[k9], 255) : null, share_3km: ok ? value(x.reach3[k9], 255) : null, share_5km: ok ? value(x.reach5[k9], 255) : null,
-      sectors_3km: ok ? [0, 1, 2, 3, 4, 5].map((k) => value(x["s" + k][k9], 255)) : null, oneway_penalty_1km: ok ? value(x.oneway1[k9], 255) : null, oneway_penalty_3km: ok ? value(x.oneway3[k9], 255) : null, detour_3km: ok && x.detour3[k9] < 254 ? 1 + x.detour3[k9] / 50 : null };
+      sectors_3km: ok ? [0, 1, 2, 3, 4, 5].map((k) => value(x["s" + k][k9], 255)) : null, oneway_penalty_1km: ok ? value(x.oneway1[k9], 255) : null, oneway_penalty_3km: ok ? value(x.oneway3[k9], 255) : null, detour_3km: ok && x.detour3[k9] < 254 ? (100 + 2 * x.detour3[k9]) / 100 : null };
     const s = Array.prototype.indexOf.call(t.side9.row, k9);
     if (s >= 0) {
       const y = t.side9;

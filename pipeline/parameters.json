@@ -2,7 +2,7 @@
  "schema": "roadaccessibility-parameters/1",
  "version": "calibrated-2026-12-25",
  "exportedFrom": "research master tabs 05_FABRIC_AXES and 08_PARAMETERS",
- "status": "limits of axis P set once from the national data of release 0.1.0 (receipts/calibration.json); the author chose them under the order to go ahead and the owner can change them",
+ "status": "limits of axis P set once from the national data of release 0.1.0 (receipts/calibration.json); calibrated, not locked",
  "mainClasses": [
   "C2",
   "C3",
@@ -28,7 +28,7 @@
   "armGapDeg": 30,
   "axisMatchDeg": 30,
   "turnLimitM": 5000,
-  "note": "chosen by the author for the first release; not in the research master yet"
+  "note": "chosen by the author for the first release"
  },
  "p3MinJunctions": 10
 }
