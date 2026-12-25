@@ -15,7 +15,7 @@ def mod(name):
     s = importlib.util.spec_from_file_location("t_" + name[:2], os.path.join(PIPE, name)); x = importlib.util.module_from_spec(s); s.loader.exec_module(x); return x
 
 
-G, F, B, R, I, C, K = (mod(n) for n in ("10_graph.py", "12_frontage.py", "13_fabric.py", "15_reach.py", "11_index.py", "16_coverage_rollup.py", "17_pack.py"))
+G, F, B, R, I, C, K, Y = (mod(n) for n in ("10_graph.py", "12_frontage.py", "13_fabric.py", "15_reach.py", "11_index.py", "16_coverage_rollup.py", "17_pack.py", "30_yolk_pack.py"))
 
 
 def ll(x, y):
@@ -32,6 +32,8 @@ def town(tmp_path_factory):
     d = tmp_path_factory.mktemp("town"); work, frames, road = (os.path.join(d, x) for x in ("work", "frames", "road"))
     for x in (work, frames, road): os.makedirs(x)
     spec = mw.grid(21, 200) + [("C3", [(x, 2300) for x in range(-2000, 9001, 250)]), ("C6", [(0, 2000), (0, 2300)]), ("U", [(-6000, -6000), (-5000, -6000)])]
+    east = [(x, -2500) for x in range(-3000, 3001, 250)]; west = [(x, -2475) for x in range(3000, -3001, -250)]                    # a divided main road south of the grid
+    spec += [("C2", east, ("oneway",)), ("C2", west, ("oneway",)), ("C2", [(1000, -2500), (1000, -2475)], ("oneway",)), ("C2", [(-1000, -2475), (-1000, -2500)], ("oneway",)), ("C6", [(0, -2000), (0, -2475)])]
     w = mw.ways(spec); net = G.build(w); sm = G.sample_edges(w, net, 20); ps = F.passes(net, sm, P)
     feat = lambda code, g: {"type": "Feature", "properties": {"code": code, "name": code}, "geometry": g}
     boundary = os.path.join(d, "provinces.geojson"); json.dump({"type": "FeatureCollection", "features": [feat("AAA", box(-9000, -9000, 0, 9000)), feat("BBB", box(0, -9000, 7000, 9000))]}, open(boundary, "w"))
@@ -106,6 +108,20 @@ def test_packs_answer_a_point_like_the_tables_they_came_from(town):
                 assert T["l10"]["type"][q] & 7 == l10["type"][row] and T["l10"]["depth_main"][q] == l10["depth_main"][row]
                 assert bool(T["l10"]["type"][q] >> 6 & 1) == (y == 2300)                      # the counted agency line runs along the main road
         full = child_from_pos(np.repeat(T["parents"]["cell"], np.diff(np.append(T["parents"]["start10"], len(T["l10"]["pos"])))), T["l10"]["pos"], 7, 10); assert (np.diff(full.astype(np.int64)) > 0).all() and np.isin(full, l10["cell"]).all()
+
+
+def test_yolk_pack_holds_the_same_values_in_one_file_per_point(town):
+    data = os.path.join(town["dir"], "data"); out = os.path.join(town["dir"], "yolk"); rep = Y.build(data, out); rng = np.random.default_rng(5); l9, l10, ix = town["l9"], town["l10"], town["ix"]; seen = 0
+    assert rep["files"] == len(np.unique(h3_parent(ix["cell"], 5)))
+    for x, y in rng.uniform(-3000, 3000, (150, 2)):
+        la, lo = ll(x, y); c10, c9, c8 = (h3.str_to_int(h3.latlng_to_cell(la, lo, k)) for k in (10, 9, 8)); path = os.path.join(out, f"{int(h3_parent(np.array([c10], dtype=np.uint64), 5)[0]):x}.bin.gz"); _, T = read_gz(path)
+        assert (T["cells8"]["cell"] == c8).sum() == 1                                    # the level-8 answer is always in the same file
+        for t, c, src, col, name in (("l10", c10, l10, "depth_main", "depth_main"), ("l9", c9, l9, "junctions", "win_junctions")):
+            i, j = np.nonzero(T[t]["cell"] == c)[0], np.nonzero(src["cell"] == c)[0]; assert len(i) == len(j)
+            if len(i): assert T[t][col][i[0]] == src[name][j[0]]; seen += 1
+        k = np.nonzero(T["l9"]["cell"] == c9)[0]
+        if len(k) and k[0] in T["side9"]["row"]: seen += 1000
+    assert seen > 2000                                                                  # places on the divided road carry their two sides
 
 
 def test_a_file_that_is_too_large_stops_the_release(town, monkeypatch):
