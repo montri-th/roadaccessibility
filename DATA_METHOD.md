@@ -2,7 +2,7 @@
 
 รุ่น 0.1.0 · 25 ธ.ค. 2569
 
-อ่านหน้านี้เมื่ออยากรู้ว่าตัวเลขแต่ละตัวนับอะไร ประมาณอย่างไร และไม่ได้บอกอะไร รูปแบบไฟล์สำหรับนักพัฒนาอยู่ใน [`docs/data-contract.md`](https://github.com/montri-th/roadaccessibility/blob/main/docs/data-contract.md)
+อ่านหน้านี้เมื่ออยากรู้ว่าตัวเลขแต่ละตัวนับอะไร ประมาณอย่างไร และไม่ได้บอกอะไร
 
 ## 1. ข้อมูลมาจากไหน
 
@@ -172,7 +172,7 @@
 
 ## 14. สัญญาอนุญาต
 
-ข้อมูลที่คำนวณจากเส้นถนนเผยแพร่ภายใต้ Open Database License (ODbL) 1.0 ผู้ที่นำไปใช้ต้องแสดงที่มา © OpenStreetMap contributors (<https://www.openstreetmap.org/copyright>) และเผยแพร่งานที่ดัดแปลงจากฐานข้อมูลภายใต้สัญญาเดียวกัน รายละเอียดอยู่ใน [`LICENSE-DATA.md`](https://github.com/montri-th/roadaccessibility/blob/main/LICENSE-DATA.md)
+ข้อมูลที่คำนวณจากเส้นถนนเผยแพร่ภายใต้ Open Database License (ODbL) 1.0 ผู้ที่นำไปใช้ต้องแสดงที่มา © OpenStreetMap contributors (<https://www.openstreetmap.org/copyright>) และเผยแพร่งานที่ดัดแปลงจากฐานข้อมูลภายใต้สัญญาเดียวกัน ข้อความสัญญาอยู่ที่ <https://opendatacommons.org/licenses/odbl/1-0/>
 
 ช่องหกเหลี่ยมใช้ H3 (Apache-2.0) ตัวหน้าใช้ h3-js 4.5.0 จาก `vendor/`
 
