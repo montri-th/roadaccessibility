@@ -11,7 +11,7 @@
    "en": "CityMETER: Road Accessibility — product statement and implementation plan"
   },
   "status": "go_ahead_given_executing",
-  "statusNote": "แผนลงมือของชุดข้อมูล roadaccessibility ฉบับสาธารณะ · ณ วันที่ของเอกสารยังไม่มีข้อมูลรุ่นแรก",
+  "statusNote": "แผนลงมือของชุดข้อมูล roadaccessibility ฉบับสาธารณะ · ข้อมูลรุ่น 0.1.0 และหน้าเว็บเปิดแล้ว",
   "supersedes": null,
   "changeLog": [
    {
@@ -118,7 +118,7 @@
    {
     "id": "OD-08",
     "question": "ส่งใบขอเปลี่ยนเข้าแชท Yolk MCP เมื่อผ่านด่าน G1 และให้ Yolk ใช้ค่าเหล่านี้อย่างไร",
-    "decision": "ส่งใบขอเปลี่ยนแล้วโดยไม่รอด่าน G1 ให้ตรวจรับในสำเนาและ staging ก่อน การขึ้น production ของ Yolk ยังรอด่าน G1 · ใช้เพื่ออธิบายเท่านั้น",
+    "decision": "ส่งชุดนำเข้าให้ Yolk แล้ว และให้ใช้เพื่ออธิบายเท่านั้น",
     "status": "decided",
     "blocks": [
      "RA-32",
@@ -464,9 +464,9 @@
     "row_unit": "ไฟล์ย่อยตามเซลล์แม่",
     "stored_when": "ตามที่ฝั่ง Yolk เลือกเก็บ",
     "question_th": "จากพิกัดหนึ่งจุด ทำเลเข้าถึงทางถนนได้แบบไหน อ่านได้จากไฟล์เดียวใน 94.5% ของจุดทดสอบ",
-    "first_release": "0.1.0 (ขึ้น production ของ Yolk หลังด่าน G1)",
-    "status": "change_request_sent",
-    "note": "804 ไฟล์ 60.2 MB ใหญ่สุด 280 KB · ส่งใบขอเปลี่ยนเข้าแชท Yolk เมื่อ 25 ธ.ค. 2569 19:13 น. · รอผลตรวจรับ"
+    "first_release": "0.1.0",
+    "status": "pack_ready",
+    "note": "804 ไฟล์ 60.2 MB ใหญ่สุด 280 KB · สร้างด้วย pipeline/30_yolk_pack.py"
    }
   ],
   "fields": [
@@ -1954,35 +1954,35 @@
     "proposed_fields": "frontage_type, divided_main, main_axis_bearing_deg, depth_from_main_m, reach_sector_3km",
     "reading_sketch_th": "ติดถนนแบบใด เข้าได้กี่ทิศ ลึกจากถนนสายหลักเท่าไร",
     "evidence_label": "Hypothesis",
-    "status": "proposed"
+    "status": "not_adopted_2026-12-25"
    },
    {
     "axis_th": "ออก",
     "proposed_fields": "dead_end_depth_m, single_entrance, enclave_len_km, win_exits",
     "reading_sketch_th": "ออกสู่ถนนสายหลักได้กี่ทาง และต้องย้อนทางเดิมหรือไม่",
     "evidence_label": "Hypothesis",
-    "status": "proposed"
+    "status": "not_adopted_2026-12-25"
    },
    {
     "axis_th": "ผ่าน",
     "proposed_fields": "t_level, top_class, counted_link_ref, dist_to_interchange_m",
     "reading_sketch_th": "หน้าทำเลเป็นเส้นทางที่คนใช้ผ่านไปที่อื่นหรือไม่ · ใช้ค่านับรถของหน่วยงานเมื่อมีในเซลล์ ไม่ประมาณจำนวนรถเอง",
     "evidence_label": "Hypothesis",
-    "status": "proposed"
+    "status": "not_adopted_2026-12-25"
    },
    {
     "axis_th": "วนในย่าน",
     "proposed_fields": "p_level, win_junction_density, win_dead_end_share, reach_share_1km",
     "reading_sketch_th": "ถนนรอบทำเลเชื่อมถึงกันแค่ไหน",
     "evidence_label": "Hypothesis",
-    "status": "proposed"
+    "status": "not_adopted_2026-12-25"
    },
    {
     "axis_th": "สวนกระแส",
     "proposed_fields": "divided_main, next_junction_m, oneway_penalty_1km, reach_by_side_3km, side_gap_3km, flag_access_controlled",
     "reading_sketch_th": "ลูกค้าจากอีกฝั่งถนนต้องอ้อมมากแค่ไหน",
     "evidence_label": "Hypothesis",
-    "status": "proposed"
+    "status": "not_adopted_2026-12-25"
    }
   ],
   "yolkLensReading": [
@@ -3216,7 +3216,8 @@
     "RA-41",
     "RA-42",
     "RA-43",
-    "RA-44"
+    "RA-44",
+    "RA-45"
    ],
    "criteria": [
     "แต่ละงานเริ่มเมื่อเจ้าของสั่งและมีข้อมูลที่งานนั้นต้องใช้"
@@ -4743,6 +4744,56 @@
     "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ"
    ],
    "prompt": "งานนี้คืองาน RA-44 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-44 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · เริ่มเมื่อเจ้าของสั่ง · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
+   "doneBy": "Claude",
+   "state": "planned"
+  },
+  {
+   "id": "RA-45",
+   "phase": "PH-4",
+   "priority": "P1",
+   "estimateDays": 2,
+   "estimateLabel": "Hypothesis",
+   "ownerDecision": [],
+   "title": {
+    "th": "จำนวนทางเข้าออก และซอยที่เดินรถทางเดียว",
+    "en": "Number of ways in, and one-way local streets"
+   },
+   "problemRefs": [
+    "P-06"
+   ],
+   "dependsOn": [
+    "RA-12"
+   ],
+   "surfaces": [
+    "S-PIPELINE",
+    "S-YOLK"
+   ],
+   "readFirst": [
+    "montri-th/road:DATA_METHOD.md"
+   ],
+   "repoPaths": [
+    "pipeline/45_ways_in.py"
+   ],
+   "steps": [
+    "นับทางที่แยกกันจริงจากถนนในช่องไปถึงถนนสายหลัก โดยตัดทีละทางแล้วดูว่ายังออกได้หรือไม่ นับถึงสามแล้วบอกว่าสามทางขึ้นไป",
+    "เพิ่มธงเดินรถทางเดียวของซอยและถนนสายรอง แยกจากธงของถนนสายหลัก",
+    "ออกเป็นรุ่นข้อมูลใหม่พร้อมชุดนำเข้า Yolk รุ่นเดียวกัน และแก้ตารางเทียบกับสัญญารับเข้า"
+   ],
+   "acceptance": [
+    "ช่องที่นับได้หนึ่งทางตรงกับธงทางเข้าเดียวเดิมทุกช่อง หรืออธิบายความต่างได้",
+    "ช่องที่ยังไม่ประเมินเป็นค่าว่างพร้อมเหตุผล",
+    "ตรวจตัวอย่างอย่างน้อย 20 จุดด้วยภาพดาวเทียม"
+   ],
+   "verify": [
+    "python3 -I -m pytest pipeline/tests"
+   ],
+   "doNot": [
+    "ห้ามเก็บไฟล์ OSM ดิบทั้งประเทศใน repo (ตัวอย่างขนาดเล็กสำหรับเทสต์เก็บได้พร้อมข้อความที่มา)",
+    "ห้ามเปลี่ยนเกณฑ์หรือค่าตั้งในโค้ด ให้แก้ที่ชีตวิจัยแล้วส่งออกใหม่",
+    "ห้ามเก็บหรือแสดงค่าที่ไม่มีข้อมูลเป็นศูนย์",
+    "ห้าม merge เข้า main เมื่อ acceptance หรือ verify ยังไม่ผ่าน · หลังเดโมขึ้นพอร์ทัลแล้ว การ merge เข้า main คือการเผยแพร่ ต้องมีคำอนุมัติของเจ้าของ"
+   ],
+   "prompt": "งานนี้คืองาน RA-45 ในแผน roadaccessibility-product-statement-and-implementation-plan v1 (docs/access-plan/plan.json) บน repo montri-th/roadaccessibility · อ่าน AGENTS.md, DATA_METHOD.md และ object ของงาน RA-45 ในแผนก่อน แล้วทำเฉพาะงานนี้เป็น pull request เดียว · สัญญารับเข้าของ Yolk ขอสองช่องนี้ แต่ไม่ขวางการขึ้น staging · ทำตาม steps ให้ครบ ตรวจตาม acceptance และรันคำสั่งใน verify · ห้ามทำสิ่งที่อยู่ใน doNot · ถ้าต้องตัดสินเรื่องที่แผนไม่ได้ตอบ ให้หยุดแล้วถามเจ้าของ",
    "doneBy": "Claude",
    "state": "planned"
   }
