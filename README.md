@@ -6,7 +6,7 @@
 
 ## สถานะ
 
-**ข้อมูลรุ่น 0.1.0 คำนวณแล้วทั้งประเทศ และหน้าเดโมเปิดที่ <https://montri-th.github.io/roadaccessibility/>** (25 ธ.ค. 2569) คำนวณจากไฟล์ OpenStreetMap ที่มีข้อมูลถึง 25 ธ.ค. 2569 เวลาไทย สองรอบได้ไฟล์ไบต์เดียวกัน ไฟล์ข้อมูลสร้างใน branch `ra-data` แล้วเข้า `main` พร้อมหน้าเดโม สถานะของแต่ละงานดูได้จาก pull request และไฟล์ใน `receipts/`
+**ข้อมูลรุ่น 0.1.0 คำนวณแล้วทั้งประเทศ และหน้าเดโมเปิดที่ <https://citymeter.pages.dev/roadaccessibility/>** (25 ธ.ค. 2569) คำนวณจากไฟล์ OpenStreetMap ที่มีข้อมูลถึง 25 ธ.ค. 2569 เวลาไทย สองรอบได้ไฟล์ไบต์เดียวกัน ไฟล์ข้อมูลสร้างใน branch `ra-data` แล้วเข้า `main` พร้อมหน้าเดโม สถานะของแต่ละงานดูได้จาก pull request และไฟล์ใน `receipts/`
 
 ## สิ่งที่อยู่ในชุดข้อมูล
 
@@ -32,7 +32,7 @@
 
 ## หน้าเดโม
 
-`index.html` คือหน้าเว็บของชุดข้อมูลนี้ อ่านไทยเป็นหลัก เติม `?lang=en` เพื่ออ่านอังกฤษ ที่อยู่คือ <https://montri-th.github.io/roadaccessibility/>
+`index.html` คือหน้าเว็บของชุดข้อมูลนี้ อ่านไทยเป็นหลัก เติม `?lang=en` เพื่ออ่านอังกฤษ ที่อยู่คือ <https://citymeter.pages.dev/roadaccessibility/> และมีสำเนาบน GitHub Pages ที่ <https://montri-th.github.io/roadaccessibility/>
 
 - [Product statement](PRODUCT_STATEMENT.md): คำถาม ผู้ใช้ และสิ่งที่หน้านี้ไม่อ้าง
 - [วิธีจัดทำข้อมูล](DATA_METHOD.md): นิยาม ขีดแบ่ง ผลตรวจ และข้อจำกัด

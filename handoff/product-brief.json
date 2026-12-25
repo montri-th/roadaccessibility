@@ -13,7 +13,7 @@
   },
   "delivery": {
     "cacheTag": "?v=20261225-r6",
-    "status": "published on GitHub Pages; familyUrl opens when the CityMETER portal lists this demo",
+    "status": "published on GitHub Pages and on the CityMETER portal (familyUrl); in the dataset picker of every demo since citymeter-shell 0.8.2",
     "routes": {
       "th": "./",
       "en": "./?lang=en"
