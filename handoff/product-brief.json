@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "product-brief",
+  "productId": "citymeter-roadaccessibility",
+  "productVersion": "0.1.0",
+  "releaseTag": "20261225-r1",
+  "repository": "https://github.com/montri-th/roadaccessibility",
+  "liveUrl": "https://montri-th.github.io/roadaccessibility/",
+  "familyUrl": "https://citymeter.pages.dev/roadaccessibility/",
+  "group": {
+    "value": "Living"
+  },
+  "delivery": {
+    "cacheTag": "?v=20261225-r1",
+    "status": "in development, not published",
+    "routes": {
+      "th": "./",
+      "en": "./?lang=en"
+    }
+  },
+  "question": {
+    "th": "ทำเลนี้เข้าถึงทางถนนได้ง่ายแค่ไหน และเข้าทางไหน",
+    "en": "How easily is this place reached by road, and from which side?"
+  },
+  "languages": [
+    "th",
+    "en"
+  ],
+  "discovery": {
+    "robots": "noindex, nofollow"
+  }
+}

@@ -1,0 +1,55 @@
+/**
+ * CityMETER · Road Accessibility · English words (citymeter-shell, js/shell/i18n.js), keyed by the Thai the page shows in
+ * its fixed text (index.html). Sentences built from data are written in both languages where they are built (js/areas.js
+ * L). tests/lang.test.js reads every Thai text of index.html and fails when one has no English here.
+ * Terms: ทำเล = place · ช่อง = cell (a hexagon of the map) · ย่านถนน = streets around a place · ประมาณการ = estimate.
+ */
+export default {
+  exact: {
+    'กำลังโหลดข้อมูล': 'Loading data',
+    'กำลังอ่านการเข้าถึงทางถนนทั่วประเทศ': 'Reading road access across the country',
+    'หน้านี้ต้องใช้ JavaScript เพื่ออ่านข้อมูลและแสดงแผนที่ กรุณาเปิด JavaScript แล้วลองใหม่ หรือเปิดลิงก์เว็บสาธารณะด้านบน': 'This page needs JavaScript to read its data and draw the map. Turn it on and try again, or open the public address above.',
+    'ทำเลนี้เข้าถึงทางถนนได้ง่ายแค่ไหน และเข้าทางไหน — แผนที่ถนนของไทยตั้งแต่ทั้งประเทศจนถึงช่องราว 140 เมตร': 'How easily is this place reached by road, and from which side? A road map of Thailand from the whole country down to cells about 140 m wide.',
+    'ทำเลนี้เข้าถึงทางถนนได้ง่ายแค่ไหน และเข้าทางไหน': 'How easily is this place reached by road, and from which side?',
+    'แผนที่การเข้าถึงทางถนน': 'Map of road access',
+    'เครื่องมือแผนที่': 'Map tools',
+    'ดูทั้งหมด': 'Fit',
+    'ทั้งประเทศ': 'Thailand',
+    'เลือกจุดกลางแผนที่': 'Choose the centre',
+    'ข้อมูล': 'Panel',
+    'คำอธิบายแผนที่': 'Map key',
+    'ตาราง': 'Table',
+    'ปิดตาราง': 'Close table',
+    'ก่อนหน้า': 'Previous',
+    'ถัดไป': 'Next',
+    'กลับ': 'Back',
+    'ขยายแผ่นข้อมูล': 'Expand the panel',
+    'กลับไปแผนที่': 'Back to the map',
+    'เส้นทางพื้นที่: ประเทศไทย › จังหวัด › อำเภอ/เขต › ตำบล/แขวง': 'Area path: Thailand › province › district › subdistrict',
+    'ค้นหาจังหวัด อำเภอ ตำบล หรือวางพิกัดของทำเล': 'Search provinces, districts and subdistricts, or paste the coordinates of a place',
+    'ค้นหาพื้นที่ หรือวางพิกัด': 'Search an area or paste coordinates',
+    'ผลค้นหา': 'Search results',
+    'แผนที่แสดง': 'Map shows',
+    // help
+    'กดทำเลบนแผนที่ หรือวางพิกัดในช่องค้นหา แล้วอ่านคำตอบสามข้อ: ติดถนนแบบไหน ออกได้กี่ทาง และวงรัศมี 1, 3, 5 กม. ไปถึงได้กี่ส่วน': 'Press a place on the map, or paste its coordinates in the search box, and read three answers: what road it stands on, how many ways out it has, and how much of the circles of 1, 3 and 5 km is within reach.',
+    'เลือกทำเล': 'Choose a place',
+    'กดแผนที่เพื่อเจาะจากประเทศลงถึงอำเภอ เมื่อซูมใกล้พอ จุดที่กดคือทำเลที่เลือก หรือวางพิกัด เช่น 13.7563, 100.5018': 'Press the map to go from the country down to a district. Once you are close enough, the point you press is the place you choose. Or paste coordinates such as 13.7563, 100.5018.',
+    'อ่านสี': 'Read the colours',
+    'แต่ละสีคือแบบของถนน 8 แบบ แถวบอกถนนใหญ่สุดในย่าน คอลัมน์บอกว่าซอยเชื่อมถึงกันแค่ไหน กดหนึ่งแบบเพื่อดูว่าอยู่ตรงไหน': 'Each colour is one of eight kinds of streets. The row is the biggest road around, the column is how far the side streets connect. Press a kind to see where it is.',
+    'ซูมแล้วรายละเอียดเปลี่ยน': 'Zooming changes the detail',
+    'ช่องหกเหลี่ยมเล็กลงตามการซูม จากราว 7 กม. จนเหลือราว 140 ม. ซึ่งบอกว่าตรงนั้นติดถนนแบบไหน': 'The hexagons get smaller as you zoom in, from about 7 km to about 140 m, where they say what road each spot stands on.',
+    'ช่องที่ไม่ระบายสี': 'Cells without colour',
+    'แหล่งข้อมูลไม่มีถนนตรงนั้น เปิดปุ่ม “ไม่มีถนนในแหล่งข้อมูล” เพื่อดูเป็นลายทแยง ไม่ได้แปลว่าไม่มีถนนจริง และไม่ใช่ศูนย์': 'The source has no road there. Turn on “No road in the source” to see those cells hatched. It does not mean that there is no road on the ground, and it is not zero.',
+    'อ่านเป็นตาราง': 'Read it as a table',
+    'ปุ่มตารางแสดงสิ่งเดียวกับแผนที่: รายพื้นที่ หรือช่องรอบทำเลที่เลือก': 'The table button shows the same thing as the map: area by area, or the cells around the chosen place.',
+    'ตัวเลขมาจากไหน': 'Where the figures come from',
+    'เส้นถนนมาจาก OpenStreetMap ทั้งประเทศรอบเดียวกัน วันที่ของแหล่งแสดงท้ายแผงทุกหน้า': 'The road lines come from one copy of OpenStreetMap for the whole country. Its date stands at the end of every panel.',
+    'แบบของย่านถนนดูจากช่องราว 380 ม. กับอีก 6 ช่องที่ล้อมรอบ รวมราว 0.86 ตร.กม. โดยนับทางแยก ปลายซอยตัน และถนนใหญ่สุดที่ผ่าน': 'The kind of streets is read from a cell about 380 m wide and the six cells around it, about 0.86 km² in all: junctions, dead ends and the biggest road that passes.',
+    'วงรัศมีไปถึงได้กี่ส่วน: นับช่องที่มีถนนในวง แล้วดูว่ามีกี่ช่องที่ขับรถมาถึงทำเลได้โดยไม่ไกลเกินรัศมีนั้น ถนนที่ตัดเป็นตารางสมบูรณ์ได้ราว 64% ไม่ใช่ 100% เพราะรถวิ่งเป็นเส้นตรงไม่ได้': 'How much of a circle is within reach: of the cells with a road inside the circle, the share that can drive to the place without going farther than the radius. A perfect street grid gives about 64%, not 100%, because cars cannot drive in straight lines.',
+    'ความลึกในซอย วงรัศมี ระยะอ้อม และระยะกลับรถ เป็นประมาณการจากแบบจำลองโครงข่ายถนน จึงมีป้ายประมาณการกำกับ': 'The depth from the main road, the circles, the detours and the distance to turn round are estimates from a model of the road network and are marked as estimates.',
+    'ข้อมูลนี้ไม่ได้บอกจำนวนรถ เวลาเดินทาง จำนวนลูกค้า หรือสิทธิ์เชื่อมทางเข้าออกของที่ดิน และหน้านี้ไม่ให้คะแนนทำเล': 'The data does not give traffic, travel time, customers or a plot’s right to open onto a road, and the page does not score places.',
+    'ขอบพื้นที่เป็นขอบของ CityMETER สำหรับนำทางและอ่านข้อมูล ไม่ใช่ขอบตามกฎหมาย': 'Area outlines are CityMETER’s, for finding and reading the data; they are not legal boundaries.',
+    'Tab ไปยังปุ่ม · บนแผนที่ใช้ลูกศรเลื่อน แล้วกด Enter เพื่อเลือกจุดกลาง · ในช่องค้นหา ลูกศรลงเลือกผล · Escape ถอยหนึ่งระดับหรือปิด': 'Tab moves between controls · on the map, arrows move it and Enter chooses its centre · in the search box, the down arrow goes to the results · Escape goes back a level or closes',
+    'เว็บ Road Accessibility': 'Road Accessibility site',
+  },
+};

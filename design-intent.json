@@ -1,0 +1,19 @@
+{
+  "artifact": "CityMETER Road Accessibility — a map that answers how easily a place is reached by road and from which side, from the whole country down to a cell about 140 m wide",
+  "productVersion": "0.1.0",
+  "updatedOn": "2026-12-25",
+  "ldsVersion": "0.9.7",
+  "release": "v0.9.7-owner.1",
+  "revision": "standalone-0.9.7-r1",
+  "colorSetId": "color-srgb-10",
+  "baseDocumentSha256": "d3085cbc0a50195f1cbf0c77b1d77c0d19b84364daf2948eb367348d65432d96",
+  "locationIntelligenceProfile": "read (location-intelligence-profile-lds-0.9.7-r1, sha256 5d4856041709735d3a04d4a510a88b551df86c211fdcab8a0707e8fe7c9efc3b), not applied: li.accessibility is defined on target demand reached, and this dataset counts road cells",
+  "fontRoles": {
+    "body": "Bai Jamjuree 400/600",
+    "thaiHeadings": "IBM Plex Sans Thai Looped 700",
+    "latinHeadings": "Arvo 700",
+    "dataAndMetrics": "JetBrains Mono 400; tabular numerals",
+    "navigation": "Material Symbols Rounded approved nav-7 subset"
+  },
+  "status": "page frame; the map, the answers and the documents follow in tasks RA-21 to RA-24"
+}

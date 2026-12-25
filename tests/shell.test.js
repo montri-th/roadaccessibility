@@ -1,0 +1,1465 @@
+/**
+ * citymeter-shell — the shared code of the CityMETER demos (js/shell/): navigation (0.1.0), the map modules (0.2.0),
+ * the header (0.3.0), the subdistrict, local-unit and locale levels (0.4.0, 0.4.1), a zone a dataset defines itself
+ * (0.4.2), networks (0.4.3), the page language (0.5.0, words in context 0.5.1, cut titles 0.5.2, Pharmacy and Restaurants in English 0.5.3), a demo kept inside another repository (0.5.4: Industrial Estate) and time (0.7.0: the period on view `t` in the address, the trend panel js/shell/trend.js with trend.css; 0.7.2: a stock read by its 12-month averages, a break's definition in English, bars inside their slots; 0.7.3: a vertical axis of round values on hairlines and each period's values on a pointer, a tap or the arrow keys). This file is the same in every repository that carries the shell: the files must match
+ * js/shell/manifest.json byte for byte (and so must the files it lists under `shared`), and the navigation modules
+ * must keep the contract of demo-platform-review §5.2–5.3 (address grammar, history, breadcrumb, tab title). The map
+ * modules keep their own tests in each repository (tests/camera.test.js, tests/terrain.test.js …); the launch card
+ * and the picker are walked in a browser before each release.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync, readdirSync} from 'node:fs';
+import {parseAt, formatAt, clampAt, districtOf, productionHref} from '../js/shell/area-path.js';
+import {splitRef, joinRef, serialize, createCodec, createNavigator, LEVEL_KEYS, SHARED_KEYS, parseTime, formatTime} from '../js/shell/url.js';
+import {buildBreadcrumb, renderBreadcrumb, breadcrumbText, deepestHref} from '../js/shell/breadcrumb.js';
+import {pageTitle, TITLE_MAX} from '../js/shell/title.js';
+import {terrainChips} from '../js/shell/terrain.js';
+import {DEMOS, GROUPS, demoUrl, demoPath, hubUrl} from '../js/shell/datasets.js';
+import {demoHref, currentDemo, pickerList, placeLevel, hubHref, languageLink, updateLanguageLink, PHONE_QUERY} from '../js/shell/header.js';
+import {NAV_ICON_CONTRACT, CONTROL_GLYPHS, CONTROL_ICON_CONTRACT, keepScore, planToolbar, PHONE_QUERY as TOOLBAR_PHONE_QUERY} from '../js/shell/navigation.js';
+import {installVenueCampus, installSiteCampus, CAMPUS_LAYER, sitesFrom, siteInRing, campusRow, CAMPUS_MIN_ZOOM, SITE_MAX_M} from '../js/shell/venue-campus.js';
+import {lonLatToTile} from '../js/shell/mvt.js';
+import {pageLanguage, languageHref, translate, translateIn, registerDictionary, registerNames, keepThai, englishDate, cutName, LANG} from '../js/shell/i18n.js';
+import {direction, directionLabel, countsText, reasonText, summaryText, badgeHtml, chipsOf, chipsHtml, tableHtml, chartHtml, panelHtml, sourceHtml, seriesOf,
+  windowOf, cellText, pctText, compactText, periodLabel, dateLabel, shiftPeriod, TREND_SCHEMA, niceTicks, tickLabels, wireTrendTips, unitFor, readings, partsOf, trendFromPack, TREND_PACK_SCHEMA} from '../js/shell/trend.js';
+
+const SHELL = new URL('../js/shell/', import.meta.url);
+const sha256 = buf => createHash('sha256').update(buf).digest('hex');
+
+test('the shell files match their manifest byte for byte, and the manifest lists every shell module', () => {
+  const manifest = JSON.parse(readFileSync(new URL('manifest.json', SHELL), 'utf8'));
+  assert.equal(manifest.name, 'citymeter-shell');
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+  const modules = readdirSync(SHELL).filter(f => f.endsWith('.js')).map(f => `js/shell/${f}`).sort();
+  assert.deepEqual(Object.keys(manifest.files).sort(), modules);
+  for (const [path, hash] of Object.entries({...manifest.files, ...(manifest.shared || {})})) {
+    assert.equal(sha256(readFileSync(new URL(`../${path}`, import.meta.url))), hash, `${path} differs from citymeter-shell ${manifest.version}`);
+  }
+});
+
+test('area paths are the production path after /v3/citymeter/, letter for letter', () => {
+  assert.deepEqual(parseAt('BKK'), {province: 'BKK', kind: 'P', code: ''});
+  assert.deepEqual(parseAt('BKK/D/1039'), {province: 'BKK', kind: 'D', code: '1039'});
+  assert.deepEqual(parseAt('BKK/S/103902'), {province: 'BKK', kind: 'S', code: '103902'});
+  assert.deepEqual(parseAt('CBI/M/03200701'), {province: 'CBI', kind: 'M', code: '03200701'});
+  assert.equal(parseAt('BKK/L/a29ec31e-3a36-4ab7-9670-7cef38873c80').kind, 'L');
+  for (const bad of ['', 'bkk', 'BKK/D/103', 'BKK/D/10390', 'BKK/X/1039', 'BKK/D', 'BKK/D/1039/x', null]) assert.equal(parseAt(bad), null, String(bad));
+  assert.equal(formatAt(parseAt('BKK/S/103902')), 'BKK/S/103902');
+  assert.equal(formatAt({province: 'BKK'}), 'BKK');
+  assert.equal(formatAt({province: 'BKK', kind: 'D', code: 'x'}), '');
+  assert.equal(districtOf(parseAt('BKK/S/103902')), '1039');
+  // A dataset opens the deepest level it supports.
+  assert.deepEqual(clampAt(parseAt('BKK/S/103902'), ['P', 'D']), {province: 'BKK', kind: 'D', code: '1039'});
+  assert.deepEqual(clampAt(parseAt('CBI/M/03200701'), ['P', 'D']), {province: 'CBI', kind: 'P', code: ''});
+  assert.deepEqual(clampAt(parseAt('BKK/S/103902'), ['P', 'D', 'S']), parseAt('BKK/S/103902'));
+  assert.equal(productionHref('hotel'), 'https://landometer.com/v3/citymeter?d=hotel');
+  assert.equal(productionHref('hotel', parseAt('BKK/D/1039')), 'https://landometer.com/v3/citymeter/BKK/D/1039?d=hotel');
+  assert.equal(productionHref('governmentOfficer', {province: 'PKT', kind: 'P'}), 'https://landometer.com/v3/citymeter/PKT?d=governmentOfficer');
+});
+
+test('e and n split at the first colon; the id is kept verbatim', () => {
+  assert.deepEqual(splitRef('station:CONSTCAT:MRT_ORANGE:OR02'), {kind: 'station', id: 'CONSTCAT:MRT_ORANGE:OR02'});
+  assert.deepEqual(splitRef('hotel:HT-3e3f6a0b'), {kind: 'hotel', id: 'HT-3e3f6a0b'});
+  for (const bad of ['', 'hotel', 'hotel:', ':x', 'Hotel:x', null]) assert.equal(splitRef(bad), null, String(bad));
+  assert.equal(joinRef('company', 'HGRP-accor'), 'company:HGRP-accor');
+});
+
+test('the canonical address keeps the shared keys in order and "/", ":" and "," readable', () => {
+  const p = new URLSearchParams([['view3d', '0'], ['f.group', 'resort'], ['e', 'station:CONSTCAT:MRT_ORANGE:OR02'], ['at', 'BKK/D/1039'], ['d', 'hotel'], ['focus', '1039,1033'], ['m', 'count'], ['f.search', 'ภูเขา ทะเล']]);
+  assert.equal(serialize(p), 'd=hotel&at=BKK/D/1039&e=station:CONSTCAT:MRT_ORANGE:OR02&m=count&f.group=resort&f.search=%E0%B8%A0%E0%B8%B9%E0%B9%80%E0%B8%82%E0%B8%B2%20%E0%B8%97%E0%B8%B0%E0%B9%80%E0%B8%A5&focus=1039,1033&view3d=0');
+  assert.equal(new URLSearchParams(serialize(p)).get('f.search'), 'ภูเขา ทะเล');
+});
+
+const PROVINCES = {'10': 'BKK', '83': 'PKT'};
+const codec = () => createCodec({
+  dataset: 'hotel', levels: ['P', 'D'], place: {province: 'province', D: 'area'},
+  items: {hotel: 'hotel', station: 'station'}, filters: ['search', 'group', 'province'],
+  provinceOf: code => PROVINCES[code.slice(0, 2)] || '',
+});
+
+test('the codec writes a dataset\'s own parameters in the shared grammar and reads them back', () => {
+  const c = codec();
+  const own = new URLSearchParams([['search', 'resort'], ['province', 'BKK'], ['metric', 'count'], ['area', '1039'], ['areas', 'all'], ['view', 'mix'], ['hotel', 'HT-1'], ['view3d', '0']]);
+  const shared = c.encode(own);
+  assert.equal(serialize(shared), 'd=hotel&at=BKK/D/1039&e=hotel:HT-1&m=count&f.province=BKK&f.search=resort&focus=all&view=mix&v3d=0');
+  const back = c.decode(serialize(shared));
+  assert.equal(back.legacy, false);
+  for (const k of ['search', 'province', 'metric', 'area', 'areas', 'view', 'hotel', 'view3d']) assert.equal(back.own.get(k), own.get(k), k);
+  // A province alone is the area; a district opened from the whole country carries no province filter.
+  assert.equal(serialize(c.encode(new URLSearchParams('province=PKT'))), 'd=hotel&at=PKT');
+  assert.equal(serialize(c.encode(new URLSearchParams('area=8301'))), 'd=hotel&at=PKT/D/8301');
+  assert.equal(c.decode('at=PKT/D/8301').own.get('province'), null);
+  // A district the address cannot spell is kept as it is, never dropped.
+  assert.equal(serialize(c.encode(new URLSearchParams('area=9999'))), 'd=hotel&area=9999');
+});
+
+test('old links keep working, the shared keys win, and deeper or unknown places fall back', () => {
+  const c = codec();
+  const old = c.decode('?province=BKK&area=1039&hotel=HT-1&metric=count&view3d=0');
+  assert.equal(old.legacy, true);
+  assert.equal(serialize(c.encode(old.own)), 'd=hotel&at=BKK/D/1039&e=hotel:HT-1&m=count&f.province=BKK&v3d=0');
+  assert.equal(c.decode('at=BKK/D/1039&area=1001').own.get('area'), '1039');
+  assert.equal(c.decode('at=BKK/S/103902').own.get('area'), '1039');
+  assert.equal(c.decode('at=CBI/M/03200701').own.get('province'), 'CBI');
+  assert.equal(c.decode('e=shop:X').own.get('hotel'), null);
+  assert.equal(c.decode('e=station:CONSTCAT:MRT_ORANGE:OR02').own.get('station'), 'CONSTCAT:MRT_ORANGE:OR02');
+  assert.equal(c.decode('d=hotel&lang=en').legacy, false);
+});
+
+function fakeWindow(search = '') {
+  const listeners = {}, entries = [{state: null, url: `/hotel/${search}`}];
+  let index = 0;
+  const searchOf = url => { const q = url.indexOf('?'); return q >= 0 ? url.slice(q) : ''; };
+  const win = {
+    location: {pathname: '/hotel/', hash: '', search},
+    history: {
+      get state() { return entries[index].state; },
+      get length() { return entries.length; },
+      pushState(state, _t, url) { entries.splice(index + 1); entries.push({state, url}); index += 1; win.location.search = searchOf(url); },
+      replaceState(state, _t, url) { entries[index] = {state, url}; win.location.search = searchOf(url); },
+      back() { index -= 1; win.location.search = searchOf(entries[index].url); listeners.popstate?.({state: entries[index].state}); },
+    },
+    addEventListener(type, fn) { listeners[type] = fn; },
+  };
+  return {win, entries: () => entries.map(e => e.url), index: () => index};
+}
+
+test('a change of d, at, e or n pushes a history entry; anything else replaces it; back restores the level', () => {
+  assert.deepEqual([...LEVEL_KEYS], ['d', 'at', 'e', 'n']);
+  const w = fakeWindow('?area=1039&lang=en');
+  const popped = [];
+  const nav = createNavigator(codec(), {win: w.win, onPop: own => popped.push(own.get('area'))});
+  assert.equal(nav.read().get('area'), '1039');
+  assert.equal(nav.commit(nav.read()), false, 'the first commit replaces (rewrites the old link)');
+  assert.deepEqual(w.entries(), ['/hotel/?d=hotel&at=BKK/D/1039&lang=en']);
+  assert.equal(nav.commit(new URLSearchParams('area=1039&metric=count')), false, 'a measure change replaces');
+  assert.equal(nav.commit(new URLSearchParams('area=1039&metric=count&hotel=HT-1')), true, 'opening an item pushes');
+  assert.equal(nav.commit(new URLSearchParams('area=1039&metric=count&hotel=HT-1')), false, 'the same address is not written twice');
+  assert.equal(w.entries().length, 2);
+  assert.equal(nav.canGoBack(), true);
+  nav.back();
+  assert.deepEqual(popped, ['1039']);
+  assert.equal(nav.canGoBack(), false);
+  assert.match(w.entries()[0], /lang=en$/);
+});
+
+test('the tab title is [page] · CityMETER, at most 60 characters, cut at a character boundary', () => {
+  assert.equal(pageTitle('ห้องพัก เขตวัฒนา'), 'ห้องพัก เขตวัฒนา · CityMETER');
+  assert.equal(pageTitle(''), 'CityMETER');
+  const page = 'โรงแรมแกรนด์ไฮแอท เอราวัณ กรุงเทพ ราชประสงค์ ประตูน้ำ สุขุมวิท ถนนเพลินจิตตะวันออก';
+  const long = pageTitle(page);
+  assert.ok(long.length <= TITLE_MAX, `${long.length}`);
+  assert.ok(long.endsWith('… · CityMETER'));
+  const cut = long.slice(0, long.length - '… · CityMETER'.length);
+  assert.ok(page.startsWith(cut));
+  assert.doesNotMatch(page.slice(cut.length, cut.length + 1), /[ัิ-ฺ็-๎]/u, 'a vowel or tone mark is never cut from its letter');
+  for (const p of ['a'.repeat(47), 'a'.repeat(48), 'a'.repeat(200)]) assert.ok(pageTitle(p).length <= TITLE_MAX, `${p.length}`);
+});
+
+test('the breadcrumb is the administrative path with production deep links; items are never crumbs', () => {
+  const ctx = {dataset: 'hotel', provinceByCode: c => ({BKK: {code: 'BKK', th: 'กรุงเทพมหานคร'}}[c] || null), areaWord: c => (c === 'BKK' ? 'เขต' : 'อำเภอ')};
+  const crumbs = buildBreadcrumb({province: 'BKK', area: {id: '1039', name: 'วัฒนา', province: 'BKK'}}, ctx);
+  assert.equal(breadcrumbText(crumbs), 'ประเทศไทย › กรุงเทพมหานคร › เขตวัฒนา');
+  assert.equal(crumbs[2].href, 'https://landometer.com/v3/citymeter/BKK/D/1039?d=hotel');
+  assert.equal(crumbs.at(-1).current, true);
+  assert.equal(deepestHref(crumbs), 'https://landometer.com/v3/citymeter/BKK/D/1039?d=hotel');
+  assert.equal(breadcrumbText(buildBreadcrumb({}, ctx)), 'ประเทศไทย');
+  const html = renderBreadcrumb(crumbs);
+  assert.ok(html.includes('aria-current="location"'));
+  assert.ok(html.includes('data-action="crumb-province"'));
+  assert.ok(!html.includes('crumb-more'), 'three levels never fold');
+});
+
+test('subdistricts and local administrative units travel in `at` for the demos that open them (0.4.0)', () => {
+  const s = createCodec({
+    dataset: 'pharmacy', levels: ['P', 'D', 'S'], place: {province: 'province', D: 'district', S: 'area'},
+    items: {store: 'store'}, filters: ['search', 'province'], provinceOf: code => PROVINCES[code.slice(0, 2)] || '',
+  });
+  assert.equal(serialize(s.encode(new URLSearchParams('area=103902&store=PHO-1'))), 'd=pharmacy&at=BKK/S/103902&e=store:PHO-1');
+  assert.equal(s.decode('at=BKK/S/103902').own.get('area'), '103902');
+  assert.equal(s.decode('at=BKK/D/1039').own.get('district'), '1039');
+  const old = s.decode('?district=1039&view3d=0');
+  assert.equal(old.legacy, true);
+  assert.equal(serialize(s.encode(old.own)), 'd=pharmacy&at=BKK/D/1039&v3d=0');
+  const m = createCodec({
+    dataset: 'grocery', levels: ['P', 'D', 'M'], place: {province: 'province', D: 'district', M: 'unit'},
+    provinceOf: (code, kind) => (kind === 'M' ? {'03200701': 'CBI'}[code] : PROVINCES[code.slice(0, 2)]) || '',
+  });
+  assert.equal(serialize(m.encode(new URLSearchParams('unit=03200701'))), 'd=grocery&at=CBI/M/03200701');
+  assert.equal(m.decode('at=CBI/M/03200701').own.get('unit'), '03200701');
+  assert.equal(serialize(m.encode(new URLSearchParams('unit=9'))), 'd=grocery&unit=9', 'a unit the address cannot spell is kept');
+  assert.equal(codec().decode('at=CBI/M/03200701').own.get('area'), null, 'a demo without the level opens the province');
+  // One own parameter for both a local unit and a locale (Grocery, 0.4.1): the key's kind decides the path.
+  const LOC = 'a29ec31e-3a36-4ab7-9670-7cef38873c80';
+  const g = createCodec({dataset: 'grocery', levels: ['P', 'D', 'M', 'L'], place: {province: 'province', D: 'district', M: 'unit', L: 'unit'},
+    provinceOf: (code, kind) => ({M: {'03200701': 'CBI'}, L: {[LOC]: 'BKK'}, D: {'2001': 'CBI'}}[kind] || {})[code] || ''});
+  assert.equal(serialize(g.encode(new URLSearchParams('unit=03200701'))), 'd=grocery&at=CBI/M/03200701');
+  assert.equal(serialize(g.encode(new URLSearchParams(`unit=${LOC}`))), `d=grocery&at=BKK/L/${LOC}`);
+  assert.equal(g.decode(`at=BKK/L/${LOC}`).own.get('unit'), LOC);
+  assert.equal(g.decode('at=CBI/M/03200701').own.get('unit'), '03200701');
+  assert.equal(serialize(g.encode(new URLSearchParams('unit=zz'))), 'd=grocery&unit=zz', 'an unknown key is kept once');
+  const r = createCodec({dataset: 'restaurant', levels: ['P', 'D', 'S'], place: {province: 'province', D: 'district', S: 'area'},
+    items: {store: 'store', place: 'venue'}, networks: {company: 'company'}, provinceOf: code => PROVINCES[code.slice(0, 2)] || ''});
+  assert.equal(serialize(r.encode(new URLSearchParams('company=RCO-minor-food&area=103902'))), 'd=restaurant&at=BKK/S/103902&n=company:RCO-minor-food');
+  assert.equal(r.decode('n=company:RCO-minor-food').own.get('company'), 'RCO-minor-food');
+  assert.equal(r.decode('n=line:MRT_BLUE').own.get('company'), null, 'a network kind the dataset lacks is ignored');
+});
+
+test('the breadcrumb reaches the subdistrict, and a local unit follows the province (0.4.0)', () => {
+  const ctx = {
+    dataset: '', provinceByCode: c => ({BKK: {code: 'BKK', th: 'กรุงเทพมหานคร'}, CBI: {code: 'CBI', th: 'ชลบุรี'}}[c] || null),
+    areaWord: c => (c === 'BKK' ? 'เขต' : 'อำเภอ'), subWord: c => (c === 'BKK' ? 'แขวง' : 'ตำบล'),
+  };
+  const sub = {id: '103902', name: 'คลองตันเหนือ', province: 'BKK', district: '1039', districtName: 'วัฒนา'};
+  const crumbs = buildBreadcrumb({sub}, ctx);
+  assert.equal(breadcrumbText(crumbs), 'ประเทศไทย › กรุงเทพมหานคร › เขตวัฒนา › แขวงคลองตันเหนือ');
+  assert.deepEqual(crumbs.map(c => c.action), ['crumb-country', 'crumb-province', 'crumb-area', 'crumb-sub']);
+  assert.equal(crumbs[2].href, 'https://landometer.com/v3/citymeter/BKK/D/1039');
+  assert.equal(deepestHref(crumbs), 'https://landometer.com/v3/citymeter/BKK/S/103902', 'a dataset production lacks: the place alone');
+  assert.ok(renderBreadcrumb(crumbs).includes('crumb-ellipsis'), 'four levels fold on narrow screens');
+  const unit = buildBreadcrumb({unit: {id: '03200701', name: 'เทศบาลนครแหลมฉบัง', province: 'CBI'}}, {...ctx, dataset: 'grocery'});
+  assert.equal(breadcrumbText(unit), 'ประเทศไทย › ชลบุรี › เทศบาลนครแหลมฉบัง');
+  assert.equal(unit.at(-1).href, 'https://landometer.com/v3/citymeter/CBI/M/03200701?d=grocery');
+  assert.equal(unit.at(-1).action, 'crumb-unit');
+  const loc = buildBreadcrumb({unit: {id: 'a29ec31e-3a36-4ab7-9670-7cef38873c80', name: 'อโศก', province: 'BKK', kind: 'L'}}, {...ctx, dataset: 'grocery'});
+  assert.equal(breadcrumbText(loc), 'ประเทศไทย › กรุงเทพมหานคร › อโศก', 'a locale follows the province too');
+  assert.equal(loc.at(-1).href, 'https://landometer.com/v3/citymeter/BKK/L/a29ec31e-3a36-4ab7-9670-7cef38873c80?d=grocery');
+  const site = buildBreadcrumb({site: {id: 'RV-1', name: 'เซ็นทรัลเวิลด์', province: 'BKK'}}, ctx);
+  assert.equal(breadcrumbText(site), 'ประเทศไทย › กรุงเทพมหานคร › เซ็นทรัลเวิลด์');
+  assert.equal(site.at(-1).href, undefined, 'a site has no production page');
+});
+
+test('terrain: the sea tooltip names what the demo passes as subject, and says only “จุด…” without one (0.2.0)', () => {
+  const facts = {elevation: 2, relief: 0, above: 0, position: 'level', seaBand: 0, treeShare: null};
+  const sea = opts => terrainChips(facts, opts).find(c => c.kind === 'sea').title;
+  assert.equal(sea({}), 'จุดอยู่บนพื้นน้ำทะเลในแผนที่');
+  assert.equal(sea({subject: 'ที่พัก'}), 'จุดของที่พักอยู่บนพื้นน้ำทะเลในแผนที่');
+  assert.deepEqual(terrainChips(null), [], 'no facts: no chips, nothing shown as 0');
+});
+
+test('header: the demo list is one entry per demo, grouped Land · Location · Living (0.3.0)', () => {
+  assert.deepEqual(GROUPS, ['Land', 'Location', 'Living']);
+  assert.equal(new Set(DEMOS.map(d => d.path)).size, DEMOS.length);
+  for (const d of DEMOS) {
+    assert.ok(GROUPS.includes(d.group), d.path);
+    assert.match(demoUrl(d), /^https:\/\/montri-th\.github\.io\/[a-z]+(\/[a-z]+)?\/$/);
+  }
+  assert.ok(DEMOS.filter(d => d.at).length >= 6, 'the six Hotel-family demos open ?at=');
+  // The groups as the registry reads on 2026-11-12 (R01_DATASETS.dataset_group): Hospital and School moved from
+  // Location to Living that day (owner; registry change CHANGE-LIVING-HEALTH-EDUCATION-20261112-01); University
+  // (research.TH.university, Living) joined in 0.6.1; Commercial District (the central neighbourhood registry, Location by
+  // the owner's request of 2026-11-16; no registry row yet) in 0.6.2; Housing Estate (research.TH.housing_estate, Land)
+  // in 0.6.3; Tourism (research.TH.tourism_supply, Location by the owner's confirmation of 2026-11-27) in 0.6.6; Administrative
+  // Area (research.TH.local-administrative-organizations, Location by the owner's answer of 2026-12-02) in 0.6.7; Road
+  // (research.TH.road, Living, review status proposed, read 2026-12-04) in 0.6.8; Optical Shops (research.TH.optical,
+  // Location, read 2026-12-09) in 0.6.9; Tourism renamed Tourist Destination (touristdestination) in 0.6.10; Company
+  // (research.TH.company, Location, read 2026-12-12) in 0.6.11; Population (time-series plan TS-72, Living) in 0.7.5;
+  // Land Expropriation (research.TH.land_expropriation, Land, read 2026-12-23) in 0.7.6;
+  // fifteen demos of datasets with a research master in 0.7.7, each in its registry group (read 2026-12-24): Location:
+  // Apparel (research.TH.apparel; montri-th/apparel), Bank (research.TH.bank; montri-th/bank), Beauty Clinic
+  // (research.TH.beauty_clinic; montri-th/beautyclinic), Beauty Stores (research.TH.beauty; montri-th/beautystores),
+  // Car Service (research.TH.car_service; montri-th/carservice), Cinema and Theatre (research.TH.cinema_theatre;
+  // montri-th/cinematheatre), Furniture and DIY (research.TH.furniture; montri-th/furniture), Gold Shops
+  // (research.TH.gold; montri-th/goldshops), Hobby Stores (research.TH.hobby; montri-th/hobbystores), Massage and Spa
+  // (research.TH.massage_spa; montri-th/massagespa), Nail Salon (research.TH.nail; montri-th/nail), Pet
+  // (research.TH.pet; montri-th/pet), Playground (research.TH.playground; montri-th/playground), Salon and Barber
+  // (research.TH.salon_barber; montri-th/salonbarber), Sport Stores (research.TH.sport; montri-th/sportstores).
+  // seven more in 0.7.8 (read 2026-12-24): Land: Condominium (research.TH.condominium; montri-th/condominium),
+  // Shophouse for Rent (research.TH.shophouse_for_rent; montri-th/shophouserent), Shophouse for Sale
+  // (research.TH.shophouse_for_sale; montri-th/shophousesale); Location: Market and Food Court
+  // (research.TH.market_food_court; montri-th/marketfoodcourt); Living: Arts and Edutainment
+  // (research.TH.arts_edutainment; montri-th/artsedutainment), Park (research.TH.park; montri-th/park), Temple
+  // (research.TH.temple; montri-th/temple).
+  const inGroup = group => DEMOS.filter(d => d.group === group).map(d => d.path);
+  assert.deepEqual(inGroup('Land'), ['condominium', 'hotel', 'housingestate', 'industrialestate', 'landexpropriation', 'office', 'shophouserent', 'shophousesale', 'shoppingcenter']);
+  assert.deepEqual(inGroup('Location'), ['administrativearea', 'apparel', 'bank', 'beautyclinic', 'beautystores', 'camera', 'carservice', 'cinematheatre', 'commercialdistrict', 'company', 'factory', 'fitness', 'furniture', 'goldshops', 'grocery', 'hobbystores', 'luxurybrands', 'marketfoodcourt', 'massagespa', 'nail', 'opticalshops', 'pet', 'pharmacy', 'playground', 'restaurant', 'salonbarber', 'sportstores', 'touristdestination']);
+  assert.deepEqual(inGroup('Living'), ['artsedutainment', 'governmentoffice', 'hospital', 'park', 'population', 'road', 'school', 'temple', 'transit', 'university']);
+  // Industrial Estate lives inside the Factory repository (0.5.4): its GitHub Pages path is factory/industrialestate,
+  // its path on the CityMETER Pages site industrialestate; the page is never taken for Factory.
+  const estate = DEMOS.find(d => d.path === 'industrialestate');
+  assert.deepEqual([estate.group, estate.pages, estate.at, estate.en], ['Land', 'factory/industrialestate', true, true]);
+  assert.equal(demoPath(estate), 'factory/industrialestate');
+  assert.equal(demoUrl(estate), 'https://montri-th.github.io/factory/industrialestate/');
+  assert.equal(currentDemo('/factory/industrialestate/')?.path, 'industrialestate');
+  assert.equal(currentDemo('/industrialestate/')?.path, 'industrialestate');
+  assert.equal(currentDemo('/factory/')?.path, 'factory');
+  assert.equal(currentDemo('/factory/data/x.json')?.path, 'factory');
+  assert.equal(demoHref(estate, '?at=CBI'), 'https://montri-th.github.io/factory/industrialestate/?at=CBI');
+});
+
+test('header: a demo on the shell opens the same area, the others their start page (0.3.0)', () => {
+  const hotel = DEMOS.find(d => d.path === 'hotel'), later = {path: 'later', name: 'Later', group: 'Living', at: false};
+  assert.equal(demoHref(hotel, '?d=office&at=BKK/D/1039&e=office:OFF-1'), 'https://montri-th.github.io/hotel/?at=BKK/D/1039');
+  assert.equal(demoHref(hotel, '?d=office'), 'https://montri-th.github.io/hotel/');
+  assert.equal(demoHref(later, '?at=BKK/D/1039'), 'https://montri-th.github.io/later/', 'a demo not on the shell opens its start page');
+  assert.equal(demoHref(DEMOS.find(d => d.path === 'pharmacy'), '?at=BKK/S/103902'), 'https://montri-th.github.io/pharmacy/?at=BKK/S/103902');
+  assert.equal(demoHref(DEMOS.find(d => d.path === 'restaurant'), '?at=BKK/S/103902'), 'https://montri-th.github.io/restaurant/?at=BKK/S/103902');
+  assert.equal(demoHref(DEMOS.find(d => d.path === 'grocery'), '?at=CBI/M/03200701'), 'https://montri-th.github.io/grocery/?at=CBI/M/03200701');
+  assert.equal(currentDemo('/governmentoffice/')?.path, 'governmentoffice');
+  assert.equal(currentDemo('/hotelx/'), null);
+  const html = pickerList({pathname: '/hotel/', search: '?d=hotel&at=BKK/D/1039', place: 'เขตวัฒนา'});
+  assert.match(html, /เปิดเขตวัฒนาในชุดข้อมูลอื่น/);
+  assert.match(html, /href="https:\/\/montri-th\.github\.io\/hotel\/\?at=BKK\/D\/1039" aria-current="page"/);
+  assert.match(html, /href="https:\/\/montri-th\.github\.io\/school\/\?at=BKK\/D\/1039"><span>School<\/span><\/a>/);
+  assert.match(html, /href="https:\/\/montri-th\.github\.io\/transit\/\?at=BKK\/D\/1039"><span>Transit<\/span><\/a>/, 'every demo is on the shell (0.4.3)');
+  assert.doesNotMatch(html, /dataset-note/);
+  assert.equal((html.match(/aria-current/g) || []).length, 1);
+  assert.doesNotMatch(html, /role="menu/, 'a disclosure of links, never menu roles (LDS NAV-02)');
+  assert.match(pickerList({pathname: '/hotel/'}), /ชุดข้อมูลอื่นของ CityMETER/);
+});
+
+test('a zone a dataset defines itself stays a filter, and opening it adds a history entry (0.4.2)', () => {
+  const zones = () => createCodec({
+    dataset: 'luxuryBrands', levels: ['P'], place: {province: 'province'}, items: {store: 'store', place: 'venue'},
+    filters: ['search', 'neighborhood', 'province'], levelFilters: ['neighborhood', 'nowhere'],
+    rename: {areas: 'focus', view: 'view', view3d: 'v3d', cam: 'cam'},
+  });
+  const c = zones();
+  assert.deepEqual(c.levelKeys, ['f.neighborhood'], 'only a declared filter can open a level');
+  assert.equal(serialize(c.encode(new URLSearchParams('province=BKK&neighborhood=siam'))), 'd=luxuryBrands&at=BKK&f.neighborhood=siam');
+  assert.equal(c.decode('at=BKK&f.neighborhood=siam').own.get('neighborhood'), 'siam');
+  assert.equal(c.decode('at=BKK/L/a29ec31e-3a36-4ab7-9670-7cef38873c80').own.get('province'), 'BKK', 'a production locale opens the province');
+  assert.equal(c.decode('?neighborhood=siam&place=49b5afdc-2436-48bc-8a89-007ac5541d98').legacy, true);
+  assert.equal(codec().levelKeys.length, 0);
+  const w = fakeWindow('?province=BKK');
+  const nav = createNavigator(c, {win: w.win});
+  nav.commit(nav.read());
+  assert.equal(nav.commit(new URLSearchParams('province=BKK&neighborhood=siam')), true, 'opening a zone pushes');
+  assert.equal(nav.commit(new URLSearchParams('province=BKK&neighborhood=siam&search=Dior')), false, 'a search replaces');
+  assert.equal(nav.commit(new URLSearchParams('province=BKK&search=Dior')), true, 'leaving the zone pushes');
+  assert.deepEqual(w.entries(), ['/hotel/?d=luxuryBrands&at=BKK', '/hotel/?d=luxuryBrands&at=BKK&f.search=Dior&f.neighborhood=siam', '/hotel/?d=luxuryBrands&at=BKK&f.search=Dior']);
+  // A production locale held in the dataset's own ย่าน parameter travels in `at` (Camera Shops).
+  const LOC = 'a29ec31e-3a36-4ab7-9670-7cef38873c80';
+  const cam = createCodec({dataset: 'cameraShops', levels: ['P', 'L'], place: {province: 'province', L: 'neighborhood'},
+    items: {store: 'store', place: 'venue'}, filters: ['search', 'venue'], provinceOf: (code, kind) => (kind === 'L' && code === LOC ? 'BKK' : '')});
+  assert.equal(serialize(cam.encode(new URLSearchParams(`neighborhood=${LOC}&place=49b5afdc`))), `d=cameraShops&at=BKK/L/${LOC}&e=venue:49b5afdc`);
+  assert.equal(cam.decode(`at=BKK/L/${LOC}`).own.get('neighborhood'), LOC);
+  assert.equal(cam.decode('at=BKK/D/1039').own.get('province'), 'BKK', 'a district link opens the province');
+});
+
+test('a zone crumb has no production link; every crumb names its level for the picker (0.4.2)', () => {
+  const ctx = {dataset: '', provinceByCode: c => ({BKK: {code: 'BKK', th: 'กรุงเทพมหานคร'}}[c] || null)};
+  const crumbs = buildBreadcrumb({province: 'BKK', zone: {id: 'siam', name: 'สยาม', province: 'BKK'}, site: {id: '49b5afdc', name: 'Siam Paragon', province: 'BKK'}}, ctx);
+  assert.equal(breadcrumbText(crumbs), 'ประเทศไทย › กรุงเทพมหานคร › สยาม › Siam Paragon');
+  assert.deepEqual(crumbs.map(c => c.action), ['crumb-country', 'crumb-province', 'crumb-zone', 'crumb-site']);
+  assert.equal(crumbs[2].href, undefined, 'a zone is not a production area');
+  assert.equal(deepestHref(crumbs), 'https://landometer.com/v3/citymeter/BKK');
+  const zoneOnly = buildBreadcrumb({zone: {id: 'nimman', name: 'นิมมาน', province: 'BKK'}}, ctx);
+  assert.deepEqual(zoneOnly.map(c => c.level), ['country', 'province', 'zone'], 'the zone gives the province');
+  const html = renderBreadcrumb(crumbs);
+  assert.deepEqual([...html.matchAll(/data-level="([a-z]+)"/g)].map(m => m[1]), ['country', 'province', 'zone', 'site']);
+  assert.match(html, /<li class="is-collapsible" data-level="country"><button type="button" class="crumb" data-action="crumb-country" data-id="">ประเทศไทย<\/button><\/li>/);
+  assert.match(html, /data-level="site"><span class="crumb is-current" aria-current="location">Siam Paragon<\/span>/);
+});
+
+test('header: the picker names the place `at` hands over, and Camera Shops and Luxury Brands are on the shell (0.4.2)', () => {
+  assert.equal(placeLevel('?d=hotel&at=BKK/D/1039&e=hotel:HT-1'), 'area');
+  assert.equal(placeLevel('?at=BKK/S/103902'), 'sub');
+  assert.equal(placeLevel('?at=CBI/M/03200701'), 'unit');
+  assert.equal(placeLevel('?at=BKK/L/a29ec31e-3a36-4ab7-9670-7cef38873c80&e=venue:x'), 'unit');
+  assert.equal(placeLevel('?d=luxuryBrands&at=BKK&f.neighborhood=siam'), 'province', 'a zone is not handed over');
+  assert.equal(placeLevel('?d=luxuryBrands&f.neighborhood=siam'), '');
+  assert.equal(placeLevel('?at=nowhere'), '');
+  for (const path of ['camera', 'luxurybrands']) assert.equal(DEMOS.find(d => d.path === path).at, true, path);
+  const loc = '?at=BKK/L/a29ec31e-3a36-4ab7-9670-7cef38873c80';
+  assert.equal(demoHref(DEMOS.find(d => d.path === 'camera'), loc), `https://montri-th.github.io/camera/${loc}`);
+  assert.equal(demoHref(DEMOS.find(d => d.path === 'luxurybrands'), '?at=BKK&f.neighborhood=siam'), 'https://montri-th.github.io/luxurybrands/?at=BKK');
+});
+
+test('a network the reader came through gets a crumb without a production link; no registry code, no `d` (0.4.3)', () => {
+  const ctx = {dataset: '', provinceByCode: c => ({BKK: {code: 'BKK', th: 'กรุงเทพมหานคร'}}[c] || null)};
+  const crumbs = buildBreadcrumb({province: 'BKK', network: {id: 'BTS_SUKHUMVIT', name: 'สายสุขุมวิท'}, site: {id: 'CONSTCAT:BTS_SUKHUMVIT:E4', name: 'สถานีอโศก', province: 'BKK'}}, ctx);
+  assert.equal(breadcrumbText(crumbs), 'ประเทศไทย › กรุงเทพมหานคร › สายสุขุมวิท › สถานีอโศก');
+  assert.deepEqual(crumbs.map(c => c.level), ['country', 'province', 'network', 'site']);
+  assert.equal(crumbs[2].action, 'crumb-network');
+  assert.equal(crumbs[2].href, undefined, 'a network is not a production area');
+  assert.equal(deepestHref(crumbs), 'https://landometer.com/v3/citymeter/BKK');
+  const brand = buildBreadcrumb({network: {id: 'B-1', name: 'Uniqlo'}}, ctx);
+  assert.deepEqual(brand.map(c => c.label), ['ประเทศไทย', 'Uniqlo'], 'a brand page: the country, then the brand');
+  const none = createCodec({dataset: '', levels: ['P', 'D'], place: {province: 'province', D: 'area'}, items: {store: 'store'},
+    provinceOf: code => PROVINCES[code.slice(0, 2)] || ''});
+  assert.equal(serialize(none.encode(new URLSearchParams('area=1039&store=FIT-1'))), 'at=BKK/D/1039&e=store:FIT-1', 'no code in the registry: no `d`');
+  assert.equal(none.decode('at=BKK/D/1039&e=store:FIT-1').own.get('store'), 'FIT-1');
+  const w = fakeWindow('?area=1039');
+  const nav = createNavigator(none, {win: w.win});
+  nav.commit(nav.read());
+  assert.equal(nav.commit(new URLSearchParams('area=1039&store=FIT-1')), true, 'opening an item still pushes');
+  assert.deepEqual(w.entries(), ['/hotel/?at=BKK/D/1039', '/hotel/?at=BKK/D/1039&e=store:FIT-1']);
+  for (const path of ['shoppingcenter', 'fitness', 'transit']) assert.equal(DEMOS.find(d => d.path === path).at, true, path);
+});
+
+test('language: ?lang=en as production writes it; Thai otherwise; the link keeps every parameter (0.5.0)', () => {
+  assert.equal(pageLanguage('?d=office&lang=en'), 'en');
+  assert.equal(pageLanguage('?d=office&lang=EN'), 'th', 'only the production value');
+  assert.equal(pageLanguage(''), 'th');
+  assert.equal(LANG, 'th', 'no page, no English');
+  assert.equal(languageHref('/office/', '?d=office&at=BKK/D/1039&e=office:OFF-1', 'en'), '/office/?d=office&at=BKK/D/1039&e=office:OFF-1&lang=en');
+  assert.equal(languageHref('/office/', '?d=office&at=BKK/D/1039&lang=en', 'th'), '/office/?d=office&at=BKK/D/1039');
+  assert.equal(languageHref('/office/', '?lang=en', 'th'), '/office/');
+  assert.equal(languageHref('/transit/', '?e=station:RAILCAT:BTS_SUKHUMVIT:E4', 'en'), '/transit/?e=station:RAILCAT:BTS_SUKHUMVIT:E4&lang=en', '":" stays readable');
+  const th = languageLink('/office/', '?at=BKK', 'th'), en = languageLink('/office/', '?at=BKK&lang=en', 'en');
+  assert.deepEqual([th.label, th.lang, th.href], ['EN', 'en', '/office/?at=BKK&lang=en']);
+  assert.match(th.title, /draft/);
+  assert.deepEqual([en.label, en.lang, en.href], ['ไทย', 'th', '/office/?at=BKK']);
+});
+
+test('the language link is refreshed without replacing its words, so Safari keeps the click (0.6.5)', () => {
+  // A stand-in link: attributes in a map; every write to the words replaces them (as Safari does even for the same text).
+  const link = () => {
+    const attrs = new Map();
+    let text = '', replaced = 0;
+    return {
+      getAttribute: k => (attrs.has(k) ? attrs.get(k) : null), setAttribute: (k, v) => attrs.set(k, String(v)),
+      get textContent() { return text; }, set textContent(v) { text = String(v); replaced += 1; },
+      attrs, replaced: () => replaced,
+    };
+  };
+  const el = link();
+  const first = languageLink('/office/', '?at=BKK', 'th');
+  assert.equal(updateLanguageLink(el, first), 6, 'a new link gets its address, languages, title, translate="no" and words');
+  assert.deepEqual([el.getAttribute('href'), el.getAttribute('lang'), el.getAttribute('hreflang'), el.getAttribute('translate'), el.textContent],
+    ['/office/?at=BKK&lang=en', 'en', 'en', 'no', 'EN']);
+  // the pointer reaches the link and presses it: nothing changed, nothing written, the words are never replaced
+  for (let i = 0; i < 3; i++) assert.equal(updateLanguageLink(el, languageLink('/office/', '?at=BKK', 'th')), 0);
+  assert.equal(el.replaced(), 1);
+  // the address moved on: only the address is written
+  assert.equal(updateLanguageLink(el, languageLink('/office/', '?at=BKK/D/1039', 'th')), 1);
+  assert.equal(el.getAttribute('href'), '/office/?at=BKK/D/1039&lang=en');
+  assert.equal(el.replaced(), 1);
+  assert.equal(updateLanguageLink(null, first), 0, 'no link on a page without English');
+  // header.js refreshes the link through updateLanguageLink only, and writes no words of its own to it
+  const header = readFileSync(new URL('header.js', SHELL), 'utf8');
+  assert.match(header, /const refreshLanguage = \(\) => updateLanguageLink\(langLink, /);
+  assert.doesNotMatch(header, /langLink\.textContent\s*=/);
+});
+
+test('language: dictionaries by the Thai text — exact, patterns, parts between separators; names never translated by hand (0.5.0)', () => {
+  assert.equal(translate('ประเทศไทย'), 'Thailand', 'the shell words come with the shell');
+  assert.equal(translate('฿850'), null, 'the baht sign and numbers need nothing');
+  assert.equal(translate('English'), null);
+  registerDictionary({exact: {'สำนักงาน': 'Offices', 'กำลังสร้าง': 'under construction'},
+    patterns: [[/^([\d,]+) แห่ง$/, (m, t) => `${m[1]} ${t.plural(m[1], 'office', 'offices')}`]]});
+  assert.equal(translate('1 แห่ง'), '1 office');
+  assert.equal(translate('1,234 แห่ง'), '1,234 offices');
+  assert.equal(translate('สำนักงาน · 3 แห่ง'), 'Offices · 3 offices');
+  assert.equal(translate('ประเทศไทย › จังหวัดที่ไม่มี'), null, 'a part with no English leaves the whole Thai');
+  assert.equal(translate('· กำลังสร้าง'), '· under construction');
+  registerNames([['เขตวัฒนา', 'Watthana'], ['วัฒนา', 'Watthana'], ['ชื่อไทย', 'ยังไทย']]);
+  assert.equal(translate('เขตวัฒนา · 3 แห่ง'), 'Watthana · 3 offices');
+  assert.equal(translate('ชื่อไทย'), null, 'an "English" name in Thai script is not taken');
+  assert.equal(translate('เปิดเขตวัฒนาในชุดข้อมูลอื่น'), 'Open Watthana in another dataset');
+  keepThai(['บริษัท ตัวอย่าง จำกัด']);
+  assert.equal(translate('บริษัท ตัวอย่าง จำกัด · 3 แห่ง'), 'บริษัท ตัวอย่าง จำกัด · 3 offices', 'a name with no English stays Thai');
+  assert.equal(translate('ดูเดโมทั้งหมด'), 'All demos');
+});
+
+test('language: Thai dates read in English with the Christian-era year (0.5.0)', () => {
+  assert.equal(englishDate('29 ต.ค. 2569'), '29 Oct 2026');
+  assert.equal(englishDate('พ.ค.–ต.ค. 2569'), 'May–Oct 2026');
+  assert.equal(englishDate('8 พฤศจิกายน 2569'), '8 November 2026');
+  assert.equal(translate('2 พ.ย. 2569'), '2 Nov 2026');
+  assert.equal(translate('ต.ค. 2569'), 'Oct 2026');
+});
+
+test('header: the list ends with all demos on the showcase, in the page language, with the same `at`; English demos stay English (0.5.0)', () => {
+  assert.equal(hubUrl('th'), 'https://montri-th.github.io/CityMETER/demos/');
+  assert.equal(hubUrl('en'), 'https://montri-th.github.io/CityMETER/en/demos/');
+  assert.equal(hubHref('?d=office&at=BKK/D/1039&e=office:OFF-1', 'th'), 'https://montri-th.github.io/CityMETER/demos/?at=BKK/D/1039');
+  assert.equal(hubHref('?d=office', 'en'), 'https://montri-th.github.io/CityMETER/en/demos/');
+  const html = pickerList({pathname: '/hotel/', search: '?at=BKK/D/1039'});
+  assert.match(html, /<p class="dataset-hub"><a class="dataset-link" href="https:\/\/montri-th\.github\.io\/CityMETER\/demos\/\?at=BKK\/D\/1039">ดูเดโมทั้งหมด<\/a><\/p>$/);
+  const office = DEMOS.find(d => d.path === 'office'), thai = DEMOS.find(d => !d.en);
+  assert.equal(office.en, true, 'Office declares English (0.5.0)');
+  assert.deepEqual(DEMOS.filter(d => d.en).map(d => d.path).sort(), ['administrativearea', 'apparel', 'artsedutainment', 'bank', 'beautyclinic', 'beautystores', 'carservice', 'cinematheatre', 'commercialdistrict', 'company', 'condominium', 'factory', 'furniture', 'goldshops', 'governmentoffice', 'hobbystores', 'hospital', 'hotel', 'housingestate', 'industrialestate', 'landexpropriation', 'marketfoodcourt', 'massagespa', 'nail', 'office', 'opticalshops', 'park', 'pet', 'pharmacy', 'playground', 'population', 'restaurant', 'road', 'salonbarber', 'school', 'shophouserent', 'shophousesale', 'shoppingcenter', 'sportstores', 'temple', 'touristdestination', 'university'],
+    'Hotel and Hospital declare English (0.5.1); School, Government Office and Factory (0.5.2); Pharmacy and Restaurants (0.5.3); Industrial Estate (0.5.4); University (0.6.1); Commercial District (0.6.2); Housing Estate (0.6.3); Shopping Center (0.6.4); Tourism (0.6.6); Administrative Area (0.6.7); Road (0.6.8); Optical Shops (0.6.9); Tourist Destination, renamed from Tourism (0.6.10); Company (0.6.11); Population (0.7.5); Land Expropriation (0.7.6); the fifteen demos of 0.7.7; the seven demos of 0.7.8');
+  assert.equal(demoHref(office, '?at=BKK/D/1039&lang=en', 'en'), 'https://montri-th.github.io/office/?at=BKK/D/1039&lang=en');
+  assert.equal(demoHref(thai, '?at=BKK/D/1039&lang=en', 'en'), `https://montri-th.github.io/${thai.path}/?at=BKK/D/1039`, 'a demo without English opens in Thai');
+  assert.equal(demoHref(office, '', 'en'), 'https://montri-th.github.io/office/?lang=en');
+  assert.match(pickerList({pathname: '/hotel/', search: '?at=BKK&lang=en', lang: 'en'}), /CityMETER\/en\/demos\/\?at=BKK"/);
+});
+
+test('language: one Thai word can read two ways by its element — a tile label under its number, a filter label (0.5.1)', () => {
+  registerDictionary({exact: {'จังหวัด': 'Province'},
+    contexts: [['.metric > span', {'จังหวัด': (el, t) => t.plural(el.previousElementSibling?.textContent, 'province', 'provinces')}]]});
+  const tile = n => ({matches: s => s === '.metric > span', previousElementSibling: {textContent: n}});
+  const filter = {matches: () => false};
+  assert.equal(translateIn(tile('77'), 'จังหวัด'), 'provinces');
+  assert.equal(translateIn(tile('1'), 'จังหวัด'), 'province');
+  assert.equal(translateIn(filter, 'จังหวัด'), 'Province');
+  assert.equal(translateIn(null, 'จังหวัด'), 'Province');
+  assert.equal(translate('จังหวัด'), 'Province', 'translate() alone never reads a context');
+});
+
+test('header: from an English page a Thai-only demo says so and opens in Thai (0.5.1)', () => {
+  const html = pickerList({pathname: '/office/', search: '?at=BKK&lang=en', lang: 'en'});
+  const thaiOnly = DEMOS.filter(d => !d.en);
+  assert.ok(thaiOnly.length > 0);
+  for (const d of thaiOnly) {
+    assert.ok(html.includes(`href="${demoHref(d, '?at=BKK', 'en').replace(/&/g, '&amp;')}" hreflang="th"><span>${d.name}</span><span class="dataset-note">ภาษาไทย</span>`), d.name);
+  }
+  assert.doesNotMatch(pickerList({pathname: '/office/', search: '?at=BKK'}), /ภาษาไทย|hreflang/, 'a Thai page names no language');
+  assert.equal(translate('ภาษาไทย'), 'in Thai');
+});
+
+test('language: a tab title cut to 60 characters still reads the name it begins with (0.5.2)', () => {
+  registerNames([['โรงเรียนสาธิตทดสอบชื่อยาวมาก', 'Long Test Demonstration School']]);
+  keepThai(['ศาลเจ้าทดสอบชื่อยาวมากที่ไม่มีภาษาอังกฤษ']);
+  assert.equal(cutName('โรงเรียนสาธิตทดสอบ…'), 'Long Test Demonstration School');
+  assert.equal(cutName('ศาลเจ้าทดสอบชื่อยาว…'), 'ศาลเจ้าทดสอบชื่อยาว…', 'a name without English stays Thai, cut as it was');
+  assert.equal(cutName('ชื่อที่ไม่มีในข้อมูล…'), null, 'no registered name begins with it');
+  assert.equal(cutName('โรงเรียนสาธิตทดสอบ'), null, 'only a cut text');
+});
+
+test('language: a context can read a number its own way — “41 ที่ทดสอบ” under a learning heading (0.5.2)', () => {
+  registerDictionary({patterns: [[/^([\d,]+) ที่ทดสอบ$/, '$1 test schools']],
+    contexts: [['.learning .hint', {}, [[/^([\d,]+) ที่ทดสอบ$/, (m, t) => `${m[1]} ${t.plural(m[1], 'learning centre', 'learning centres')}`]]]]});
+  const hint = {matches: s => s === '.learning .hint'};
+  assert.equal(translateIn(hint, '41 ที่ทดสอบ'), '41 learning centres');
+  assert.equal(translateIn(hint, '1 ที่ทดสอบ'), '1 learning centre');
+  assert.equal(translateIn({matches: () => false}, '41 ที่ทดสอบ'), '41 test schools', 'elsewhere the page pattern reads it');
+});
+
+test('language: a pattern can translate a longer piece with its separators — “ผลิต: 3 จาก 10 หน่วย · 5 หน่วย” (0.5.2)', () => {
+  registerDictionary({exact: {'ผลิตทดสอบ': 'Test making'}, patterns: [
+    [/^([\d,]+) จาก ([\d,]+) หน่วยทดสอบ$/, '$1 of $2 test units'],
+    [/^([\d,]+) หน่วยทดสอบ$/, '$1 test units'],
+    [/^([^:]+): (.+)$/, (m, t) => { const a = t.part(m[1]), b = t.text(m[2]); return a == null || b == null ? null : `${a}: ${b}`; }],
+  ]});
+  assert.equal(translate('ผลิตทดสอบ: 3 จาก 10 หน่วยทดสอบ · 5 หน่วยทดสอบ'), 'Test making: 3 of 10 test units · 5 test units');
+});
+
+test('the launch script and the loader pin one map library with the same integrity values (shell 0.6.0)', async () => {
+  const launch = readFileSync(new URL('launch.js', SHELL), 'utf8');
+  const loader = await import('../js/shell/vendors.js');
+  const pinned = launch.match(/const MAP_LIBRARY=\{version:'([^']+)',script:'([^']+)',style:'([^']+)'\}/);
+  assert.ok(pinned, 'launch.js names the pinned map library');
+  assert.equal(pinned[1], loader.MAP_VERSION);
+  assert.equal(pinned[2], loader.MAP_INTEGRITY);
+  assert.equal(pinned[3], loader.MAP_CSS_INTEGRITY);
+  for (const value of [loader.MAP_INTEGRITY, loader.MAP_CSS_INTEGRITY]) assert.match(value, /^sha384-[A-Za-z0-9+/]{64}$/);
+  assert.equal(loader.MAP_URL, `https://unpkg.com/maplibre-gl@${loader.MAP_VERSION}/dist/maplibre-gl.js`);
+});
+
+test('the launch script keeps the app contract: ready, load-error, progress, partial and map-ready (shell 0.6.0)', () => {
+  const launch = readFileSync(new URL('launch.js', SHELL), 'utf8');
+  for (const name of ['citymeter:ready', 'citymeter:load-error', 'citymeter:progress', 'citymeter:partial', 'citymeter:map-ready']) {
+    assert.ok(launch.includes(`addEventListener('${name}'`), `launch.js listens for ${name}`);
+  }
+  // The notice is built from text nodes only: a label from a data file can never become markup.
+  assert.ok(!/innerHTML|insertAdjacentHTML|document\.write/.test(launch));
+  const css = readFileSync(new URL('../navigation.css', import.meta.url), 'utf8');
+  for (const rule of ['.data-notice', '.data-notice-toggle', '.data-notice-body', '.map-loading']) assert.ok(css.includes(rule + ' {'), `navigation.css styles ${rule}`);
+  assert.ok(!/\.data-notice[^{]*\{[^}]*border-left/.test(css), 'no rail on the notice');
+});
+
+/* ---------- shell 0.6.0: the theme before the first paint, a page that was stopped, the map's budget ---------- */
+
+/** Run js/shell/launch.js in a stand-in page; returns what it left on the root element and in the stores. */
+function runLaunch({stored = null, darkDevice = false, life = null, search = '', themeKey = 'citymeter-test-theme'} = {}) {
+  const listeners = {};
+  const store = seed => { const m = new Map(Object.entries(seed)); return {getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), map: m}; };
+  const metas = [{media: '(prefers-color-scheme: light)', content: '#F6F7F3'}, {media: '(prefers-color-scheme: dark)', content: '#11191D'}]
+    .map(m => ({getAttribute: k => m[k], setAttribute: (k, v) => { m[k] = v; }, m}));
+  const node = () => ({dataset: {}, style: {}, setAttribute() {}, appendChild() {}, append() {}, addEventListener() {}, remove() {}});
+  const root = {dataset: {}, style: {}, lang: 'th'};
+  const session = store(life ? {'citymeter-life:/hotel/': JSON.stringify(life)} : {});
+  const win = {
+    location: {search, hash: '', protocol: 'https:', origin: 'https://example.test', pathname: '/hotel/', href: 'https://example.test/hotel/' + search},
+    localStorage: store(stored ? {[themeKey]: stored} : {}), sessionStorage: session,
+    matchMedia: q => ({matches: /dark/.test(q) ? darkDevice : false}),
+    addEventListener: (name, fn) => { (listeners[name] ||= []).push(fn); }, dispatch: (name, detail) => (listeners[name] || []).forEach(fn => fn({detail})),
+    setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, performance: {mark() {}}, navigator: {userAgent: 'test'}, innerWidth: 393, innerHeight: 659, devicePixelRatio: 3,
+  };
+  const doc = {
+    currentScript: {dataset: {public: 'https://example.test/hotel/', name: 'Test', themeKey}}, documentElement: root, head: node(), body: null, visibilityState: 'visible',
+    querySelector: () => null, querySelectorAll: sel => (/theme-color/.test(sel) ? metas : []), getElementById: () => null, createElement: node, createElementNS: node, addEventListener() {},
+  };
+  const source = readFileSync(new URL('launch.js', SHELL), 'utf8');
+  new Function('window', 'document', 'URL', 'URLSearchParams', 'MutationObserver', 'CustomEvent', source)(win, doc, URL, URLSearchParams, class { observe() {} disconnect() {} }, class {});
+  return {root, metas: metas.map(x => x.m.content), life: () => JSON.parse(session.getItem('citymeter-life:/hotel/') || 'null'), dispatch: win.dispatch};
+}
+
+test('the launch script sets the theme before the first paint: the reader\'s choice for this demo, else the device\'s (shell 0.6.0)', () => {
+  const chosenDark = runLaunch({stored: 'dark', darkDevice: false});
+  assert.equal(chosenDark.root.dataset.theme, 'dark');
+  assert.equal(chosenDark.root.style.colorScheme, 'dark');
+  assert.deepEqual(chosenDark.metas, ['#11191D', '#11191D'], 'the browser bar takes the page\'s theme, whatever the device prefers');
+  assert.equal(runLaunch({stored: null, darkDevice: true}).root.dataset.theme, 'dark');
+  assert.equal(runLaunch({stored: 'auto', darkDevice: true}).root.dataset.theme, 'dark');
+  const chosenLight = runLaunch({stored: 'light', darkDevice: true});
+  assert.equal(chosenLight.root.dataset.theme, 'light');
+  assert.deepEqual(chosenLight.metas, ['#F6F7F3', '#F6F7F3']);
+  assert.equal(runLaunch({stored: null, darkDevice: false}).root.dataset.theme, 'light');
+});
+
+test('a page the browser ended while it was on screen starts lean the next time; a clean exit does not (shell 0.6.0)', () => {
+  const now = Date.now();
+  const ended = runLaunch({life: {state: 'visible', at: now - 5000, ended: 0, lean: '', log: []}});
+  assert.equal(ended.root.dataset.lean, 'recovered');
+  assert.equal(ended.life().ended, 1);
+  assert.equal(ended.life().state, 'visible', 'the new page marks itself on screen');
+  for (const state of ['closed', 'hidden']) assert.equal(runLaunch({life: {state, at: now - 5000, ended: 0, lean: '', log: []}}).root.dataset.lean, undefined, state);
+  assert.equal(runLaunch({life: {state: 'visible', at: now - 7 * 3600 * 1000, ended: 0, lean: '', log: []}}).root.dataset.lean, undefined, 'a mark from another day is not a stop');
+  assert.equal(runLaunch({life: {state: 'closed', at: now, ended: 1, lean: 'recovered', log: []}}).root.dataset.lean, 'recovered', 'the tab stays lean');
+  // The reader's own choice of the full map holds until the page is ended again.
+  assert.equal(runLaunch({life: {state: 'closed', at: now, ended: 1, lean: 'off', log: []}}).root.dataset.lean, undefined);
+  assert.equal(runLaunch({life: {state: 'visible', at: now, ended: 1, lean: 'off', log: []}}).root.dataset.lean, 'recovered');
+  assert.equal(runLaunch({search: '?lean=phone'}).root.dataset.lean, 'phone');
+  assert.equal(runLaunch({search: '?lean=1'}).root.dataset.lean, 'recovered');
+  assert.equal(runLaunch({search: '?lean=0', life: {state: 'closed', at: now, ended: 2, lean: 'recovered', log: []}}).root.dataset.lean, undefined);
+  // A map that lost its context turns the tab lean at once, and the event is kept for a report.
+  const live = runLaunch({});
+  live.dispatch('citymeter:map-trouble', {kind: 'context-lost', note: 'restart 1'});
+  assert.equal(live.root.dataset.lean, 'recovered');
+  assert.match(live.life().log.at(-1)[1], /^context-lost/);
+});
+
+test('the map\'s budget: a desktop keeps everything, a touch-first device and a page that was stopped get less (shell 0.6.0)', async () => {
+  const {mapBudget, budgetPixelRatio, MAP_BUDGETS, capTerrainPool, watchContext, GUARDED_VERSION} = await import('../js/shell/maplibre-guard.js');
+  const page = ({lean = '', coarse = false, fine = !coarse, memory, ratio = 2} = {}) => ({document: {documentElement: {dataset: lean ? {lean} : {}}}, navigator: {deviceMemory: memory}, devicePixelRatio: ratio,
+    matchMedia: q => ({matches: q === '(pointer: coarse)' ? coarse : q === '(any-pointer: fine)' ? fine : false})});
+  assert.equal(mapBudget(page()).level, 'full');
+  assert.equal(mapBudget(page({coarse: true})).level, 'phone');
+  assert.equal(mapBudget(page({coarse: true, fine: true})).level, 'full', 'a touch screen with a mouse is a desktop');
+  assert.equal(mapBudget(page({memory: 4})).level, 'phone');
+  assert.equal(mapBudget(page({memory: 8})).level, 'full');
+  assert.equal(mapBudget(page({lean: 'recovered'})).level, 'recovered');
+  assert.equal(mapBudget(page({lean: 'phone'})).level, 'phone');
+  assert.equal(mapBudget(null).level, 'full');
+  // A lean level never asks for more than the level above it.
+  for (const key of ['tiles', 'cmRequests', 'terrainPool', 'cacheZoomLevels']) assert.ok(MAP_BUDGETS.recovered[key] <= MAP_BUDGETS.phone[key] && MAP_BUDGETS.phone[key] <= MAP_BUDGETS.full[key], key);
+  assert.ok(MAP_BUDGETS.phone.radiusM > MAP_BUDGETS.recovered.radiusM && MAP_BUDGETS.full.radiusM === 0);
+  assert.equal(MAP_BUDGETS.recovered.terrain, false);
+  assert.equal(budgetPixelRatio(MAP_BUDGETS.full, page({ratio: 3})), undefined);
+  assert.equal(budgetPixelRatio(MAP_BUDGETS.phone, page({ratio: 3})), 2);
+  assert.equal(budgetPixelRatio(MAP_BUDGETS.phone, page({ratio: 1})), 1);
+  assert.equal(budgetPixelRatio(MAP_BUDGETS.recovered, page({ratio: 3})), 1.5);
+
+  // The terrain pool: only a fresh pool of the pinned MapLibre is capped.
+  const pool = () => ({_size: 30, _objects: [], isFull() { return false; }});
+  const fresh = {painter: {renderToTexture: {pool: pool()}}};
+  assert.equal(capTerrainPool(fresh, 12), true);
+  assert.equal(fresh.painter.renderToTexture.pool._size, 12);
+  const used = {painter: {renderToTexture: {pool: {...pool(), _objects: [{}]}}}};
+  assert.equal(capTerrainPool(used, 12), false);
+  assert.equal(used.painter.renderToTexture.pool._size, 30);
+  assert.equal(capTerrainPool({painter: {renderToTexture: {pool: pool()}}}, 12, '6.0.0'), false);
+  assert.equal(capTerrainPool({painter: {renderToTexture: {pool: pool()}}}, 40), false);
+  assert.equal(capTerrainPool({}, 12), false);
+  assert.equal(capTerrainPool(fresh, 12, GUARDED_VERSION), false, 'already at the cap');
+
+  // A lost context calls back once, a little later; a watch that was stopped never does.
+  const emitter = () => { const on = {}; return {on: (n, f) => { on[n] = f; }, off: n => { delete on[n]; }, fire: n => on[n]?.()}; };
+  let calls = 0;
+  const map = emitter();
+  watchContext(map, () => { calls++; }, {delay: 5});
+  map.fire('webglcontextlost'); map.fire('webglcontextlost');
+  await new Promise(resolve => setTimeout(resolve, 30));
+  assert.equal(calls, 1);
+  const other = emitter();
+  watchContext(other, () => { calls++; }, {delay: 5})();
+  other.fire('webglcontextlost');
+  await new Promise(resolve => setTimeout(resolve, 30));
+  assert.equal(calls, 1);
+});
+
+test('a demo without its own restart reloads once after a lost context, never twice in a lean tab (shell 0.6.0)', async () => {
+  const {reloadOnContextLoss} = await import('../js/shell/maplibre-guard.js');
+  const run = async lean => {
+    const on = {}, sent = [];
+    let reloads = 0;
+    const win = {document: {documentElement: {dataset: lean ? {lean} : {}}}, CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init.detail; } },
+      dispatchEvent: e => { sent.push(e); win.document.documentElement.dataset.lean = 'recovered'; }, location: {reload: () => { reloads++; }}};
+    reloadOnContextLoss({on: (n, f) => { on[n] = f; }, off() {}}, win);
+    const realTimeout = globalThis.setTimeout;
+    on.webglcontextlost();
+    await new Promise(resolve => realTimeout(resolve, 450));
+    return {reloads, sent};
+  };
+  const first = await run('');
+  assert.equal(first.reloads, 1);
+  assert.deepEqual(first.sent.map(e => [e.type, e.detail.kind, e.detail.note]), [['citymeter:map-trouble', 'context-lost', 'reload']]);
+  const again = await run('recovered');
+  assert.equal(again.reloads, 0, 'a lean tab is not reloaded again');
+  assert.equal(again.sent[0].detail.note, 'again');
+});
+
+test('phone controls: the control glyphs match their font, its record and the stylesheet (0.6.0)', () => {
+  const bytes = readFileSync(new URL(`../${CONTROL_ICON_CONTRACT.file}`, import.meta.url));
+  assert.equal(bytes.length, CONTROL_ICON_CONTRACT.bytes);
+  assert.equal(sha256(bytes), CONTROL_ICON_CONTRACT.sha256);
+  const record = JSON.parse(readFileSync(new URL(`../${CONTROL_ICON_CONTRACT.manifest}`, import.meta.url), 'utf8'));
+  assert.deepEqual([record.file, record.bytes, record.sha256], ['material-controls-300.woff2', CONTROL_ICON_CONTRACT.bytes, CONTROL_ICON_CONTRACT.sha256]);
+  assert.deepEqual(record.axes, {...CONTROL_ICON_CONTRACT.axes}, 'the LDS axes of interface icons: FILL 0, wght 300');
+  assert.deepEqual(record.axes, {...NAV_ICON_CONTRACT.axes}, 'the same axes as the approved nav-7 subset');
+  const glyphs = Object.fromEntries(Object.entries(record.glyphs).map(([role, g]) => [role, String.fromCodePoint(parseInt(g.codepoint.slice(2), 16))]));
+  assert.deepEqual(glyphs, {...CONTROL_GLYPHS});
+  assert.deepEqual(Object.values(record.glyphs).map(g => g.name), ['arrow_back', 'expand_more', 'help'], 'conventional symbols only (LDS ICON-01)');
+  const css = readFileSync(new URL('../navigation.css', import.meta.url), 'utf8');
+  assert.ok(css.includes(`material-controls-300.woff2?v=${CONTROL_ICON_CONTRACT.sha256.slice(0, 8)}`), 'the stylesheet address carries the font hash');
+  assert.ok(css.includes(`material-nav-300.woff2?v=${NAV_ICON_CONTRACT.sha256.slice(0, 8)}`), 'nav-7 is unchanged');
+  // Each glyph face is the first available font of its own box (U+0020 in its range), so a glyph stands in the middle.
+  const ranges = [...css.matchAll(/unicode-range: ([^;]+);/g)].map(m => m[1].split(', '));
+  assert.equal(ranges.length, 2);
+  for (const range of ranges) assert.equal(range[0], 'U+0020');
+  assert.deepEqual(ranges[1].slice(1), Object.values(record.glyphs).map(g => g.codepoint));
+});
+
+test('phone toolbar: one row, the lowest priority leaves first, the sheet opener and 3D never (0.6.0)', () => {
+  assert.equal(TOOLBAR_PHONE_QUERY, PHONE_QUERY, 'one definition of a phone in portrait');
+  const item = (id, width, pressed = false) => ({id, width, score: keepScore({id, pressed})});
+  // The Hotel family in Thai: the five buttons fit 333 px (393 − 8 − 52), nothing leaves, no “more” button.
+  const family = [item('mobile-panel', 44), item('fit-map', 74), item('country-map', 83), item('toggle-neighborhoods', 52, true), item('toggle-3d', 44, true)];
+  assert.deepEqual(planToolbar(family, 333), []);
+  // Grocery: two jumps and help beside the same four. Help leaves first, then the jumps, the later one first.
+  const grocery = [item('mobile-panel', 44), item('fit-map', 74), item('country-map', 90), item('bangkok-map', 75), item('toggle-areas', 52, true), item('toggle-3d', 44, true), item('open-help', 52)];
+  assert.deepEqual(planToolbar(grocery, 333), ['country-map', 'bangkok-map', 'open-help']);
+  // A demo's own layer stays longer than a jump; the architect's view while it can be used stays longer than a jump too.
+  const estate = [item('mobile-panel', 44), item('fit-map', 74), item('country-map', 83), item('toggle-around', 119, true), item('toggle-3d', 44, true)];
+  assert.deepEqual(planToolbar(estate, 333), ['country-map', 'toggle-around']);
+  assert.ok(keepScore({id: 'toggle-register', pressed: true}) > keepScore({id: 'toggle-eye', pressed: true}));
+  assert.ok(keepScore({id: 'toggle-eye', pressed: true}) > keepScore({id: 'bangkok-map'}));
+  // The row that is left always holds the “more” button too.
+  const width = ids => grocery.filter(b => !ids.includes(b.id)).reduce((sum, b) => sum + b.width + 6, 0) + 44;
+  assert.ok(width(planToolbar(grocery, 333)) <= 333);
+  // The sheet opener and the 3D switch never leave, however narrow the row.
+  const left = planToolbar(family, 120);
+  assert.ok(!left.includes('mobile-panel') && !left.includes('toggle-3d'));
+  assert.deepEqual(left, ['fit-map', 'country-map', 'toggle-neighborhoods']);
+});
+
+test('controls and type: 44 px targets and a caption floor at every width, a phone toolbar that never scrolls (0.6.0, LDS CTRL-01)', () => {
+  const css = readFileSync(new URL('../navigation.css', import.meta.url), 'utf8');
+  const start = css.indexOf('/* Controls and type (citymeter-shell 0.6.0');
+  assert.ok(start > 0, 'navigation.css has the block');
+  const block = css.slice(start), phoneAt = block.indexOf(`@media ${PHONE_QUERY} {`);
+  assert.ok(phoneAt > 0, 'the phone composition is its own block');
+  const every = block.slice(0, phoneAt), phone = block.slice(phoneAt);
+  for (const target of ['.map-toolbar > button', '.insight-heading button', '.map-aha .btn', '.metric-switch button', '.sheet-links .link-button',
+    '#filter-details > summary', '#close-mobile-panel', '.tabs button', '.pagination button', '#results .row-name', '#panel .ask-link', '.crumbs button.crumb']) {
+    const rule = every.split('\n').find(line => line.includes(target) && line.includes('min-height'));
+    assert.ok(rule && rule.includes('min-height: 44px'), `${target} is a 44 px target at every width`);
+  }
+  assert.ok(every.includes('.maplibregl-ctrl-group > button { width: 44px; height: 44px; }'), 'the map library\'s own buttons too');
+  assert.ok(phone.includes('.map-toolbar > button#toggle-3d { width: 44px;'), '3D is a circle');
+  assert.ok(phone.includes('.nav-icons-ready .map-toolbar > button#mobile-panel { width: 44px;'), 'the sheet opener is a symbol in a circle once its glyph has loaded');
+  assert.ok(phone.includes('.map-toolbar[data-fit] { flex-wrap: nowrap; }') && !phone.includes('overflow-x: auto'), 'one row that never scrolls');
+  // Caption (0.75rem) is the smallest text; a control shows label size (0.8125rem); 0 hides the words of a symbol-only control.
+  for (const m of block.matchAll(/font-size: ([^;]+);/g)) assert.ok(['0', '.75rem', '.8125rem'].includes(m[1].trim()), `font-size ${m[1]}`);
+  assert.ok(!/border-left|border-inline-start/.test(css), 'no coloured side rail (LDS LAYOUT-01)');
+});
+
+// ---- time (0.7.0): the period on view in the address, and the trend panel -------------------------------------------
+
+test('t is the period on view: yyyy or yyyy-mm in the Christian era, after m, never a level; an invalid t is dropped', () => {
+  assert.deepEqual([...SHARED_KEYS], ['d', 'at', 'e', 'n', 'part', 'm', 't', 'focus', 'cmp', 'view', 'v3d', 'cam', 'camx', 'lang']);
+  assert.deepEqual([...LEVEL_KEYS], ['d', 'at', 'e', 'n'], 't replaces the history entry, like m');
+  assert.deepEqual(parseTime('2026'), {year: 2026, month: 0});
+  assert.deepEqual(parseTime('2026-10'), {year: 2026, month: 10});
+  for (const bad of ['2569', '2569-10', '2026-13', '2026-00', '2026-1', '26-10', '2026/10', 'latest', '', null, undefined, 2026]) assert.equal(parseTime(bad), null, String(bad));
+  assert.equal(formatTime({year: 2026, month: 3}), '2026-03');
+  assert.equal(formatTime({year: 2026, month: 0}), '2026');
+  const p = new URLSearchParams([['view3d', '0'], ['t', '2026-10'], ['m', 'count'], ['at', 'BKK'], ['d', 'hotel'], ['f.group', 'resort']]);
+  assert.equal(serialize(p), 'd=hotel&at=BKK&m=count&t=2026-10&f.group=resort&view3d=0');
+  const c = codec();
+  const read = c.decode('d=hotel&at=BKK/D/1039&m=count&t=2026-10');
+  assert.equal(read.own.get('t'), '2026-10');
+  assert.equal(read.own.get('metric'), 'count', 't never takes the place of m');
+  assert.equal(serialize(c.encode(read.own)), 'd=hotel&at=BKK/D/1039&m=count&t=2026-10');
+  for (const bad of ['2569-10', 'x', '2026-13']) {
+    const r = c.decode(`d=hotel&at=BKK&t=${bad}`);
+    assert.equal(r.own.get('t'), null, bad);
+    assert.equal(r.legacy, false);
+    assert.equal(serialize(c.encode(r.own)), 'd=hotel&at=BKK', `${bad} leaves the address without a t`);
+  }
+  const own = new URLSearchParams([['province', 'BKK'], ['t', '2569']]);
+  assert.equal(serialize(c.encode(own)), 'd=hotel&at=BKK', 'a Buddhist-era year never reaches the address');
+  // every address without t reads and writes as before (the codec tests above are unchanged)
+  assert.equal(serialize(c.encode(c.decode('?province=BKK&area=1039&hotel=HT-1&metric=count&view3d=0').own)), 'd=hotel&at=BKK/D/1039&e=hotel:HT-1&m=count&f.province=BKK&v3d=0');
+});
+
+test('t moves with the browser: replace, not push; the first commit keeps a valid t and drops an invalid one', () => {
+  const w = fakeWindow('?d=hotel&at=BKK&t=2025');
+  const nav = createNavigator(codec(), {win: w.win});
+  const own = nav.read();
+  assert.equal(own.get('t'), '2025');
+  nav.commit(own);
+  own.set('t', '2026-10');
+  assert.equal(nav.commit(own), false, 'a new period replaces the entry');
+  assert.equal(w.win.location.search, '?d=hotel&at=BKK&t=2026-10');
+  const bad = fakeWindow('?d=hotel&at=BKK&t=2569');
+  const nav2 = createNavigator(codec(), {win: bad.win});
+  nav2.commit(nav2.read());
+  assert.equal(bad.win.location.search, '?d=hotel&at=BKK');
+});
+
+/* The plan's worked examples (time-series plan §4.4), recomputed from their sources:
+   students of OBEC schools (typeId 111) located in the area, CityMETER production school/info/lv0 and school/info/lv1
+   of Khon Kaen, read 2026-12-12 11:58–11:59 +07:00 (SHA-256 840a6bd8… and 1040b868…), 2016–2026;
+   visitors to Bangkok, Ministry of Tourism and Sports through the Administrative Area demo (data/provinces-data.json
+   provinces.BKK.monthly.visitors, 2024-11 – 2026-10, preliminary from 2026-04). */
+const OBEC = {
+  TH: [6799240, 6801870, 6742683, 6619409, 6570579, 6583860, 6598439, 6522713, 6411154, 6302381, 6165852],
+  KKN: [182401, 182137, 179807, 174972, 173622, 174031, 173617, 169712, 165240, 160681, 156577],
+  'KKN/D/4001': [38529, 38851, 38571, 37732, 37746, 38582, 38389, 37893, 37695, 37843, 38136],
+  'KKN/D/4018': [5163, 5053, 4993, 4953, 4882, 4646, 4487, 4348, 4148, 3951, 3804],
+};
+const BKK_VISITORS = [4990842, 5705200, 4788549, 4660225, 4645416, 4300436, 4406680, 4177945, 4596034, 4731637, 4574251, 5256980,
+  5101509, 5700977, 4804054, 4979158, 5003513, 4294250, 4536642, 4246420, 4625344, 4658711, 4266238, 5070255];
+const NAMES = {'KKN/D/4018': ['อ.ชนบท', 'Chonnabot'], 'KKN/D/4001': ['อ.เมืองขอนแก่น', 'Mueang Khon Kaen'], KKN: ['จ.ขอนแก่น', 'Khon Kaen'],
+  TH: ['ทั้งประเทศ', 'Thailand'], BKK: ['กรุงเทพมหานคร', 'Bangkok'], UTI: ['จ.อุทัยธานี', 'Uthai Thani']};
+const nameOf = (at, lang) => NAMES[at]?.[lang === 'en' ? 1 : 0] ?? at;
+const stateOf = v => (v === null ? 'no_data' : v === 0 ? 'measured_zero' : 'measured');
+const trendDoc = over => ({
+  schema: TREND_SCHEMA,
+  measure: {id: 'students-obec', th: 'นักเรียน สพฐ.', en: 'OBEC students', unit: 'คน', unitEn: 'students', denominator: null, kind: 'S1', additive: true},
+  source: {name: 'CityMETER production · school', endpoint: 'school/info/lv1', retrievedAt: '2026-12-12T11:59+07:00', sha256: '1040b8683abbda2ef409e1450cc0db8bd5e2fe6efbc8031d1fc316b96c81113b'},
+  time: {mode: 'YEAR', grain: 'year', start: '2016', end: '2026', preliminaryFrom: null, calendar: 'gregorian'},
+  boundary: {level: 'D', version: 'CityMETER production base'},
+  segments: [{id: 'obec', from: '2016', to: '2026', definition: 'นักเรียนในโรงเรียนสังกัด สพฐ.'}],
+  areas: Object.fromEntries(Object.entries(OBEC).map(([at, values]) => [at, values.map((v, i) => [String(2016 + i), v, stateOf(v)])])),
+  parents: {'KKN/D/4018': 'KKN', 'KKN/D/4001': 'KKN', KKN: 'TH'},
+  display: {chart: 'line', transform: 'index', scale: 'landometer-series-10-v8', question: 'นักเรียนในอำเภอเปลี่ยนไปอย่างไรเทียบกับจังหวัดและประเทศ', questionEn: 'How have students changed against the province and the country', table: true},
+  direction: {rule: 'yearly-first-last', flatPct: 2, consistency: [80, 60]},
+  ...over,
+});
+const visitorsDoc = (values = BKK_VISITORS, over = {}) => ({
+  ...trendDoc(),
+  measure: {id: 'visitors', th: 'ผู้เยี่ยมเยือน', en: 'Visitors', unit: 'คน-ครั้ง', unitEn: 'visits', denominator: null, kind: 'S1', additive: true},
+  source: {name: 'กระทรวงการท่องเที่ยวและกีฬา', file: 'data/provinces-data.json', retrievedAt: '2026-12-12T11:52+07:00', sha256: '36f52a96186b8524ab7d2c9a3aed12ef09b36531fe5353ba323ea2beda2b306d'},
+  time: {mode: 'MONTH', grain: 'month', start: '2024-11', end: '2026-11', preliminaryFrom: '2026-04', calendar: 'gregorian'},
+  boundary: {level: 'province', version: 'CityMETER production base · 77 จังหวัด'},
+  segments: [],
+  areas: {BKK: [...values.map((v, i) => [shiftPeriod('2024-11', i), v, stateOf(v)]), ['2026-11', null, 'not_yet']]},
+  parents: {},
+  display: {chart: 'line', transform: 'none', scale: 'landometer-series-10-v8', question: 'ผู้เยี่ยมเยือนกรุงเทพฯ ใน 12 เดือนล่าสุดเพิ่มหรือลดจาก 12 เดือนก่อนหน้า', table: true},
+  direction: {rule: 'monthly-12v12', flatPct: 2, minMeasured: 22, consistency: [80, 60]},
+  ...over,
+});
+
+test('trend: the four yearly worked examples read as the plan says (latest year against the first of the window)', () => {
+  const doc = trendDoc();
+  const expect = {
+    'KKN/D/4018': [5163, 3804, '−26.3%', 'ลดลง 10 ใน 10 ปี', 'ลดลง · ต่อเนื่อง'],
+    'KKN/D/4001': [38529, 38136, '−1.0%', 'ลดลง 5 · เพิ่ม 5', 'ทรงตัว'],
+    KKN: [182401, 156577, '−14.2%', 'ลดลง 9 ใน 10 ปี', 'ลดลง · ต่อเนื่อง'],
+    TH: [6799240, 6165852, '−9.3%', 'ลดลง 7 ใน 10 ปี', 'ลดลง · เป็นส่วนใหญ่'],
+  };
+  for (const [at, [from, to, pct, counts, label]] of Object.entries(expect)) {
+    const d = direction(doc, at, {chip: '10y'});
+    assert.deepEqual([d.base.value, d.latest.value, pctText(d.pct), countsText(d), directionLabel(d)], [from, to, pct, counts, label], at);
+    assert.deepEqual(direction(doc, at), d, `${at}: ทั้งหมด is the same ten years here`);
+  }
+  assert.equal(directionLabel(direction(doc, 'TH'), 'en'), 'Down · mostly');
+  assert.equal(countsText(direction(doc, 'KKN/D/4001'), 'en'), 'down 5 · up 5');
+  // a shorter window reads its own first year
+  const five = direction(doc, 'KKN/D/4018', {chip: '5y'});
+  assert.deepEqual([five.base.start, five.latest.end, five.steps.total, pctText(five.pct)], ['2021', '2026', 5, '−18.1%']);
+});
+
+test('trend: the sentence reads measured → the parent over the same years → the reading, พ.ศ. in Thai and ค.ศ. in English', () => {
+  const doc = trendDoc();
+  assert.equal(summaryText(doc, 'KKN/D/4018', {chip: '10y', nameOf}),
+    'อ.ชนบท · นักเรียน สพฐ.: 3,804 คนในปี 2569 จาก 5,163 คนในปี 2559 (−26.3%) · จ.ขอนแก่นช่วงเดียวกัน −14.2% · ลดลง · ต่อเนื่อง: ลดลง 10 ใน 10 ปี');
+  assert.equal(summaryText(doc, 'KKN/D/4001', {nameOf}),
+    'อ.เมืองขอนแก่น · นักเรียน สพฐ.: 38,136 คนในปี 2569 จาก 38,529 คนในปี 2559 (−1.0%) · จ.ขอนแก่นช่วงเดียวกัน −14.2% · ทรงตัว (เกณฑ์ ±2%): ลดลง 5 · เพิ่ม 5');
+  assert.equal(summaryText(doc, 'TH', {nameOf, lang: 'en'}),
+    'Thailand · OBEC students: 6.17 million students in 2026, from 6.80 million in 2016 (−9.3%) · Down · mostly: down in 7 of 10 years');
+  assert.equal(summaryText(doc, 'KKN', {nameOf, chip: '5y'}),
+    'จ.ขอนแก่น · นักเรียน สพฐ.: 156,577 คนในปี 2569 จาก 174,031 คนในปี 2564 (−10.0%) · ทั้งประเทศช่วงเดียวกัน −6.3% · ลดลง · ต่อเนื่อง: ลดลง 5 ใน 5 ปี');
+});
+
+test('trend: the monthly worked example — Bangkok visitors are ทรงตัว, 7 of 12 months above a year earlier, 7 preliminary', () => {
+  const doc = visitorsDoc();
+  const d = direction(doc, 'BKK');
+  assert.deepEqual([d.latest.value, d.base.value, pctText(d.pct), d.state, d.steps.up, d.steps.total, d.prelim, d.pairs], [57287071, 56834195, '+0.8%', 'flat', 7, 12, 7, 12]);
+  assert.deepEqual(direction(doc, 'BKK', {chip: '1y'}), d, 'a monthly reading is always the latest 12 months against the 12 before');
+  assert.equal(countsText(d), 'สูงกว่าเดือนเดียวกันของปีก่อน 7 ใน 12 เดือน');
+  assert.equal(summaryText(doc, 'BKK', {nameOf}),
+    'กรุงเทพมหานคร · ผู้เยี่ยมเยือน: 12 เดือนล่าสุด (พ.ย. 2568 – ต.ค. 2569) 57.29 ล้าน คน-ครั้ง จาก 56.83 ล้าน ใน 12 เดือนก่อน (+0.8%) · ทรงตัว (เกณฑ์ ±2%): สูงกว่าเดือนเดียวกันของปีก่อน 7 ใน 12 เดือน · มีตัวเลขเบื้องต้น 7 เดือน');
+  assert.equal(summaryText(doc, 'BKK', {nameOf, lang: 'en'}),
+    'Bangkok · Visitors: latest 12 months (Nov 2025 – Oct 2026) 57.29 million visits, from 56.83 million in the 12 months before (+0.8%) · Flat (within ±2%): above the same month a year earlier in 7 of 12 months · 7 preliminary months');
+});
+
+test('trend: a monthly reading needs 22 of 24 measured months and compares a month only with a measured same month', () => {
+  const two = [...BKK_VISITORS];
+  two[0] = null; two[13] = null; // Nov 2024 (the earlier year) and Dec 2025 (the latest year): two different months
+  const d = direction(visitorsDoc(two), 'BKK');
+  assert.equal(d.pairs, 10);
+  assert.equal(d.latest.value, BKK_VISITORS.slice(12).reduce((s, v, k) => (k === 0 || k === 1 ? s : s + v), 0));
+  assert.match(summaryText(visitorsDoc(two), 'BKK', {nameOf}), / · เทียบ 10 เดือนที่มีค่าทั้งสองปี$/);
+  const three = [...two];
+  three[5] = null;
+  const r = direction(visitorsDoc(three), 'BKK');
+  assert.deepEqual([r.state, r.reason, r.measured], ['insufficient', 'few', 21]);
+  assert.equal(reasonText(r), 'มีค่าที่วัดได้ 21 จาก 24 เดือน ต้องการอย่างน้อย 22');
+  assert.equal(badgeHtml(r), '<p class="trend-badge" data-trend="insufficient"><span class="trend-word">ข้อมูลยังไม่พอ</span><span class="trend-counts">มีค่าที่วัดได้ 21 จาก 24 เดือน ต้องการอย่างน้อย 22</span></p>');
+  assert.match(summaryText(visitorsDoc(three), 'BKK', {nameOf}), /^กรุงเทพมหานคร · ผู้เยี่ยมเยือน: ล่าสุด 5\.07 ล้าน คน-ครั้ง \(ต\.ค\. 2569 เบื้องต้น\) · ข้อมูลยังไม่พอ: /);
+});
+
+test('trend: EVID-05 — a missing year stops a yearly reading, is never drawn or tabled as 0, and a measured zero stays 0', () => {
+  const doc = trendDoc();
+  doc.areas['KKN/D/4018'][4] = ['2020', null, 'no_data'];
+  const d = direction(doc, 'KKN/D/4018', {chip: '10y'});
+  assert.deepEqual([d.state, d.reason, d.missing], ['insufficient', 'gap', ['2020']]);
+  assert.equal(reasonText(d), 'ไม่มีค่าที่วัดได้ใน 2563');
+  assert.equal(direction(doc, 'KKN/D/4018', {chip: '5y'}).state, 'down', 'a window after the gap still reads');
+  const table = tableHtml(doc, 'KKN/D/4018', {nameOf, compare: []});
+  assert.match(table, /<td data-state="no_data">ไม่มีข้อมูล<\/td>/);
+  assert.doesNotMatch(table, />0<\/td>/);
+  const svg = chartHtml(doc, 'KKN/D/4018', {nameOf, compare: []}).match(/<svg class="trend-svg"[\s\S]*?<\/svg>/)[0];
+  assert.equal(svg.match(/class="trend-line"/g).length, 2, 'two lines, never one across the missing year');
+  doc.areas['KKN/D/4018'][4] = ['2020', 0, 'measured_zero'];
+  assert.match(tableHtml(doc, 'KKN/D/4018', {nameOf, compare: []}), /<td data-state="measured_zero">0<\/td>/);
+  for (const [state, th, en] of [['no_data', 'ไม่มีข้อมูล', 'No data'], ['out_of_scope', 'นอกขอบเขตข้อมูล', 'Out of scope'], ['suppressed', 'ปิดค่า', 'Suppressed'], ['not_yet', 'ยังไม่ถึงรอบข้อมูล', 'Not yet available']]) {
+    assert.deepEqual([cellText({state, value: null}, 'th'), cellText({state, value: null}, 'en')], [th, en], state);
+  }
+  assert.equal(cellText(undefined), 'ไม่มีข้อมูล', 'a period without a row is no data, not 0');
+});
+
+test('trend: nothing is drawn after the last measured period; the table still says what is not yet in', () => {
+  const doc = visitorsDoc();
+  assert.equal(windowOf(doc, 'BKK').end, '2026-10');
+  const chart = chartHtml(doc, 'BKK', {nameOf});
+  assert.match(chart, /<div class="trend-x" aria-hidden="true"><span>พ\.ย\. 2567<\/span><span>ต\.ค\. 2569<\/span><\/div>/);
+  assert.match(chart, /class="trend-prelim"/);
+  assert.match(chart, /แถบจาง: ตัวเลขเบื้องต้นตั้งแต่ เม\.ย\. 2569/);
+  const table = tableHtml(doc, 'BKK', {nameOf});
+  assert.match(table, /<tr><th scope="row">พ\.ย\. 2569<\/th><td data-state="not_yet">ยังไม่ถึงรอบข้อมูล<\/td><\/tr>/);
+  assert.match(table, /<th scope="row">ต\.ค\. 2569 <span class="trend-prelim-mark">เบื้องต้น<\/span><\/th><td data-state="measured">5,070,255<\/td>/);
+});
+
+test('trend: one line per definition — chips stay inside the latest one, ทั้งหมด draws each with a break', () => {
+  // synthetic values: a definition change in 2022 that adds schools of other kinds
+  const doc = trendDoc({
+    segments: [{id: 'obec', from: '2016', to: '2021', definition: 'สพฐ. เท่านั้น'}, {id: 'all', from: '2022', to: '2026', definition: 'ทุกสังกัด'}],
+    areas: {KKN: [100, 98, 97, 95, 94, 93, 160, 158, 157, 155, 150].map((v, i) => [String(2016 + i), v, 'measured'])}, parents: {},
+  });
+  assert.deepEqual(chipsOf(doc, 'KKN'), ['1y', 'all']);
+  const d = direction(doc, 'KKN');
+  assert.deepEqual([d.base.start, d.latest.end, d.steps.total, directionLabel(d)], ['2022', '2026', 4, 'ลดลง · ต่อเนื่อง']);
+  assert.deepEqual([direction(doc, 'KKN', {span: {start: '2020', end: '2026'}}).reason], ['break']);
+  const chart = chartHtml(doc, 'KKN', {nameOf});
+  assert.equal(chart.match(/<svg class="trend-svg"[\s\S]*?<\/svg>/)[0].match(/class="trend-line"/g).length, 2);
+  assert.equal(chart.match(/class="trend-break"/g).length, 1);
+  assert.match(chart, /เส้นประแนวตั้ง: นิยามเปลี่ยนตั้งแต่ 2565 \(ทุกสังกัด\) จึงไม่ต่อเส้น/);
+  assert.equal(chipsHtml(doc, 'KKN', {chip: 'all'}), '<div class="trend-chips" role="group" aria-label="ช่วงเวลา"><button type="button" class="trend-chip" data-trend-chip="1y" aria-pressed="false">1 ปี</button><button type="button" class="trend-chip" data-trend-chip="all" aria-pressed="true">ทั้งหมด</button></div>');
+});
+
+test('trend: S3 parts stack above and below the line, the net needs every part, a month without a row is no data', () => {
+  const doc = visitorsDoc(undefined, {
+    measure: {id: 'factory-flows', th: 'โรงงานเริ่มและเลิก', en: 'Factories started and closed', unit: 'แห่ง', unitEn: 'factories', denominator: null, kind: 'S3', additive: true,
+      parts: [{id: 'start', th: 'เริ่ม', en: 'Started', sign: 1}, {id: 'cancel', th: 'เลิก', en: 'Closed', sign: -1}]},
+    time: {mode: 'MONTH', grain: 'month', start: '2024-01', end: '2024-04', preliminaryFrom: null, calendar: 'gregorian'},
+    areas: {UTI: [['2024-01', 5, 'measured', 'start'], ['2024-01', 2, 'measured', 'cancel'], ['2024-02', 3, 'measured', 'start'], ['2024-02', null, 'no_data', 'cancel'],
+      ['2024-03', 0, 'measured_zero', 'start'], ['2024-03', 0, 'measured_zero', 'cancel'], ['2024-04', 4, 'measured', 'start'], ['2024-04', 1, 'measured', 'cancel']]},
+    display: {chart: 'inout', transform: 'none', table: true},
+  });
+  assert.deepEqual(seriesOf(doc, 'UTI').map(p => [p.period, p.value, p.state]), [['2024-01', 3, 'measured'], ['2024-02', null, 'no_data'], ['2024-03', 0, 'measured_zero'], ['2024-04', 3, 'measured']]);
+  assert.deepEqual([direction(doc, 'UTI').reason, direction(doc, 'UTI').measured], ['few', 3]);
+  const chart = chartHtml(doc, 'UTI', {nameOf});
+  assert.match(chart, /data-chart="inout"/);
+  assert.match(chart, /class="trend-missing" data-state="no_data"/);
+  assert.match(chart, /เลิก \(ใต้เส้น\)/);
+  assert.match(summaryText(doc, 'UTI', {nameOf}), /^จ\.อุทัยธานี · โรงงานเริ่มและเลิก \(สุทธิ\): ล่าสุด 3 แห่ง \(เม\.ย\. 2567\) · ข้อมูลยังไม่พอ: /);
+  assert.match(summaryText(doc, 'UTI', {nameOf, part: 'start'}), /^จ\.อุทัยธานี · โรงงานเริ่มและเลิก: ล่าสุด 4 แห่ง/);
+  assert.match(tableHtml(doc, 'UTI', {nameOf}), /<th scope="col">เริ่ม<\/th><th scope="col">เลิก<\/th><th scope="col">สุทธิ<\/th>/);
+});
+
+test('trend: every chart kind draws marks only (no text, no colour value) with a role, a label and HTML labels around it', () => {
+  for (const kind of ['line', 'bars', 'season', 'events']) {
+    const doc = visitorsDoc();
+    doc.display.chart = kind;
+    const html = chartHtml(doc, 'BKK', {nameOf});
+    assert.match(html, new RegExp(`<figure class="trend-figure" data-chart="${kind}">`), kind);
+    const svg = html.match(/<svg class="trend-svg"[\s\S]*?<\/svg>/)[0];
+    assert.doesNotMatch(svg, /<text|font-size|#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|opacity/i, kind);
+    assert.match(svg, /role="img" aria-label="กรุงเทพมหานคร · ผู้เยี่ยมเยือน: /, kind);
+  }
+  const season = visitorsDoc();
+  season.display.chart = 'season';
+  assert.equal(chipsHtml(season, 'BKK'), '', 'a season chart is always the latest 12 months: no chips');
+});
+
+test('trend: the badge is an arrow, a signed figure, a word and its counts in one neutral style', () => {
+  const doc = trendDoc();
+  assert.equal(badgeHtml(direction(doc, 'KKN/D/4018')), '<p class="trend-badge" data-trend="down"><span class="trend-arrow" aria-hidden="true">▼</span><span class="trend-change data-number">−26.3%</span><span class="trend-word">ลดลง · ต่อเนื่อง</span><span class="trend-counts">ลดลง 10 ใน 10 ปี</span></p>');
+  assert.match(badgeHtml(direction(visitorsDoc(), 'BKK'), {lang: 'en'}), /<span class="trend-arrow" aria-hidden="true">◆<\/span><span class="trend-change data-number">\+0\.8%<\/span><span class="trend-word">Flat<\/span>/);
+});
+
+test('trend: the panel reads question → sentence → chart → badge → source → table → chips, and every chart has its table', () => {
+  for (const [doc, at] of [[trendDoc(), 'KKN/D/4018'], [visitorsDoc(), 'BKK']]) {
+    const html = panelHtml(doc, at, {nameOf});
+    const order = ['trend-question', 'trend-summary', 'trend-figure', 'trend-badge', 'trend-source', 'trend-table-fold', 'trend-chips'].map(c => html.indexOf(`class="${c}`));
+    assert.ok(order.every((v, i) => v > -1 && (i === 0 || v > order[i - 1])), `${at}: ${order}`);
+    assert.match(html, /<details class="trend-table-fold"><summary>ดูเป็นตาราง<\/summary><table class="trend-table">/);
+    assert.match(html, /^<section class="trend" data-schema="citymeter-trend\/1" data-measure="[a-z-]+" data-scale="landometer-series-10-v8">/);
+  }
+  assert.equal(sourceHtml(trendDoc()), '<p class="trend-source">นักเรียน สพฐ. · CityMETER production · school · 2559 – 2569 · อ่าน 12 ธ.ค. 2569 · CityMETER production base</p>');
+  assert.equal(sourceHtml(visitorsDoc(), {lang: 'en'}), '<p class="trend-source">Visitors · กระทรวงการท่องเที่ยวและกีฬา · Nov 2024 – Nov 2026, preliminary from Apr 2026 · read 12 Dec 2026 · CityMETER production base · 77 จังหวัด</p>');
+});
+
+test('trend: labels — พ.ศ. on Thai pages, ค.ศ. in English; numbers with a true minus sign', () => {
+  assert.deepEqual([periodLabel('2026'), periodLabel('2026', 'en'), periodLabel('2026-10'), periodLabel('2026-10', 'en')], ['2569', '2026', 'ต.ค. 2569', 'Oct 2026']);
+  assert.equal(dateLabel('2026-12-12T11:58+07:00'), '12 ธ.ค. 2569');
+  assert.deepEqual([shiftPeriod('2026-01', -1), shiftPeriod('2026-12', 1), shiftPeriod('2026', -10)], ['2025-12', '2027-01', '2016']);
+  assert.deepEqual([pctText(-26.34), pctText(0.04), pctText(2)], ['−26.3%', '0.0%', '+2.0%']);
+  assert.deepEqual([compactText(57287071), compactText(57287071, 'en'), compactText(-12345)], ['57.29 ล้าน', '57.29 million', '−12,345']);
+});
+
+test('trend.css and trend.js write no colour value, position nothing over the map, use only tokens every theme defines', () => {
+  const js = readFileSync(new URL('../js/shell/trend.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../trend.css', import.meta.url), 'utf8');
+  const theme = readFileSync(new URL('../assets/theme.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(js, /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![0-9a-zA-Z;])|rgba?\(|hsla?\(/);
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|opacity|position\s*:|z-index|inset\s*:/);
+  for (const m of css.matchAll(/var\((--[a-z0-9-]+)\)/g)) {
+    if (m[1].startsWith('--trend-')) continue;
+    assert.match(theme, new RegExp(`${m[1]}\\s*:`), `${m[1]} is defined in assets/theme.css`);
+  }
+  for (const m of css.matchAll(/font-size: ([^;]+);/g)) assert.ok(['.75rem', '.8125rem', '.875rem', '.9375rem'].includes(m[1].trim()), `font-size ${m[1]} is caption or larger`);
+  for (const m of css.matchAll(/font: \d+ ([^/]+)\//g)) assert.ok(['.75rem', '1rem'].includes(m[1].trim()), `font ${m[1]}`);
+  assert.match(css, /\.trend-chip \{ min-width: 44px; min-height: 44px;/, 'a chip is a 44 px target (CTRL-01)');
+  assert.match(css, /\.trend-table-fold > summary \{[^}]*min-height: 44px;/);
+  assert.ok(!/border-left|border-inline-start/.test(css), 'no coloured side rail (LDS LAYOUT-01)');
+});
+
+/* ---------- shell 0.7.1: data that is slow to arrive ---------- */
+
+/** The launch card in a stand-in page that counts reloads; `seed` fills sessionStorage. */
+function launchCard({seed = {}} = {}) {
+  const listeners = {};
+  const m = new Map(Object.entries(seed));
+  const session = {getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k)};
+  const node = () => ({dataset: {}, style: {}, setAttribute() {}, appendChild() {}, append() {}, addEventListener() {}, remove() {}});
+  const root = {dataset: {}, style: {}, lang: 'th'};
+  let reloads = 0;
+  const win = {
+    location: {search: '', hash: '', protocol: 'https:', origin: 'https://example.test', pathname: '/school/', href: 'https://example.test/school/', reload: () => { reloads += 1; }},
+    localStorage: {getItem: () => null, setItem() {}, removeItem() {}}, sessionStorage: session, matchMedia: () => ({matches: false}),
+    addEventListener: (name, fn) => { (listeners[name] ||= []).push(fn); }, dispatch: (name, detail) => (listeners[name] || []).forEach(fn => fn({detail})),
+    setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, performance: {mark() {}}, navigator: {userAgent: 'test'}, innerWidth: 393, innerHeight: 659, devicePixelRatio: 3,
+  };
+  const doc = {
+    currentScript: {dataset: {public: 'https://example.test/school/', name: 'Test', themeKey: 'citymeter-test-theme'}}, documentElement: root, head: node(), body: null, visibilityState: 'visible',
+    querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, createElement: node, createElementNS: node, addEventListener() {},
+  };
+  const source = readFileSync(new URL('launch.js', SHELL), 'utf8');
+  new Function('window', 'document', 'URL', 'URLSearchParams', 'MutationObserver', 'CustomEvent', source)(win, doc, URL, URLSearchParams, class { observe() {} disconnect() {} }, class {});
+  return {root, reloads: () => reloads, dispatch: win.dispatch, retryMark: () => m.get('citymeter-launch-retry:/school/')};
+}
+
+test('data that does not arrive, or a page that does not start in time, reloads the page once; a 4xx or a wrong file shows the card (shell 0.7.1)', () => {
+  for (const detail of [{phase: 'data', resource: 'data/schools.json'}, {phase: 'data', status: 503}, {phase: 'data', status: 0}, {phase: 'startup-timeout'}]) {
+    const card = launchCard();
+    card.dispatch('citymeter:load-error', {message: 'x', ...detail});
+    assert.equal(card.reloads(), 1, JSON.stringify(detail));
+    assert.equal(card.root.dataset.launchState, 'retry');
+    assert.ok(Number(card.retryMark()) > 0, 'the retry is marked for this page');
+  }
+  for (const detail of [{phase: 'data', status: 404}, {phase: 'data-schema'}, {phase: 'startup', resource: 'data/schools.json'}, {message: 'x'}]) {
+    const card = launchCard();
+    card.dispatch('citymeter:load-error', {message: 'x', ...detail});
+    assert.equal(card.reloads(), 0, JSON.stringify(detail));
+    assert.equal(card.root.dataset.launchState, 'error');
+  }
+  // the second try that fails within ten minutes shows the card: once at most, however long each try waits
+  const again = launchCard({seed: {'citymeter-launch-retry:/school/': String(Date.now() - 4 * 60 * 1000)}});
+  again.dispatch('citymeter:load-error', {message: 'x', phase: 'data'});
+  assert.equal(again.reloads(), 0);
+  assert.equal(again.root.dataset.launchState, 'error');
+  const later = launchCard({seed: {'citymeter-launch-retry:/school/': String(Date.now() - 11 * 60 * 1000)}});
+  later.dispatch('citymeter:load-error', {message: 'x', phase: 'data'});
+  assert.equal(later.reloads(), 1, 'a failure on another visit, ten minutes later, may retry again');
+});
+
+test('the launch card waits three minutes for the page to start, and ten minutes between retries (shell 0.7.1)', () => {
+  const launch = readFileSync(new URL('launch.js', SHELL), 'utf8');
+  assert.match(launch, /const RETRY_WINDOW_MS=600000,STARTUP_MS=180000;/);
+  assert.ok(launch.includes("'No citymeter:ready event received within 180 seconds.'}),STARTUP_MS);"));
+  assert.ok(!/received within 60 seconds/.test(launch));
+  assert.ok(launch.includes("'No citymeter:ready event received within 180 seconds of '+progress}),STARTUP_MS);"), 'a longer load (citymeter:progress) waits as long');
+  assert.ok(!/,180000\)|,60000\)/.test(launch), 'one constant for the wait');
+  const css = readFileSync(new URL('../../trend.css', SHELL), 'utf8');
+  assert.match(css, /\.trend-table-fold \{ min-width: 0; overflow-x: auto; \}/, 'a wide table scrolls inside its fold');
+});
+
+// ---- 0.7.2: a stock, a definition in English, bars inside the chart ---------------------------------------------------
+
+/* Registered population is a level, not a count per month: twelve monthly levels are never added up. Synthetic monthly
+   levels of one province, 24 months; the same months read as a count per period give the same change and counts. */
+const LEVELS = Array.from({length: 24}, (_, i) => 1806000 - i * 300 + (i % 3) * 17);
+const stockDoc = (over = {}) => visitorsDoc(LEVELS, {
+  measure: {id: 'population', th: 'คนในทะเบียน', en: 'Registered population', unit: 'คน', unitEn: 'people', denominator: null, kind: 'S1', additive: true, stock: true},
+  time: {mode: 'MONTH', grain: 'month', start: '2024-11', end: '2026-11', preliminaryFrom: null, calendar: 'gregorian'},
+  ...over,
+});
+
+test('trend: a stock is read by its 12-month averages, never a sum of levels; the change and the counts are a total\'s (0.7.2)', () => {
+  const doc = stockDoc();
+  const d = direction(doc, 'BKK');
+  const flow = direction({...doc, measure: {...doc.measure, stock: false}}, 'BKK');
+  const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+  assert.deepEqual([d.stock, d.base.value, d.latest.value], [true, avg(LEVELS.slice(0, 12)), avg(LEVELS.slice(12))]);
+  assert.deepEqual([flow.stock, flow.base.value, flow.latest.value], [false, LEVELS.slice(0, 12).reduce((s, v) => s + v, 0), LEVELS.slice(12).reduce((s, v) => s + v, 0)]);
+  assert.deepEqual([pctText(d.pct), d.state, countsText(d), badgeHtml(d)], [pctText(flow.pct), flow.state, countsText(flow), badgeHtml(flow)], 'the same reading either way');
+  const th = summaryText(doc, 'BKK', {nameOf});
+  assert.match(th, /^กรุงเทพมหานคร · คนในทะเบียน: เฉลี่ย 12 เดือนล่าสุด \(พ\.ย\. 2568 – ต\.ค\. 2569\) 1\.80 ล้าน คน จาก 1\.80 ล้าน ใน 12 เดือนก่อน \(−0\.2%\) · ทรงตัว/);
+  assert.match(summaryText(doc, 'BKK', {nameOf, lang: 'en'}), /^Bangkok · Registered population: average of the latest 12 months \(Nov 2025 – Oct 2026\) 1\.80 million people, from 1\.80 million over the 12 months before \(−0\.2%\)/);
+  assert.doesNotMatch(th, /21\.|ล้าน คน จาก 21/, 'never twelve levels added up');
+  // below a million the average is said as a whole number of people; a level with a fraction keeps one decimal
+  const small = stockDoc({areas: {BKK: LEVELS.map((v, i) => [shiftPeriod('2024-12', i), Math.round(v / 40), 'measured'])}});
+  assert.match(summaryText(small, 'BKK', {nameOf}), /เฉลี่ย 12 เดือนล่าสุด \(ธ\.ค\. 2568 – พ\.ย\. 2569\) 45,019 คน จาก 45,109 ใน 12 เดือนก่อน/);
+  const share = stockDoc({measure: {...stockDoc().measure, unit: '%', unitEn: '%'}, areas: {BKK: LEVELS.map((v, i) => [shiftPeriod('2024-12', i), (v - 1790000) / 100, 'measured'])}});
+  assert.match(summaryText(share, 'BKK', {nameOf}), /เฉลี่ย 12 เดือนล่าสุด \([^)]+\) 107\.7 % จาก 143\.7 ใน 12 เดือนก่อน/, 'a level with a fraction keeps one decimal');
+});
+
+test('trend: a break says its new definition in the page language; without an English one the English note names only the date (0.7.2)', () => {
+  const segments = [{id: 'obec', from: '2016', to: '2021', definition: 'สพฐ. เท่านั้น'}, {id: 'all', from: '2022', to: '2026', definition: 'ทุกสังกัด', definitionEn: 'every jurisdiction'}];
+  const areas = {KKN: [100, 98, 97, 95, 94, 93, 160, 158, 157, 155, 150].map((v, i) => [String(2016 + i), v, 'measured'])};
+  const doc = trendDoc({segments, areas, parents: {}});
+  assert.match(chartHtml(doc, 'KKN', {nameOf}), /เส้นประแนวตั้ง: นิยามเปลี่ยนตั้งแต่ 2565 \(ทุกสังกัด\) จึงไม่ต่อเส้น/);
+  assert.match(chartHtml(doc, 'KKN', {nameOf, lang: 'en'}), /Dashed rule: the definition changes from 2022 \(every jurisdiction\); the lines are not joined/);
+  const bare = trendDoc({segments: segments.map(({definitionEn, ...s}) => s), areas, parents: {}});
+  const en = chartHtml(bare, 'KKN', {nameOf, lang: 'en'});
+  assert.match(en, /Dashed rule: the definition changes from 2022; the lines are not joined/);
+  assert.doesNotMatch(en.replace(/aria-label="[^"]*"/g, ''), /ทุกสังกัด/, 'no Thai definition on an English page');
+});
+
+test('trend: every bar stands inside the chart, however few periods there are — yearly bars and S3 stacks over one year (0.7.2)', () => {
+  const inside = (html, label) => {
+    const svg = html.match(/<svg class="trend-svg"[\s\S]*?<\/svg>/)[0];
+    const bars = [...svg.matchAll(/<rect class="trend-(?:bar|missing|zero)[^"]*"[^>]* x="([\d.-]+)"[^>]* width="([\d.]+)"/g)];
+    assert.ok(bars.length, label);
+    for (const [, x, w] of bars) assert.ok(Number(x) >= 0 && Number(x) + Number(w) <= 600, `${label}: ${x} + ${w}`);
+  };
+  for (const n of [1, 2, 8, 11]) {
+    const years = Array.from({length: n}, (_, i) => String(2026 - n + 1 + i));
+    const doc = trendDoc({areas: {KKN: years.map((y, i) => [y, 1000 + i * 10, 'measured'])}, parents: {}, time: {mode: 'YEAR', grain: 'year', start: years[0], end: years.at(-1), preliminaryFrom: null, calendar: 'gregorian'},
+      segments: [{id: 'all', from: years[0], to: years.at(-1), definition: 'ทั้งหมด'}]});
+    doc.display.chart = 'bars';
+    inside(chartHtml(doc, 'KKN', {nameOf}), `${n} years`);
+  }
+  const months = Array.from({length: 21}, (_, i) => shiftPeriod('2023-08', i));
+  const flows = visitorsDoc(undefined, {
+    measure: {id: 'factory-flows', th: 'โรงงานเริ่มและเลิก', en: 'Factories started and closed', unit: 'แห่ง', unitEn: 'factories', denominator: null, kind: 'S3', additive: true,
+      parts: [{id: 'start', th: 'เริ่ม', en: 'Started', sign: 1}, {id: 'cancel', th: 'เลิก', en: 'Closed', sign: -1}]},
+    time: {mode: 'MONTH', grain: 'month', start: '2023-08', end: '2025-04', preliminaryFrom: null, calendar: 'gregorian'},
+    areas: {UTI: months.flatMap((m, i) => [[m, 5 + (i % 4), 'measured', 'start'], [m, 1 + (i % 3), 'measured', 'cancel']])},
+    display: {chart: 'inout', transform: 'none', table: true},
+  });
+  inside(chartHtml(flows, 'UTI', {nameOf}), 'S3 ทั้งหมด');
+  inside(chartHtml(flows, 'UTI', {nameOf, chip: '1y'}), 'S3 1 ปี');
+});
+
+// ---- 0.7.3: the vertical axis and the values of each period -------------------------------------------------------------
+
+test('trend: the axis takes at most four round values that cover the data; bars keep 0, counts never take a fractional step (0.7.3)', () => {
+  const cases = [
+    [[0, 2381, {zero: true, integer: true}], [0, 1000, 2000, 3000]],
+    [[97.6, 101.3], [96, 98, 100, 102]],
+    [[-127, 206, {zero: true, integer: true}], [-200, 0, 200, 400]],
+    [[1686355, 1757961, {integer: true}], [1650000, 1700000, 1750000, 1800000]],
+    [[0, 5, {zero: true, integer: true}], [0, 2, 4, 6]],
+    [[0, 1, {zero: true, integer: true}], [0, 1]],
+    [[0, 0, {zero: true, integer: true}], [0, 1]],
+  ];
+  for (const [[lo, hi, opts], want] of cases) {
+    const t = niceTicks(lo, hi, opts);
+    assert.deepEqual(t.values, want, `${lo}…${hi}`);
+    assert.ok(t.values.length <= 4 && t.lo <= Math.min(lo, hi) && t.hi >= Math.max(lo, hi));
+    assert.ok([1, 2, 2.5, 5].includes(Number((t.step / 10 ** Math.floor(Math.log10(t.step))).toFixed(6))), `round step ${t.step}`);
+  }
+  assert.deepEqual(tickLabels([0, 1000, 2000, 3000], 1000), ['0', '1,000', '2,000', '3,000']);
+  assert.deepEqual(tickLabels([1650000, 1700000, 1750000, 1800000], 50000), ['1.65 ล้าน', '1.70 ล้าน', '1.75 ล้าน', '1.80 ล้าน']);
+  assert.deepEqual(tickLabels([0, 2000000, 4000000, 6000000], 2000000, 'en'), ['0', '2M', '4M', '6M']);
+  assert.deepEqual(tickLabels([-200, 0, 200, 400], 200), ['−200', '0', '200', '400'], 'a true minus sign');
+  assert.deepEqual(tickLabels([97.5, 100, 102.5, 105], 2.5), ['97.5', '100.0', '102.5', '105.0'], 'one format for every label of an axis');
+});
+
+test('trend: every chart but events carries its axis labels on its hairlines, in the order of the lines, at no height of their own (0.7.3)', () => {
+  const kinds = {line: visitorsDoc(), bars: visitorsDoc(undefined, {display: {chart: 'bars', transform: 'none', table: true}}),
+    season: visitorsDoc(undefined, {display: {chart: 'season', transform: 'none', table: true}})};
+  for (const [kind, doc] of Object.entries(kinds)) {
+    const html = chartHtml(doc, 'BKK', {nameOf});
+    const axis = html.match(/<div class="trend-y" aria-hidden="true">([\s\S]*?)<\/div>/)[1];
+    const labels = [...axis.matchAll(/<span class="trend-tick"><span>([^<]*)<\/span><\/span>/g)].map(m => m[1]);
+    const gaps = [...axis.matchAll(/<span class="trend-gap" style="flex-grow:([\d.]+)"><\/span>/g)].map(m => Number(m[1]));
+    assert.ok(labels.length >= 2 && labels.length <= 4, `${kind}: ${labels}`);
+    assert.equal(gaps.length, labels.length + 1, kind);
+    assert.ok(Math.abs(gaps.reduce((a, b) => a + b, 0) - 180) < 0.05, `${kind}: the gaps span the chart's height`);
+    const svg = html.match(/<svg class="trend-svg"[\s\S]*?<\/svg>/)[0];
+    const lines = [...svg.matchAll(/<g class="trend-grid">([\s\S]*?)<\/g>/g)].map(m => (m[1].match(/<line /g) || []).length)[0];
+    assert.equal(lines + (kind === 'line' ? 0 : 1), labels.length, `${kind}: a hairline per label (bars draw 0 as their axis)`);
+    const values = labels.map(t => Number(t.replace(/,/g, '').replace('−', '-').replace(' ล้าน', 'e6')));
+    assert.ok(values.every((v, i) => i === 0 || v < values[i - 1]), `${kind}: top to bottom, largest first: ${labels}`);
+    if (kind !== 'line') assert.equal(labels.at(-1), '0', `${kind} starts at 0`);
+  }
+  const events = visitorsDoc(undefined, {display: {chart: 'events', transform: 'none', table: true}});
+  assert.match(chartHtml(events, 'BKK', {nameOf}), /<div class="trend-y" aria-hidden="true"><\/div>/, 'event lanes have no value axis');
+});
+
+test('trend: each period of the window is one column whose tip reads its period, its value with the unit and its state — never 0 for missing (0.7.3)', () => {
+  const tipsOf = html => [...html.matchAll(/<rect class="trend-hit" x="([\d.]+)" y="0" width="([\d.]+)" height="180" data-tip="([^"]*)"\/>/g)]
+    .map(m => ({x: Number(m[1]), w: Number(m[2]), lines: m[3].replace(/&#39;/g, "'").replace(/&amp;/g, '&').split('\n')}));
+  const doc = visitorsDoc(undefined, {display: {chart: 'bars', transform: 'none', table: true}});
+  doc.areas.BKK[3] = [doc.areas.BKK[3][0], null, 'no_data'];
+  doc.areas.BKK[5] = [doc.areas.BKK[5][0], 0, 'measured_zero'];
+  const tips = tipsOf(chartHtml(doc, 'BKK', {nameOf}));
+  assert.equal(tips.length, 24, 'one column per month of the window');
+  assert.equal(tips[0].x, 0, 'the first column reaches the left edge');
+  assert.ok(Math.abs(tips.at(-1).x + tips.at(-1).w - 600) < 0.11, 'the last column reaches the right edge');
+  assert.ok(tips.every((t, i) => i === 0 || Math.abs(tips[i - 1].x + tips[i - 1].w - t.x) < 0.11), 'columns tile the chart');
+  assert.deepEqual(tips[0].lines, ['พ.ย. 2567', '4,990,842 คน-ครั้ง']);
+  assert.deepEqual(tips[3].lines, ['ก.พ. 2568', 'ไม่มีข้อมูล'], 'missing is named, never 0');
+  assert.deepEqual(tips[5].lines, ['เม.ย. 2568', '0 คน-ครั้ง'], 'a measured zero is 0');
+  assert.deepEqual(tips.at(-1).lines, ['ต.ค. 2569 · เบื้องต้น', '5,070,255 คน-ครั้ง']);
+  assert.deepEqual(tipsOf(chartHtml(doc, 'BKK', {nameOf, lang: 'en'})).at(-1).lines, ['Oct 2026 · preliminary', '5,070,255 visits']);
+  doc.areas.BKK[7] = [doc.areas.BKK[7][0], 1, 'measured'];
+  assert.deepEqual(tipsOf(chartHtml(doc, 'BKK', {nameOf, lang: 'en'}))[7].lines, ['Jun 2025', '1 visit'], 'one in English is singular');
+  assert.deepEqual(tipsOf(chartHtml(doc, 'BKK', {nameOf}))[7].lines, ['มิ.ย. 2568', '1 คน-ครั้ง'], 'Thai has no plural');
+  assert.deepEqual(['factories', 'businesses', 'branches', 'people', 'head offices', 'vehicle passages', 'million baht', 'km', '%'].map(u => unitFor(-1, u, 'en')),
+    ['factory', 'business', 'branch', 'person', 'head office', 'vehicle passage', 'million baht', 'km', '%']);
+  assert.equal(unitFor(2, 'factories', 'en'), 'factories');
+
+  const yearly = tipsOf(chartHtml(trendDoc(), 'KKN/D/4018', {nameOf}));
+  assert.equal(yearly.length, 11);
+  assert.match(yearly.at(-1).lines.join(' | '), /^2569 \| อ\.ชนบท [\d,]+ คน · ดัชนี [\d.]+ \| จ\.ขอนแก่น [\d,]+ คน · ดัชนี [\d.]+ \| ทั้งประเทศ [\d,]+ คน · ดัชนี [\d.]+$/, 'a line names each area and its index');
+
+  const season = visitorsDoc(undefined, {display: {chart: 'season', transform: 'none', table: true}});
+  const months = tipsOf(chartHtml(season, 'BKK', {nameOf}));
+  assert.equal(months.length, 12);
+  assert.deepEqual(months.at(-1).lines, ['ต.ค. 2569 · เบื้องต้น', '5,070,255 คน-ครั้ง', 'ต.ค. 2568 5,256,980 คน-ครั้ง'], 'a season month reads its month a year earlier too');
+
+  const panel = panelHtml(doc, 'BKK', {nameOf});
+  assert.match(panel, /<div class="trend-plot" data-tips tabindex="0" role="group" aria-label="ค่ารายช่วงเวลา: ชี้หรือแตะที่กราฟ หรือกดลูกศรซ้ายขวา">/);
+  assert.match(panel, /<div class="trend-tip" role="status" aria-live="polite"><div class="trend-tip-body"><\/div><\/div>/, 'the tip is the live region, empty until read');
+  assert.match(panelHtml(doc, 'BKK', {nameOf, lang: 'en'}), /aria-label="Values by period: point at the chart, tap it, or press the left and right arrows"/);
+});
+
+test('trend: the tips are wired once per page and never in a test without a page; the tip takes no room and the read column is outlined (0.7.3)', () => {
+  assert.equal(wireTrendTips(undefined), false, 'no document, nothing to wire');
+  assert.equal(wireTrendTips({}), false, 'not a document');
+  const calls = [];
+  const fake = {addEventListener: (type, fn, capture) => calls.push([type, Boolean(capture)])};
+  assert.equal(wireTrendTips(fake), true);
+  assert.equal(wireTrendTips(fake), false, 'once per page');
+  assert.deepEqual(calls.map(c => c[0]).sort(), ['click', 'focusin', 'focusout', 'keydown', 'pointermove', 'pointerout']);
+  assert.ok(calls.find(c => c[0] === 'keydown')[1], 'keys are caught before the page shortcuts (Escape goes up a level in some demos)');
+  const css = readFileSync(new URL('../trend.css', import.meta.url), 'utf8');
+  assert.match(css, /\.trend-plot > \.trend-tip \{ grid-column: 2; grid-row: 1; align-self: start; justify-self: start; inline-size: 0; block-size: 0; overflow: visible; pointer-events: none; \}/, 'the tip shares the chart cell and has no size: nothing moves');
+  assert.match(css, /\.trend-tip-body:empty \{ display: none; \}/);
+  assert.match(css, /\.trend-tick \{ flex: 0 0 0; min-block-size: 0;/, 'an axis label has no height');
+  assert.match(css, /\.trend-hit\[data-active\] \{ stroke: var\(--text-secondary\);[^}]*\}/);
+  assert.doesNotMatch(css.match(/\.trend-hit\[data-active\] \{[^}]*\}/)[0], /fill/, 'the read column is outlined, never tinted: no data colour changes');
+  assert.match(css, /\.trend-plot:focus-visible \{ outline: 2px solid var\(--interaction-focus-ring\);/, 'a focused chart shows its ring');
+});
+
+/* ---------- shell 0.7.4: a percentage only between two positive values; a flow read part by part (P-T36) ---------- */
+
+/** A yearly figure of two years for one area (and its parent), as the net of a flow can be: 0, negative or changing sign. */
+const twoYears = (values, parentValues = null) => ({
+  ...trendDoc(),
+  measure: {id: 'factory-net', th: 'โรงงานสุทธิ', en: 'Net factories', unit: 'แห่ง', unitEn: 'factories', denominator: null, kind: 'S1', additive: true},
+  time: {mode: 'YEAR', grain: 'year', start: '2024', end: '2025', preliminaryFrom: null, calendar: 'gregorian'},
+  segments: [],
+  areas: {UTI: values.map((v, i) => [String(2024 + i), v, stateOf(v)]), ...(parentValues ? {TH: parentValues.map((v, i) => [String(2024 + i), v, stateOf(v)])} : {})},
+  parents: parentValues ? {UTI: 'TH'} : {},
+});
+
+test('trend: a net that changes sign is read in its unit, never as a percentage — 7 → −12 is not “−271.4%” (0.7.4, P-T36)', () => {
+  const doc = twoYears([7, -12]);
+  const d = direction(doc, 'UTI');
+  assert.deepEqual([d.state, d.delta, d.pct], ['down', -19, null]);
+  const sentence = summaryText(doc, 'UTI', {nameOf});
+  assert.equal(sentence, 'จ.อุทัยธานี · โรงงานสุทธิ: −12 แห่งในปี 2568 จาก 7 แห่งในปี 2567 (−19 แห่ง) · ลดลง · ต่อเนื่อง: ลดลง 1 ใน 1 ปี');
+  assert.doesNotMatch(sentence, /%/);
+  assert.match(summaryText(doc, 'UTI', {nameOf, lang: 'en'}), /\(−19 factories\)/);
+  assert.match(badgeHtml(d), /<span class="trend-change data-number">−19<\/span><span class="trend-word">ลดลง · ต่อเนื่อง<\/span>/);
+  // the other two cases of the plan: −607 → 169 people and 62 → −4 factories
+  assert.deepEqual([direction(twoYears([-607, 169]), 'UTI').state, direction(twoYears([-607, 169]), 'UTI').pct, direction(twoYears([62, -4]), 'UTI').delta], ['up', null, -66]);
+});
+
+test('trend: a value at or below 0 takes no percentage either; the word and the flat test stay those of 0.7.3 (0.7.4)', () => {
+  const zero = direction(twoYears([3, 0]), 'UTI');
+  assert.deepEqual([zero.state, zero.delta, zero.pct], ['down', -3, null], 'a count that falls to 0 says −3, not −100.0%');
+  assert.match(summaryText(twoYears([3, 0]), 'UTI', {nameOf}), /\(−3 แห่ง\)/);
+  const negative = direction(twoYears([-1000, -990]), 'UTI');
+  assert.deepEqual([negative.state, negative.pct], ['flat', null], 'within ±2 % of the first value is still ทรงตัว');
+  assert.match(summaryText(twoYears([-1000, -990]), 'UTI', {nameOf}), /\(\+10 แห่ง\) · ทรงตัว \(เกณฑ์ ±2%\): เพิ่ม 1 · ลดลง 0$/);
+  const positive = direction(twoYears([200, 150]), 'UTI');
+  assert.deepEqual([positive.state, pctText(positive.pct)], ['down', '−25.0%'], 'two positive values keep their percentage');
+  // the parent's change over the same years follows the same rule
+  assert.match(summaryText(twoYears([200, 150], [10, -5]), 'UTI', {nameOf}), /\(−25\.0%\) · ทั้งประเทศช่วงเดียวกัน −15 แห่ง · /);
+  assert.match(summaryText(twoYears([200, 150], [100, 80]), 'UTI', {nameOf}), /\(−25\.0%\) · ทั้งประเทศช่วงเดียวกัน −20\.0% · /);
+});
+
+test('trend: a flow is read part by part — a sentence and a badge per part named by it, the chart keeps the net (0.7.4)', () => {
+  const flow = twoYears([0, 0]);
+  flow.measure = {id: 'factory-flows', th: 'โรงงานเริ่มและเลิก', en: 'Factories started and closed', unit: 'แห่ง', unitEn: 'factories', denominator: null, kind: 'S3', additive: true,
+    parts: [{id: 'start', th: 'เริ่ม', en: 'Started', sign: 1}, {id: 'cancel', th: 'เลิก', en: 'Closed', sign: -1}]};
+  flow.areas = {UTI: [['2024', 20, 'measured', 'start'], ['2024', 13, 'measured', 'cancel'], ['2025', 10, 'measured', 'start'], ['2025', 22, 'measured', 'cancel']]};
+  flow.display = {...flow.display, chart: 'inout'};
+  assert.deepEqual(partsOf(flow).map(p => p.id), ['start', 'cancel']);
+  assert.equal(partsOf(trendDoc()), null);
+  const read = readings(flow, 'UTI', {nameOf});
+  assert.deepEqual([...read.summary.matchAll(/<p class="trend-summary" data-part="(\w+)">([^<]+)<\/p>/g)].map(m => [m[1], m[2]]), [
+    ['start', 'จ.อุทัยธานี · เริ่ม: 10 แห่งในปี 2568 จาก 20 แห่งในปี 2567 (−50.0%) · ลดลง · ต่อเนื่อง: ลดลง 1 ใน 1 ปี'],
+    ['cancel', 'จ.อุทัยธานี · เลิก: 22 แห่งในปี 2568 จาก 13 แห่งในปี 2567 (+69.2%) · เพิ่มขึ้น · ต่อเนื่อง: เพิ่มขึ้น 1 ใน 1 ปี'],
+  ]);
+  assert.deepEqual([...read.badge.matchAll(/data-part="(\w+)"><span class="trend-part-name">([^<]+)<\/span><p class="trend-badge" data-trend="(\w+)"/g)].map(m => m.slice(1)), [['start', 'เริ่ม', 'down'], ['cancel', 'เลิก', 'up']]);
+  assert.match(readings(flow, 'UTI', {nameOf, lang: 'en'}).badge, /<span class="trend-part-name">Started<\/span>/);
+  const panel = panelHtml(flow, 'UTI', {nameOf});
+  assert.doesNotMatch(panel, /<p class="trend-summary"[^>]*>[^<]*\(สุทธิ\)/, 'the net is never the sentence of a flow');
+  assert.match(panel, /aria-label="จ\.อุทัยธานี · โรงงานเริ่มและเลิก \(สุทธิ\): −12 แห่งในปี 2568 จาก 7 แห่งในปี 2567 \(−19 แห่ง\)/, 'the chart, which draws the net, names it in its unit');
+  assert.match(panel, /data-chart="inout"/);
+  assert.equal(readings(flow, 'UTI', {nameOf, part: 'start'}).summary, `<p class="trend-summary">${summaryText(flow, 'UTI', {nameOf, part: 'start'})}</p>`, 'one part asked for is that part alone');
+  // a series reads exactly as before
+  const series = readings(trendDoc(), 'KKN/D/4018', {nameOf});
+  assert.equal(series.summary, `<p class="trend-summary">${summaryText(trendDoc(), 'KKN/D/4018', {nameOf})}</p>`);
+  assert.equal(series.badge, badgeHtml(direction(trendDoc(), 'KKN/D/4018')));
+  const css = readFileSync(new URL('../trend.css', import.meta.url), 'utf8');
+  assert.match(css, /\.trend-part-badges \{ display: grid; gap: 8px; \}/);
+});
+
+test('trend: a pack holds several trend files of one area; a reader takes its measure out, a plain file passes as it is (0.7.4)', () => {
+  const doc = trendDoc();
+  const pack = {schema: TREND_PACK_SCHEMA, area: 'KKN', measures: ['students-obec', 'visitors'], docs: {'students-obec': doc, visitors: visitorsDoc()}};
+  assert.equal(TREND_PACK_SCHEMA, 'citymeter-trend-pack/1');
+  assert.equal(trendFromPack(pack, 'students-obec'), doc);
+  assert.equal(trendFromPack(pack, 'visitors').measure.id, 'visitors');
+  assert.equal(trendFromPack(pack, 'population'), null, 'a measure the pack does not hold');
+  assert.equal(trendFromPack(doc, 'students-obec'), doc, 'a plain trend file is itself');
+  assert.equal(trendFromPack(null, 'x'), null);
+});
+
+/* ---------- a venue's whole campus (js/shell/venue-campus.js, 0.7.8) ---------- */
+
+const metre = 1 / 111320;
+/** A square building of `r` metres half-size round a point, as the basemap's `building` layer hands it over. */
+const basemapBuilding = (lon, lat, r = 12, height = 14) => {
+  const dy = r * metre, dx = dy / Math.cos((lat * Math.PI) / 180), t = lonLatToTile(lon, lat, 14);
+  return {id: 1, type: 'Feature', tile: {z: 14, x: t.x, y: t.y}, properties: {render_height: height, render_min_height: 0},
+    geometry: {type: 'Polygon', coordinates: [[[lon - dx, lat - dy], [lon + dx, lat - dy], [lon + dx, lat + dy], [lon - dx, lat + dy], [lon - dx, lat - dy]]]}};
+};
+const MALL = {id: 'SC-1', label: 'Mall One', lon: 100.68, lat: 13.64, province: '', rowIds: ['a', 'b']};
+const SITE = [[100.68, 13.64], [100.6815, 13.6412], [100.6788, 13.6391], [100.6822, 13.6388]];
+/** The calls the module makes on a map: buildings under a view of one square kilometre, at a zoom the test sets. */
+function campusMap(buildings, zoom = 16) {
+  const on = new Map();
+  const map = {zoom, getZoom: () => map.zoom, getSource: () => ({}), getBounds: () => ({contains: ([x, y]) => Math.abs(x - 100.68) < 0.006 && Math.abs(y - 13.64) < 0.006}),
+    querySourceFeatures: () => buildings, on: (type, f) => on.set(type, [...(on.get(type) || []), f]), off() {}, fire: type => (on.get(type) || []).forEach(f => f({}))};
+  return map;
+}
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+/** The same map with the few calls a drawing layer makes. */
+function drawingMap(buildings) {
+  const map = campusMap(buildings), sources = new Map([['openmaptiles', {}]]), layers = new Map();
+  return Object.assign(map, {sources, layers, getSource: id => sources.get(id), addSource: (id, s) => sources.set(id, {...s, setData(d) { this.data = d; }}), removeSource: id => sources.delete(id),
+    addLayer: (l, before) => layers.set(l.id, {...l, before}), getLayer: id => layers.get(id), removeLayer: id => layers.delete(id), setPaintProperty: (id, k, v) => { layers.get(id).paint[k] = v; }});
+}
+/** Install the finder on a map, hand it venues, and return what it found once the map has settled. */
+async function findCampus({buildings, venues = [MALL], files = {}, zoom = 16}) {
+  const asked = [], map = campusMap(buildings, zoom), seen = [];
+  const campus = installVenueCampus(map, {base: 'x/', onChange: r => seen.push(r), fetchJSON: async url => {
+    asked.push(url); const f = files[url.slice(2)]; if (!f) { const e = new Error('404'); e.status = 404; throw e; } return f; }});
+  campus.update({venues}); await wait(20); map.fire('idle'); await wait(230); map.fire('idle'); await wait(200);
+  return {campus, map, asked, seen};
+}
+
+test('campus: a venue with a checked site gives every building of the site, with the venue and its rows on each', async () => {
+  const files = {'venue-sites.json': {sites: {'SC-1': {points: SITE, n: 4, checkedOn: '2026-11-06', url: 'https://example.org/site'}}}, 'building-units/index.json': {provinces: []}};
+  const {campus, asked, seen} = await findCampus({buildings: [...SITE.map(p => basemapBuilding(...p)), basemapBuilding(100.6845, 13.6432)], files});
+  const f = campus.features();
+  assert.equal(f.length, 4, 'the four buildings of the site, not the one next to it');
+  assert.ok(f.every(x => x.properties.render_as === 'extrusion' && x.properties.mall_ids[0] === 'SC-1' && x.properties.outlet_ids.length === 2 && x.properties.venue_names[0] === 'Mall One'));
+  assert.deepEqual(campus.stateOf('SC-1'), {buildings: 4, site: 4, siteId: 'SC-1', fromSite: true, checkedOn: '2026-11-06', url: 'https://example.org/site'});
+  assert.deepEqual(f.map(x => x.properties.match_method).sort(), ['inside', 'site', 'site', 'site'], 'the venue’s own building and the others of its site');
+  // Other rows of the same mall on view: the same buildings, handed over again with their rows.
+  campus.update({venues: [{...MALL, rowIds: ['c']}]}); await wait(200);
+  assert.deepEqual(campus.features()[0].properties.outlet_ids, ['c']);
+  assert.equal(asked.filter(u => u.endsWith('venue-sites.json')).length, 1, 'the site file is read once');
+  assert.equal(seen.at(-1).byVenue.get('SC-1'), 4);
+  // Drawn a little larger and higher than the basemap's own copy; the core the grey layers leave out is a little smaller.
+  const width = ring => Math.max(...ring.map(p => p[0])) - Math.min(...ring.map(p => p[0]));
+  const own = basemapBuilding(...SITE[1]).geometry.coordinates[0], drawn = f.find(x => x.properties.site_point === 2);
+  assert.ok(width(drawn.geometry.coordinates[0]) > width(own) && width(drawn._ring) < width(own));
+  assert.ok(drawn.properties.display_height_m > 14);
+});
+
+test('campus: without a site, or without the site file, the venue is the building its own point stands in — never the nearest one', async () => {
+  const near = basemapBuilding(100.6806, 13.6404);
+  const own = await findCampus({buildings: [basemapBuilding(100.68, 13.64), near], files: {'venue-sites.json': {sites: {}}, 'building-units/index.json': {provinces: []}}});
+  assert.equal(own.campus.features().length, 1); assert.equal(own.campus.stateOf('SC-1').fromSite, false);
+  const failed = await findCampus({buildings: [basemapBuilding(100.68, 13.64), near], files: {}});
+  assert.equal(failed.campus.features().length, 1, 'a site file that does not load leaves the venue on its own building');
+  const none = await findCampus({buildings: [near], files: {'venue-sites.json': {sites: {}}}});
+  assert.equal(none.campus.features().length, 0); assert.equal(none.campus.stateOf('SC-1').buildings, 0, 'no building there is said, not guessed');
+});
+
+test('campus: a shop that names no mall is placed by the building it stands in, and shops of one site share its buildings', async () => {
+  const files = {'venue-sites.json': {sites: {'SC-1': {points: SITE, n: 4}, 'SC-2': {points: [[100.6845, 13.6432]]}}}, 'building-units/index.json': {provinces: []}};
+  const shop = (id, [lon, lat]) => ({id, label: id, lon, lat, province: '', rowIds: [id], locate: true});
+  const {campus, map} = await findCampus({buildings: [...SITE.map(p => basemapBuilding(...p)), basemapBuilding(100.6785, 13.6415)], files,
+    venues: [shop('s1', [100.68003, 13.64002]), shop('s2', SITE[2]), shop('s3', [100.6785, 13.6415]), shop('s4', [100.679, 13.6431])]});
+  map.fire('idle'); await wait(230);
+  const by = id => campus.features().filter(f => f.properties.venue_ids[0] === id);
+  assert.equal(by('s1').length, 4, 'the whole site of the mall the first shop stands in');
+  assert.deepEqual(by('s1')[0].properties.outlet_ids, ['s1', 's2'], 'with both shops of that mall');
+  assert.deepEqual(by('s1')[0].properties.mall_ids, ['SC-1']); assert.equal(by('s2').length, 0, 'not drawn twice');
+  assert.equal(by('s3').length, 1, 'a shop on the street keeps its own building'); assert.deepEqual(by('s3')[0].properties.mall_ids, []);
+  assert.deepEqual([campus.stateOf('s2').siteId, campus.stateOf('s2').buildings, campus.stateOf('s3').siteId, campus.stateOf('s4').buildings], ['SC-1', 4, '', 0]);
+  const ring = basemapBuilding(...SITE[0]).geometry.coordinates[0];
+  assert.equal(siteInRing(ring, new Map([['b', {points: [SITE[0]]}], ['a', {points: [SITE[0]]}]])), 'a', 'two sites with one point each: the smaller id, always the same');
+  assert.equal(siteInRing(ring, new Map([['a', {points: [[100.6803, 13.64]]}]])), '', 'a site point beside the building is not in it');
+});
+
+test('campus: a page without mall buildings of its own draws the site of the open shop, beside the footprint it already shows', async () => {
+  const files = {'venue-sites.json': {sites: {'SC-1': {points: SITE, n: 4, checkedOn: '2026-11-06'}}}, 'building-units/index.json': {provinces: []}};
+  const map = drawingMap([...SITE.map(p => basemapBuilding(...p)), basemapBuilding(100.6785, 13.6415)]), heard = [];
+  const campus = installSiteCampus(map, {base: 'x/', beforeId: 'nothing', colors: () => ({fill: '#123456'}), onChange: r => heard.push(r.features.length),
+    fetchJSON: async url => { const f = files[url.slice(2)]; if (!f) throw new Error('404'); return f; }});
+  const settle = async () => { await wait(20); map.fire('idle'); await wait(230); map.fire('idle'); await wait(230); };
+  const shop = ([lon, lat], more = {}) => ({id: `r${lon}`, lon, lat, province: '', rowIds: ['r'], ...more}), shown = () => map.getSource(CAMPUS_LAYER).data.features;
+  campus.update({places: [shop(SITE[1])]}); await settle();
+  assert.equal(shown().length, 4); assert.equal(campus.features().length, 4); assert.equal(campus.rings().length, 4); assert.equal(heard.at(-1), 4);
+  assert.ok(shown().every(f => !('_ring' in f)), 'the working ring is not handed to the map');
+  assert.equal(map.getLayer(CAMPUS_LAYER).paint['fill-extrusion-color'], '#123456');
+  const before = heard.length;
+  campus.update({places: []}); assert.equal(shown().length, 0, 'closed with the shop'); assert.equal(heard.length, before, 'the page that asks is not called back');
+  campus.update({places: [shop([100.6785, 13.6415])]}); await settle();
+  assert.equal(shown().length, 0, 'a shop in no checked site: the page keeps its own building');
+  campus.update({places: [shop(SITE[0], {id: 'the page’s own id', siteId: 'SC-1'})]}); await settle();
+  assert.equal(shown().length, 4, 'a mall the page knows by another id'); assert.equal(shown()[0].properties.site_id, 'SC-1');
+  // The mall's published footprint stays; the site is known from it, and only the other buildings join.
+  const [w, s, e, n] = [100.6797, 13.6397, 100.6803, 13.6403], footprint = [[w, s], [e, s], [e, n], [w, n], [w, s]];
+  campus.update({places: [shop([100.6801, 13.64], {id: 'hosted', rings: [footprint]})], hosts: [footprint]}); await settle();
+  assert.deepEqual(campus.features().map(f => f.properties.site_point).sort(), [2, 3, 4]);
+  campus.dispose(); assert.equal(map.getLayer(CAMPUS_LAYER), undefined); assert.equal(map.getSource(CAMPUS_LAYER), undefined);
+});
+
+test('campus: another venue’s building stays out of the site, and the building the venue’s own point stands in always stays', async () => {
+  const files = {'venue-sites.json': {sites: {'SC-1': {points: SITE, near: [SITE[2], SITE[0]]}}}, 'building-units/index.json': {provinces: []}};
+  const {campus} = await findCampus({buildings: SITE.map(p => basemapBuilding(...p)), files});
+  assert.deepEqual(campus.features().map(f => f.properties.site_point).sort(), [0, 2, 4], 'the building of the neighbour (site point 3) is left out');
+});
+
+test('campus: nothing is read before a venue is on screen at the zoom buildings are drawn at', async () => {
+  const files = {'venue-sites.json': {sites: {'SC-1': {points: SITE}}}, 'building-units/index.json': {provinces: []}};
+  const far = await findCampus({buildings: SITE.map(p => basemapBuilding(...p)), files, zoom: 11});
+  assert.deepEqual(far.asked, []); assert.equal(far.campus.features().length, 0); assert.equal(far.campus.stateOf('SC-1'), undefined);
+  far.map.zoom = CAMPUS_MIN_ZOOM + 2; far.map.fire('moveend'); await wait(20); far.map.fire('idle'); await wait(230);
+  assert.equal(far.campus.features().length, 4, 'the same venue once the reader comes close');
+  const away = await findCampus({buildings: [], files, venues: [{...MALL, lon: 101.5}]});
+  assert.deepEqual(away.asked, [], 'a venue out of the view asks for nothing');
+});
+
+test('campus: a broken entry of the site file is left out, and a site point far from the venue is not its building', () => {
+  const sites = sitesFrom({sites: {a: {points: [[100, 13], ['x', 1], null]}, b: {points: []}, c: null}});
+  assert.deepEqual([...sites.keys()], ['a']); assert.deepEqual(sites.get('a').points, [[100, 13]]);
+  const row = campusRow(MALL, {points: [[100.6805, 13.6402], [100.69, 13.65]], near: []});
+  assert.deepEqual(row.points, [[100.6805, 13.6402]], `within ${SITE_MAX_M} m of the venue's point`);
+  assert.equal(row.exclude, undefined); assert.equal(campusRow(MALL, null).points, undefined);
+});
