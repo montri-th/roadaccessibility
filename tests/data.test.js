@@ -22,7 +22,7 @@ const pack = async name => { const b = readBytes(`data/${name}`); return readRac
 const percent = v => String(Math.round(v * 1000) / 10);
 
 test('every file of data/ is listed with its size and SHA-256, and the index is the one of the receipt', needs(), () => {
-  const listed = Object.keys(index.files).sort(), found = walk('data').map(p => p.slice(5)).filter(p => p !== 'index.json').sort();
+  const listed = Object.keys(index.files).sort(), found = walk('data').map(p => p.slice(5)).filter(p => !['index.json', 'freshness.json'].includes(p)).sort();
   assert.deepEqual(found, listed);
   for (const name of listed) { const b = readBytes(`data/${name}`); assert.deepEqual([b.length, sha256(b)], [index.files[name].bytes, index.files[name].sha256], name); }
   assert.equal(listed.filter(n => /^cells\/[A-Z]{3}\.bin\.gz$/.test(n)).length, 77);

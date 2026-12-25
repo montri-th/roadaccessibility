@@ -1,0 +1,10 @@
+{
+ "schema": "citymeter-freshness/1",
+ "demo": "roadaccessibility",
+ "builtOn": "2026-12-25",
+ "sources": [
+  {"id": "street-network", "th": "เส้นถนนทั้งประเทศ · OpenStreetMap", "en": "Streets of the whole country · OpenStreetMap", "cycle": "round", "newest": "2026-12-24", "readOn": null, "lateAfterDays": 365, "lane": "A", "uses": ["count", "map", "answer"], "from": {"newest": "data/index.json#input.osmReplicationTimestamp", "cycle": "DATA_METHOD.md: “ใบรับของแต่ละรอบ”"}},
+  {"id": "civil-register", "th": "คนในทะเบียนราษฎรรายเดือน · กรมการปกครอง", "en": "Registered population by month · Department of Provincial Administration", "cycle": "monthly", "newest": null, "readOn": null, "lateAfterDays": 75, "lane": "A", "uses": ["population"], "of": {"demo": "administrativearea", "source": "civil-register"}},
+  {"id": "vehicles-new", "th": "รถจดทะเบียนใหม่รายเดือน · กรมการขนส่งทางบก", "en": "New vehicle registrations by month · Department of Land Transport", "cycle": "monthly", "newest": null, "readOn": null, "lateAfterDays": 75, "lane": "B", "uses": ["vehicles-new"], "of": {"demo": "administrativearea", "source": "vehicles-new"}}
+ ]
+}
