@@ -69,7 +69,7 @@
     "id": "OD-03",
     "question": "รับระบบประเภทถนนแบบใหม่หรือไม่",
     "decision": "สองแกน 8 ประเภท ไม่มีป้ายทำเลดีหรือไม่ดี",
-    "status": "delegated",
+    "status": "decided",
     "blocks": [
      "RA-13",
      "RA-14",
@@ -1441,7 +1441,7 @@
     "name_en": "Access-controlled road, ramp, bridge or tunnel",
     "rule_th": "ในเซลล์มีเฉพาะถนนชั้น C1 ทางเชื่อม (ramp) สะพาน หรืออุโมงค์",
     "what_it_means_for_a_site_th": "มองเห็นจากถนนได้ แต่เปิดหน้าร้านติดถนนช่วงนี้ไม่ได้",
-    "status": "proposed"
+    "status": "accepted_2026-12-25"
    },
    {
     "frontage_type": "F2",
@@ -1449,7 +1449,7 @@
     "name_en": "Main road, divided or one-way",
     "rule_th": "มีถนน C2–C4 ที่แหล่งบันทึกเป็นเดินรถทางเดียว",
     "what_it_means_for_a_site_th": "รถเข้าได้จากฝั่งเดียว อีกฝั่งต้องกลับรถหรืออ้อม",
-    "status": "proposed"
+    "status": "accepted_2026-12-25"
    },
    {
     "frontage_type": "F3",
@@ -1457,7 +1457,7 @@
     "name_en": "Main road, two-way",
     "rule_th": "มีถนน C2–C4 ที่ไม่ได้บันทึกเป็นเดินรถทางเดียว",
     "what_it_means_for_a_site_th": "รถเข้าได้จากสองทิศ",
-    "status": "proposed"
+    "status": "accepted_2026-12-25"
    },
    {
     "frontage_type": "F4",
@@ -1465,7 +1465,7 @@
     "name_en": "Collector road",
     "rule_th": "ชั้นสูงสุดที่เข้าถึงได้คือ C5",
     "what_it_means_for_a_site_th": "ถนนเชื่อมระหว่างถนนสายหลักกับซอย",
-    "status": "proposed"
+    "status": "accepted_2026-12-25"
    },
    {
     "frontage_type": "F5",
@@ -1473,7 +1473,7 @@
     "name_en": "Through local street",
     "rule_th": "ชั้นสูงสุดคือ C6 และอยู่บนโครงข่ายที่ออกได้มากกว่าหนึ่งทาง",
     "what_it_means_for_a_site_th": "มีรถและคนผ่านไปที่อื่นได้",
-    "status": "proposed"
+    "status": "accepted_2026-12-25"
    },
    {
     "frontage_type": "F6",
@@ -1481,7 +1481,7 @@
     "name_en": "Dead-end or single-entrance street",
     "rule_th": "ชั้นสูงสุดคือ C6 และอยู่บนกิ่งตัน หรือหลังทางเข้าออกทางเดียว",
     "what_it_means_for_a_site_th": "ผู้มาถึงต้องตั้งใจมา ไม่มีคนผ่านทาง",
-    "status": "proposed"
+    "status": "accepted_2026-12-25"
    },
    {
     "frontage_type": "F7",
@@ -1489,7 +1489,7 @@
     "name_en": "Service, private or unpaved way",
     "rule_th": "มีเฉพาะชั้น S หรือ U",
     "what_it_means_for_a_site_th": "เข้าถึงผ่านทางที่ไม่ใช่ถนนทั่วไป",
-    "status": "proposed"
+    "status": "accepted_2026-12-25"
    }
   ],
   "fabricAxes": [
@@ -1499,7 +1499,7 @@
     "name_th": "มีถนนสายหลักระดับประเทศ",
     "rule_th": "ในหน้าต่างมีถนนชั้น C2",
     "basis_th": "ชั้นถนนตามแหล่ง · ไม่นับ C1 เพราะเข้าออกโดยตรงไม่ได้",
-    "status": "proposed"
+    "status": "locked_2026-12-25"
    },
    {
     "axis": "T",
@@ -1507,7 +1507,7 @@
     "name_th": "มีถนนสายหลักของเมือง",
     "rule_th": "ในหน้าต่างมีถนนชั้น C3 หรือ C4 และไม่มี C2",
     "basis_th": "ชั้นถนนตามแหล่ง",
-    "status": "proposed"
+    "status": "locked_2026-12-25"
    },
    {
     "axis": "T",
@@ -1515,7 +1515,7 @@
     "name_th": "มีถนนสายรอง",
     "rule_th": "ในหน้าต่างมีถนนชั้น C5 และไม่มี C2–C4",
     "basis_th": "ชั้นถนนตามแหล่ง",
-    "status": "proposed"
+    "status": "locked_2026-12-25"
    },
    {
     "axis": "T",
@@ -1523,7 +1523,7 @@
     "name_th": "มีเฉพาะถนนย่อย",
     "rule_th": "ในหน้าต่างไม่มีถนนชั้น C2–C5",
     "basis_th": "ชั้นถนนตามแหล่ง",
-    "status": "proposed"
+    "status": "locked_2026-12-25"
    },
    {
     "axis": "P",
@@ -1531,7 +1531,7 @@
     "name_th": "ถนนเส้นเดียว แทบไม่มีโครงข่าย",
     "rule_th": "ทางแยกในหน้าต่างน้อยกว่า 3 แห่ง",
     "basis_th": "ต่ำกว่านี้สัดส่วนไม่นิ่งพอจะอ่าน · ดูข้อมูลทั่วประเทศแล้วไม่มีเหตุให้เปลี่ยน",
-    "status": "proposed"
+    "status": "locked_2026-12-25"
    },
    {
     "axis": "P",
@@ -1539,7 +1539,7 @@
     "name_th": "ตัน แบบก้างปลา",
     "rule_th": "มีทางแยกตั้งแต่ 3 แห่ง และสัดส่วนปลายตันในหน้าต่างตั้งแต่ 45% ขึ้นไป",
     "basis_th": "ปรับจากข้อมูลทั่วประเทศ: ตั้งแต่ระดับนี้ซอยในเซลล์เกินครึ่งอยู่หลังทางเข้าออกทางเดียว (ใบรับ receipts/calibration.json) · ค่าตั้งต้นตอนวางแผนคือ 50%",
-    "status": "calibrated_2026-12-25"
+    "status": "locked_2026-12-25"
    },
    {
     "axis": "P",
@@ -1547,7 +1547,7 @@
     "name_th": "ทะลุถึงกันแบบตาราง",
     "rule_th": "มีทางแยกตั้งแต่ 10 แห่ง สัดส่วนปลายตันต่ำกว่า 25% และสัดส่วนสี่แยกตั้งแต่ 20%",
     "basis_th": "ปรับจากข้อมูลทั่วประเทศ: เมื่อปลายตันน้อย สัดส่วนสี่แยกเพิ่มส่วนที่ไปถึงได้ชัดกว่าจำนวนทางแยก ย่านที่มีสี่แยกตั้งแต่ 20% และทางแยก 10–15 แห่งไปถึงได้ 67% ของวง 1 กม. ใกล้กับย่านที่มี 20–25 แห่งซึ่งได้ 69% จึงใช้ขั้นต่ำ 10 แห่งแทนเกณฑ์ความหนาแน่น · ค่าตั้งต้นตอนวางแผนคือสี่แยก 10% และ 28.5 แห่งต่อ ตร.กม.",
-    "status": "calibrated_2026-12-25"
+    "status": "locked_2026-12-25"
    },
    {
     "axis": "P",
@@ -1555,7 +1555,7 @@
     "name_th": "ทะลุได้บางส่วน",
     "rule_th": "มีทางแยกตั้งแต่ 3 แห่ง และไม่เข้าเงื่อนไข P1 หรือ P3",
     "basis_th": "ส่วนที่เหลือของแกน",
-    "status": "calibrated_2026-12-25"
+    "status": "locked_2026-12-25"
    }
   ],
   "fabricTypes": [
@@ -1567,7 +1567,7 @@
     "p_levels": "P0",
     "reading_th": "ถนนสายหลักผ่านพื้นที่ที่แทบไม่มีถนนแยก เช่น ทางเลี่ยงเมือง ทางหลวงนอกเมือง",
     "nearest_roaddna_archetype": "ARTERIAL_EDGE นอกเมือง หรือ LINEAR_VILLAGE_ROAD บางส่วน",
-    "status": "proposed"
+    "status": "accepted_2026-12-25"
    },
    {
     "fabric_type": "FT2",
@@ -1577,7 +1577,7 @@
     "p_levels": "P1",
     "reading_th": "ติดถนนสายหลัก แต่ซอยส่วนใหญ่ตัน ต้องออกทางถนนใหญ่",
     "nearest_roaddna_archetype": "ARTERIAL_EDGE หรือ COLLECTOR_SPINE ร่วมกับ CUL_DE_SAC_ENCLAVE",
-    "status": "proposed"
+    "status": "accepted_2026-12-25"
    },
    {
     "fabric_type": "FT3",
@@ -1587,7 +1587,7 @@
     "p_levels": "P2, P3",
     "reading_th": "ติดถนนสายหลัก และถนนย่อยเชื่อมถึงกัน มีทางเลือกเข้าออก",
     "nearest_roaddna_archetype": "ARTERIAL_EDGE, COLLECTOR_SPINE หรือ URBAN_GRID",
-    "status": "proposed"
+    "status": "accepted_2026-12-25"
    },
    {
     "fabric_type": "FT4",
@@ -1597,7 +1597,7 @@
     "p_levels": "P1, P2",
     "reading_th": "ถนนสายรองเป็นแกน มีซอยแตกออก",
     "nearest_roaddna_archetype": "ไม่มีคู่ตรง (COLLECTOR_SPINE ของ production นิยามบนถนนชั้น C4 ซึ่งในชุดนี้อยู่ที่ T2)",
-    "status": "proposed"
+    "status": "accepted_2026-12-25"
    },
    {
     "fabric_type": "FT5",
@@ -1607,7 +1607,7 @@
     "p_levels": "P3",
     "reading_th": "ถนนตัดกันเป็นตาราง เดินทางในย่านได้หลายเส้นทาง มีทั้งในเมืองและในหมู่บ้านที่วางผังเป็นตาราง",
     "nearest_roaddna_archetype": "URBAN_GRID",
-    "status": "proposed"
+    "status": "accepted_2026-12-25"
    },
    {
     "fabric_type": "FT6",
@@ -1617,7 +1617,7 @@
     "p_levels": "P2",
     "reading_th": "อยู่ในซอยที่ไม่มีถนนสายรอง แต่ยังออกได้หลายทาง",
     "nearest_roaddna_archetype": "SOI_MAZE",
-    "status": "proposed"
+    "status": "accepted_2026-12-25"
    },
    {
     "fabric_type": "FT7",
@@ -1627,7 +1627,7 @@
     "p_levels": "P1",
     "reading_th": "อยู่ในกลุ่มถนนที่ส่วนใหญ่ตัน",
     "nearest_roaddna_archetype": "CUL_DE_SAC_ENCLAVE",
-    "status": "proposed"
+    "status": "accepted_2026-12-25"
    },
    {
     "fabric_type": "FT8",
@@ -1637,7 +1637,7 @@
     "p_levels": "P0",
     "reading_th": "มีถนนย่อยหรือสายรองเส้นเดียวผ่าน พบมากนอกเมือง",
     "nearest_roaddna_archetype": "LINEAR_VILLAGE_ROAD",
-    "status": "proposed"
+    "status": "accepted_2026-12-25"
    }
   ],
   "parameters": [
@@ -1775,7 +1775,7 @@
     "unit": "แห่งในหน้าต่าง",
     "applies_to": "L9_FABRIC",
     "basis_th": "ดูแท็บ 05",
-    "status": "proposed"
+    "status": "locked_2026-12-25"
    },
    {
     "parameter_id": "p1_min_dead_end_share",
@@ -1783,7 +1783,7 @@
     "unit": "สัดส่วน",
     "applies_to": "L9_FABRIC",
     "basis_th": "ดูแท็บ 05",
-    "status": "calibrated_2026-12-25"
+    "status": "locked_2026-12-25"
    },
    {
     "parameter_id": "p3_max_dead_end_share",
@@ -1791,7 +1791,7 @@
     "unit": "สัดส่วน",
     "applies_to": "L9_FABRIC",
     "basis_th": "ดูแท็บ 05",
-    "status": "calibrated_2026-12-25"
+    "status": "locked_2026-12-25"
    },
    {
     "parameter_id": "p3_min_four_way_share",
@@ -1799,7 +1799,7 @@
     "unit": "สัดส่วน",
     "applies_to": "L9_FABRIC",
     "basis_th": "ดูแท็บ 05",
-    "status": "calibrated_2026-12-25"
+    "status": "locked_2026-12-25"
    },
    {
     "parameter_id": "p3_min_junction_density",
@@ -1903,7 +1903,7 @@
     "unit": "แห่งในหน้าต่าง",
     "applies_to": "L9_FABRIC",
     "basis_th": "ดูแท็บ 05 · แทน p3_min_junction_density",
-    "status": "calibrated_2026-12-25"
+    "status": "locked_2026-12-25"
    }
   ],
   "valueStates": [
@@ -4817,7 +4817,7 @@
   {
    "topic": "เกณฑ์แกน P",
    "choice": "ปรับแล้วหนึ่งครั้งจากข้อมูลทั่วประเทศ (§4.10)",
-   "review": "รอเจ้าของรับ แล้วจึงล็อกในแท็บ 05 และ 08"
+   "review": "เจ้าของรับแล้วเมื่อ 19:58 น. ล็อกในแท็บ 05 และ 08 · เปลี่ยนแล้วต้องออกรุ่นข้อมูลใหม่"
   },
   {
    "topic": "รัศมีการไปถึง",
