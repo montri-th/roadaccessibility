@@ -2,8 +2,8 @@
   "schemaVersion": "1.0.0",
   "documentType": "product-brief",
   "productId": "citymeter-roadaccessibility",
-  "productVersion": "0.1.8",
-  "releaseTag": "20261225-r9",
+  "productVersion": "0.1.9",
+  "releaseTag": "20261226-r1",
   "updatedOn": "2026-12-25",
   "repository": "https://github.com/montri-th/roadaccessibility",
   "liveUrl": "https://montri-th.github.io/roadaccessibility/",
@@ -12,7 +12,7 @@
     "value": "Living"
   },
   "delivery": {
-    "cacheTag": "?v=20261225-r9",
+    "cacheTag": "?v=20261226-r1",
     "status": "published on GitHub Pages and on the CityMETER portal (familyUrl); in the dataset picker of every demo since citymeter-shell 0.8.2",
     "routes": {
       "th": "./",
