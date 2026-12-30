@@ -1,0 +1,518 @@
+{
+ "byProvince": {
+  "ACR": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 4391.61,
+   "separateKm": 9.37
+  },
+  "ATG": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 2917.72,
+   "separateKm": 5.3
+  },
+  "AYA": {
+   "directionProblemEdges": 24,
+   "directionProblemKm": 4.04,
+   "drivableKm": 13008.67,
+   "separateKm": 15.32
+  },
+  "BKK": {
+   "directionProblemEdges": 428,
+   "directionProblemKm": 22.88,
+   "drivableKm": 26191.77,
+   "separateKm": 44.91
+  },
+  "BKN": {
+   "directionProblemEdges": 8,
+   "directionProblemKm": 0.2,
+   "drivableKm": 3614.3,
+   "separateKm": 0.78
+  },
+  "BRM": {
+   "directionProblemEdges": 6,
+   "directionProblemKm": 0.26,
+   "drivableKm": 18079.25,
+   "separateKm": 34.36
+  },
+  "CBI": {
+   "directionProblemEdges": 211,
+   "directionProblemKm": 19.4,
+   "drivableKm": 19488.75,
+   "separateKm": 75.59
+  },
+  "CCO": {
+   "directionProblemEdges": 42,
+   "directionProblemKm": 3.23,
+   "drivableKm": 16166.29,
+   "separateKm": 19.42
+  },
+  "CMI": {
+   "directionProblemEdges": 41,
+   "directionProblemKm": 3.97,
+   "drivableKm": 24384.38,
+   "separateKm": 131.53
+  },
+  "CNT": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 4064.77,
+   "separateKm": 19.11
+  },
+  "CPM": {
+   "directionProblemEdges": 5,
+   "directionProblemKm": 0.49,
+   "drivableKm": 25536.53,
+   "separateKm": 85.77
+  },
+  "CPN": {
+   "directionProblemEdges": 3,
+   "directionProblemKm": 0.13,
+   "drivableKm": 10988.55,
+   "separateKm": 304.08
+  },
+  "CRI": {
+   "directionProblemEdges": 22,
+   "directionProblemKm": 3.73,
+   "drivableKm": 14889.19,
+   "separateKm": 77.84
+  },
+  "CTI": {
+   "directionProblemEdges": 25,
+   "directionProblemKm": 4.36,
+   "drivableKm": 9027.83,
+   "separateKm": 48.02
+  },
+  "KBI": {
+   "directionProblemEdges": 2,
+   "directionProblemKm": 0.07,
+   "drivableKm": 4957.39,
+   "separateKm": 256.77
+  },
+  "KKN": {
+   "directionProblemEdges": 20,
+   "directionProblemKm": 1.12,
+   "drivableKm": 15851.9,
+   "separateKm": 33.31
+  },
+  "KPT": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 8152.01,
+   "separateKm": 31.16
+  },
+  "KRI": {
+   "directionProblemEdges": 17,
+   "directionProblemKm": 2.41,
+   "drivableKm": 14575.41,
+   "separateKm": 131.88
+  },
+  "KSN": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 10875.5,
+   "separateKm": 16.49
+  },
+  "LEI": {
+   "directionProblemEdges": 2,
+   "directionProblemKm": 0.69,
+   "drivableKm": 7337.06,
+   "separateKm": 26.25
+  },
+  "LPG": {
+   "directionProblemEdges": 4,
+   "directionProblemKm": 0.2,
+   "drivableKm": 10690.46,
+   "separateKm": 52.92
+  },
+  "LPN": {
+   "directionProblemEdges": 3,
+   "directionProblemKm": 0.09,
+   "drivableKm": 6472.44,
+   "separateKm": 18.24
+  },
+  "LRI": {
+   "directionProblemEdges": 16,
+   "directionProblemKm": 1.35,
+   "drivableKm": 8448.86,
+   "separateKm": 42.89
+  },
+  "MDH": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 4179.2,
+   "separateKm": 4.21
+  },
+  "MKM": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 12579.32,
+   "separateKm": 16.12
+  },
+  "MSN": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 4727.06,
+   "separateKm": 29.91
+  },
+  "NAN": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 6374.23,
+   "separateKm": 16.39
+  },
+  "NBI": {
+   "directionProblemEdges": 24,
+   "directionProblemKm": 1.12,
+   "drivableKm": 9070.76,
+   "separateKm": 4.46
+  },
+  "NBP": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 4481.32,
+   "separateKm": 4.95
+  },
+  "NKI": {
+   "directionProblemEdges": 13,
+   "directionProblemKm": 3.33,
+   "drivableKm": 6729.59,
+   "separateKm": 13.65
+  },
+  "NMA": {
+   "directionProblemEdges": 29,
+   "directionProblemKm": 7.88,
+   "drivableKm": 35338.54,
+   "separateKm": 106.92
+  },
+  "NPM": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 8019.55,
+   "separateKm": 9.47
+  },
+  "NPT": {
+   "directionProblemEdges": 15,
+   "directionProblemKm": 2.06,
+   "drivableKm": 16031.92,
+   "separateKm": 11.91
+  },
+  "NSN": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 13546.15,
+   "separateKm": 33.92
+  },
+  "NST": {
+   "directionProblemEdges": 4,
+   "directionProblemKm": 0.31,
+   "drivableKm": 15714.13,
+   "separateKm": 18.33
+  },
+  "NWT": {
+   "directionProblemEdges": 6,
+   "directionProblemKm": 0.06,
+   "drivableKm": 4587.43,
+   "separateKm": 21.92
+  },
+  "NYK": {
+   "directionProblemEdges": 7,
+   "directionProblemKm": 0.61,
+   "drivableKm": 6604.05,
+   "separateKm": 2.82
+  },
+  "PBI": {
+   "directionProblemEdges": 2,
+   "directionProblemKm": 0.25,
+   "drivableKm": 8533.09,
+   "separateKm": 34.1
+  },
+  "PCT": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 8980.43,
+   "separateKm": 15.26
+  },
+  "PKN": {
+   "directionProblemEdges": 6,
+   "directionProblemKm": 0.18,
+   "drivableKm": 9063.18,
+   "separateKm": 21.76
+  },
+  "PKT": {
+   "directionProblemEdges": 29,
+   "directionProblemKm": 3.59,
+   "drivableKm": 3340.13,
+   "separateKm": 7.6
+  },
+  "PLG": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 5236.07,
+   "separateKm": 3.51
+  },
+  "PLK": {
+   "directionProblemEdges": 9,
+   "directionProblemKm": 0.23,
+   "drivableKm": 12558.95,
+   "separateKm": 17.54
+  },
+  "PNA": {
+   "directionProblemEdges": 2,
+   "directionProblemKm": 0.17,
+   "drivableKm": 3165.36,
+   "separateKm": 203.82
+  },
+  "PNB": {
+   "directionProblemEdges": 4,
+   "directionProblemKm": 0.48,
+   "drivableKm": 11655.68,
+   "separateKm": 27.88
+  },
+  "PRE": {
+   "directionProblemEdges": 27,
+   "directionProblemKm": 1.18,
+   "drivableKm": 5716.0,
+   "separateKm": 28.43
+  },
+  "PRI": {
+   "directionProblemEdges": 6,
+   "directionProblemKm": 0.17,
+   "drivableKm": 10042.19,
+   "separateKm": 5.39
+  },
+  "PTE": {
+   "directionProblemEdges": 23,
+   "directionProblemKm": 3.42,
+   "drivableKm": 13433.82,
+   "separateKm": 11.8
+  },
+  "PTN": {
+   "directionProblemEdges": 2,
+   "directionProblemKm": 0.02,
+   "drivableKm": 5586.4,
+   "separateKm": 5.23
+  },
+  "PYO": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 6309.69,
+   "separateKm": 30.87
+  },
+  "RBR": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 9729.12,
+   "separateKm": 19.48
+  },
+  "RET": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 14498.2,
+   "separateKm": 40.24
+  },
+  "RNG": {
+   "directionProblemEdges": 2,
+   "directionProblemKm": 0.96,
+   "drivableKm": 2052.74,
+   "separateKm": 63.91
+  },
+  "RYG": {
+   "directionProblemEdges": 27,
+   "directionProblemKm": 1.26,
+   "drivableKm": 11581.58,
+   "separateKm": 23.34
+  },
+  "SBR": {
+   "directionProblemEdges": 6,
+   "directionProblemKm": 0.36,
+   "drivableKm": 2222.16,
+   "separateKm": 4.06
+  },
+  "SKA": {
+   "directionProblemEdges": 32,
+   "directionProblemKm": 1.87,
+   "drivableKm": 13326.27,
+   "separateKm": 22.97
+  },
+  "SKM": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 1537.6,
+   "separateKm": 1.61
+  },
+  "SKN": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 6691.29,
+   "separateKm": 7.59
+  },
+  "SKW": {
+   "directionProblemEdges": 8,
+   "directionProblemKm": 0.89,
+   "drivableKm": 6922.26,
+   "separateKm": 20.62
+  },
+  "SNI": {
+   "directionProblemEdges": 1,
+   "directionProblemKm": 0.09,
+   "drivableKm": 14295.91,
+   "separateKm": 1667.43
+  },
+  "SNK": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 10221.38,
+   "separateKm": 11.94
+  },
+  "SPB": {
+   "directionProblemEdges": 5,
+   "directionProblemKm": 0.9,
+   "drivableKm": 11813.73,
+   "separateKm": 27.23
+  },
+  "SPK": {
+   "directionProblemEdges": 30,
+   "directionProblemKm": 1.6,
+   "drivableKm": 10299.46,
+   "separateKm": 20.15
+  },
+  "SRI": {
+   "directionProblemEdges": 45,
+   "directionProblemKm": 9.08,
+   "drivableKm": 7856.72,
+   "separateKm": 27.49
+  },
+  "SRN": {
+   "directionProblemEdges": 1,
+   "directionProblemKm": 0.02,
+   "drivableKm": 14814.74,
+   "separateKm": 29.33
+  },
+  "SSK": {
+   "directionProblemEdges": 21,
+   "directionProblemKm": 1.35,
+   "drivableKm": 12275.11,
+   "separateKm": 18.91
+  },
+  "STI": {
+   "directionProblemEdges": 2,
+   "directionProblemKm": 0.26,
+   "drivableKm": 7022.49,
+   "separateKm": 31.95
+  },
+  "STN": {
+   "directionProblemEdges": 1,
+   "directionProblemKm": 0.04,
+   "drivableKm": 2718.53,
+   "separateKm": 51.16
+  },
+  "TAK": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 7535.45,
+   "separateKm": 201.29
+  },
+  "TRG": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 7456.12,
+   "separateKm": 38.32
+  },
+  "TRT": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 2858.85,
+   "separateKm": 250.56
+  },
+  "UBN": {
+   "directionProblemEdges": 9,
+   "directionProblemKm": 0.32,
+   "drivableKm": 20467.02,
+   "separateKm": 41.95
+  },
+  "UDN": {
+   "directionProblemEdges": 9,
+   "directionProblemKm": 0.77,
+   "drivableKm": 14051.27,
+   "separateKm": 43.14
+  },
+  "UTI": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 4076.49,
+   "separateKm": 42.54
+  },
+  "UTT": {
+   "directionProblemEdges": 1,
+   "directionProblemKm": 0.06,
+   "drivableKm": 5768.37,
+   "separateKm": 14.97
+  },
+  "YLA": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 3903.07,
+   "separateKm": 10.38
+  },
+  "YST": {
+   "directionProblemEdges": 0,
+   "directionProblemKm": 0.0,
+   "drivableKm": 5807.0,
+   "separateKm": 6.25
+  }
+ },
+ "classMapVersion": "proposed-2026-12-25",
+ "contraction": {
+  "edgesAfter": 4943421,
+  "edgesBefore": 5445587,
+  "kmAfter": 769167.73,
+  "kmBefore": 769167.73,
+  "relativeDifference": 0.0
+ },
+ "directionProblems": {
+  "edges": 1405,
+  "km": 161.91,
+  "note": "edges that can be entered but not left, or left but not entered, when one-way tags are followed",
+  "shareOfDrivableKm": 0.00021
+ },
+ "graph": {
+  "drivableKm": 769167.73,
+  "edges": 5862537,
+  "km": 997999.18,
+  "nodes": 4927760,
+  "samplePoints": 68592830
+ },
+ "input": {
+  "bytes": 332035502,
+  "file": "thailand-261224.osm.pbf",
+  "generator": "osmium/1.16.0",
+  "osmReplicationTimestamp": "2026-12-24T21:21:14Z",
+  "sha256": "b35330c2ef9438ebd4f2cae90680e1a3f560be61a5a8bf0de9f2a32817d580ed"
+ },
+ "schema": "roadaccessibility-graph-qa/1",
+ "separateParts": {
+  "kmElsewhere": 7352.73,
+  "kmInLargest": 761815.01,
+  "kmInPartsUnder1km": 1220.37,
+  "largestOthersKm": [
+   1422.02,
+   247.15,
+   206.91,
+   178.93,
+   175.33,
+   141.58,
+   75.7,
+   74.11,
+   72.07,
+   69.85
+  ],
+  "note": "islands without a road bridge are separate parts and are not errors",
+  "parts": 10797,
+  "partsUnder1km": 10168
+ },
+ "wayEnds": {
+  "nodesWithOneEdge": 1473179
+ }
+}

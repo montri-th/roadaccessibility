@@ -1,0 +1,755 @@
+{
+ "schema": "roadaccessibility-eye-check/1",
+ "release": "0.1.0",
+ "checkedOn": "2026-12-25",
+ "checkedBy": "Claude, from satellite images; not a person",
+ "points": 40,
+ "matches": {
+  "yes": 37,
+  "no": 2,
+  "unclear": 1
+ },
+ "firstLookMatches": 27,
+ "sample": "real branch points of three sibling demos (convenience stores, car service, banks), drawn with seed 20261225: F2 8, F3 8, F4 8, F5 8, F6 6, F7 2",
+ "how": "First look without the answers, 440 m wide images. The 13 points that differed, and 3 more, were looked at again closer with the answers known, so the second look is not blind.",
+ "question": "is the kind of road that crosses the cell the one the data gives (main, collector, through street, dead end, service only)",
+ "results": [
+  {
+   "n": 1,
+   "lat": 13.78899,
+   "lon": 100.69493,
+   "h3_10": "8a64a485626ffff",
+   "province": "BKK",
+   "group": "convenience_standalone",
+   "type": "F2",
+   "types_in_cell": [
+    "F2",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": true,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 2,
+   "lat": 13.70995,
+   "lon": 100.52688,
+   "h3_10": "8a64a4b33707fff",
+   "province": "BKK",
+   "group": "convenience_standalone",
+   "type": "F4",
+   "types_in_cell": [
+    "F4",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 3,
+   "lat": 18.36935,
+   "lon": 98.76881,
+   "h3_10": "8a64804940e7fff",
+   "province": "LPN",
+   "group": "convenience_standalone",
+   "type": "F3",
+   "types_in_cell": [
+    "F3",
+    "F5",
+    "F6"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": true,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 4,
+   "lat": 15.71824,
+   "lon": 100.03927,
+   "h3_10": "8a64a2b16c07fff",
+   "province": "NSN",
+   "group": "cj_more",
+   "type": "F5",
+   "types_in_cell": [
+    "F5"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 5,
+   "lat": 15.557126,
+   "lon": 100.070199,
+   "h3_10": "8a64a048315ffff",
+   "province": "NSN",
+   "group": "bank_branch",
+   "type": "F2",
+   "types_in_cell": [
+    "F2",
+    "F5",
+    "F6"
+   ],
+   "matches": "yes",
+   "firstLookMatches": false,
+   "directionSeen": false,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 6,
+   "lat": 13.57416,
+   "lon": 100.79235,
+   "h3_10": "8a64a4962adffff",
+   "province": "SPK",
+   "group": "convenience_standalone",
+   "type": "F5",
+   "types_in_cell": [
+    "F5",
+    "F6"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 7,
+   "lat": 13.929645,
+   "lon": 100.530745,
+   "h3_10": "8a64a4b9e497fff",
+   "province": "NBI",
+   "group": "quick_car_service",
+   "type": "F4",
+   "types_in_cell": [
+    "F4",
+    "F5",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": false,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": 28,
+   "note": null
+  },
+  {
+   "n": 8,
+   "lat": 16.709414,
+   "lon": 98.549596,
+   "h3_10": "8a6485c110affff",
+   "province": "TAK",
+   "group": "bank_branch",
+   "type": "F2",
+   "types_in_cell": [
+    "F2"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": true,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 9,
+   "lat": 13.69544,
+   "lon": 99.84916,
+   "h3_10": "8a64a5d40217fff",
+   "province": "RBR",
+   "group": "convenience_standalone",
+   "type": "F4",
+   "types_in_cell": [
+    "F4",
+    "F5",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 10,
+   "lat": 12.62532,
+   "lon": 101.433478,
+   "h3_10": "8a658841294ffff",
+   "province": "RYG",
+   "group": "bank_branch",
+   "type": "F3",
+   "types_in_cell": [
+    "F3",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": false,
+   "directionSeen": true,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 11,
+   "lat": 17.27741,
+   "lon": 102.87458,
+   "h3_10": "8a64b686409ffff",
+   "province": "UDN",
+   "group": "bank_branch",
+   "type": "F5",
+   "types_in_cell": [
+    "F5"
+   ],
+   "matches": "yes",
+   "firstLookMatches": false,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": 60,
+   "note": null
+  },
+  {
+   "n": 12,
+   "lat": 16.4253,
+   "lon": 102.851,
+   "h3_10": "8a64b4d6e367fff",
+   "province": "KKN",
+   "group": "convenience_standalone",
+   "type": "F4",
+   "types_in_cell": [
+    "F4",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 13,
+   "lat": 17.30557,
+   "lon": 103.62322,
+   "h3_10": "8a41697a1147fff",
+   "province": "SNK",
+   "group": "village_shop",
+   "type": "F4",
+   "types_in_cell": [
+    "F4",
+    "F5"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 14,
+   "lat": 20.26759,
+   "lon": 99.8598,
+   "h3_10": "8a6490319aeffff",
+   "province": "CRI",
+   "group": "convenience_in_fuel_station",
+   "type": "F6",
+   "types_in_cell": [
+    "F6",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": false,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": 30,
+   "note": null
+  },
+  {
+   "n": 15,
+   "lat": 15.63345,
+   "lon": 100.30492,
+   "h3_10": "8a64a2950c17fff",
+   "province": "NSN",
+   "group": "village_shop",
+   "type": "F3",
+   "types_in_cell": [
+    "F3",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": true,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 16,
+   "lat": 18.282094,
+   "lon": 99.501156,
+   "h3_10": "8a64860d3c17fff",
+   "province": "LPG",
+   "group": "bank_branch",
+   "type": "F2",
+   "types_in_cell": [
+    "F2",
+    "F6"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": true,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 17,
+   "lat": 6.667378,
+   "lon": 100.322133,
+   "h3_10": "8a65183252effff",
+   "province": "SKA",
+   "group": "bank_branch",
+   "type": "F3",
+   "types_in_cell": [
+    "F3",
+    "F4",
+    "F5"
+   ],
+   "matches": "yes",
+   "firstLookMatches": false,
+   "directionSeen": true,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 18,
+   "lat": 14.1717,
+   "lon": 100.3014,
+   "h3_10": "8a64a4313677fff",
+   "province": "AYA",
+   "group": "cj_more",
+   "type": "F7",
+   "types_in_cell": [
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": false,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": 17,
+   "note": null
+  },
+  {
+   "n": 19,
+   "lat": 16.654845,
+   "lon": 102.374442,
+   "h3_10": "8a64b4072107fff",
+   "province": "KKN",
+   "group": "bank_branch",
+   "type": "F3",
+   "types_in_cell": [
+    "F3",
+    "F5",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": true,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 20,
+   "lat": 8.04096,
+   "lon": 98.81764,
+   "h3_10": "8a6435b0e527fff",
+   "province": "KBI",
+   "group": "convenience_standalone",
+   "type": "F6",
+   "types_in_cell": [
+    "F6",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 21,
+   "lat": 8.06756,
+   "lon": 98.58461,
+   "h3_10": "8a6435a63527fff",
+   "province": "PNA",
+   "group": "convenience_standalone",
+   "type": "F4",
+   "types_in_cell": [
+    "F4",
+    "F5"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 22,
+   "lat": 16.85121,
+   "lon": 101.93467,
+   "h3_10": "8a64b42f3aaffff",
+   "province": "LEI",
+   "group": "convenience_in_fuel_station",
+   "type": "F6",
+   "types_in_cell": [
+    "F6",
+    "F7"
+   ],
+   "matches": "no",
+   "firstLookMatches": false,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": 69,
+   "note": "ลานปั๊มน้ำมัน แหล่งบันทึกทางในปั๊มเป็นซอยตัน"
+  },
+  {
+   "n": 23,
+   "lat": 16.54596,
+   "lon": 104.7149,
+   "h3_10": "8a416d4a96e7fff",
+   "province": "MDH",
+   "group": "convenience_standalone",
+   "type": "F2",
+   "types_in_cell": [
+    "F2",
+    "F5"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": true,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 24,
+   "lat": 13.683917,
+   "lon": 100.665817,
+   "h3_10": "8a64a48639a7fff",
+   "province": "BKK",
+   "group": "quick_car_service",
+   "type": "F6",
+   "types_in_cell": [
+    "F6",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": 36,
+   "note": null
+  },
+  {
+   "n": 25,
+   "lat": 13.620896,
+   "lon": 99.593345,
+   "h3_10": "8a64a58f2b17fff",
+   "province": "RBR",
+   "group": "bank_branch",
+   "type": "F5",
+   "types_in_cell": [
+    "F5"
+   ],
+   "matches": "no",
+   "firstLookMatches": false,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": "ถนนสายหลักกลางเมืองจอมบึงมีเกาะกลาง แหล่งบันทึกเป็นซอย"
+  },
+  {
+   "n": 26,
+   "lat": 13.92715,
+   "lon": 100.35419,
+   "h3_10": "8a64a4aa959ffff",
+   "province": "NBI",
+   "group": "convenience_standalone",
+   "type": "F5",
+   "types_in_cell": [
+    "F5",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 27,
+   "lat": 17.24247,
+   "lon": 101.87279,
+   "h3_10": "8a64b08a3317fff",
+   "province": "LEI",
+   "group": "convenience_standalone",
+   "type": "F4",
+   "types_in_cell": [
+    "F4",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 28,
+   "lat": 13.74564,
+   "lon": 100.54181,
+   "h3_10": "8a64a4b168dffff",
+   "province": "BKK",
+   "group": "convenience_standalone",
+   "type": "F7",
+   "types_in_cell": [
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 29,
+   "lat": 13.82158,
+   "lon": 100.51477,
+   "h3_10": "8a64a4b85b57fff",
+   "province": "BKK",
+   "group": "convenience_standalone",
+   "type": "F6",
+   "types_in_cell": [
+    "F6",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 30,
+   "lat": 16.83034,
+   "lon": 100.36217,
+   "h3_10": "8a64b1b16bb7fff",
+   "province": "PLK",
+   "group": "convenience_in_fuel_station",
+   "type": "F2",
+   "types_in_cell": [
+    "F2",
+    "F6",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": true,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 31,
+   "lat": 14.73048,
+   "lon": 99.47597,
+   "h3_10": "8a64a0a1b89ffff",
+   "province": "SPB",
+   "group": "village_shop",
+   "type": "F3",
+   "types_in_cell": [
+    "F3",
+    "F6"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": true,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 32,
+   "lat": 13.778884,
+   "lon": 100.506749,
+   "h3_10": "8a64a4bacbb7fff",
+   "province": "BKK",
+   "group": "bank_branch",
+   "type": "F5",
+   "types_in_cell": [
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": false,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": 6,
+   "note": null
+  },
+  {
+   "n": 33,
+   "lat": 7.90113,
+   "lon": 98.31056,
+   "h3_10": "8a64266ceb0ffff",
+   "province": "PKT",
+   "group": "convenience_standalone",
+   "type": "F4",
+   "types_in_cell": [
+    "F4",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 34,
+   "lat": 13.72336,
+   "lon": 101.206119,
+   "h3_10": "8a658a60d597fff",
+   "province": "CCO",
+   "group": "bank_branch",
+   "type": "F2",
+   "types_in_cell": [
+    "F2",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": false,
+   "directionSeen": false,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 35,
+   "lat": 13.659,
+   "lon": 100.69262,
+   "h3_10": "8a64a4864017fff",
+   "province": "BKK",
+   "group": "convenience_standalone",
+   "type": "F3",
+   "types_in_cell": [
+    "F1",
+    "F3",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": false,
+   "directionSeen": false,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 36,
+   "lat": 14.0067,
+   "lon": 100.61339,
+   "h3_10": "8a64a41710dffff",
+   "province": "PTE",
+   "group": "convenience_standalone",
+   "type": "F5",
+   "types_in_cell": [
+    "F5",
+    "F6"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 37,
+   "lat": 8.39978,
+   "lon": 98.74203,
+   "h3_10": "8a643533481ffff",
+   "province": "KBI",
+   "group": "convenience_standalone",
+   "type": "F2",
+   "types_in_cell": [
+    "F2",
+    "F5",
+    "F6"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": true,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 38,
+   "lat": 13.75222,
+   "lon": 100.6194,
+   "h3_10": "8a64a48432e7fff",
+   "province": "BKK",
+   "group": "convenience_standalone",
+   "type": "F3",
+   "types_in_cell": [
+    "F3",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": true,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 39,
+   "lat": 13.66534,
+   "lon": 100.48001,
+   "h3_10": "8a64a4b058b7fff",
+   "province": "BKK",
+   "group": "convenience_standalone",
+   "type": "F5",
+   "types_in_cell": [
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "matches": "yes",
+   "firstLookMatches": true,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": null
+  },
+  {
+   "n": 40,
+   "lat": 18.798602,
+   "lon": 99.02247,
+   "h3_10": "8a6482c6ed47fff",
+   "province": "CMI",
+   "group": "bank_branch",
+   "type": "F6",
+   "types_in_cell": [
+    "F6",
+    "F7"
+   ],
+   "matches": "unclear",
+   "firstLookMatches": false,
+   "directionSeen": null,
+   "mainRoadOutsideCellM": null,
+   "note": "ทางข้างอาคารร้านวัสดุ บอกไม่ได้ว่าเป็นถนนสาธารณะหรือทางของโครงการ"
+  }
+ ]
+}

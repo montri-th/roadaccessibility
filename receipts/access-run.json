@@ -1,0 +1,10 @@
+{
+ "schema": "roadaccessibility-access-run/1",
+ "release": "0.2.0",
+ "run": "52732816712",
+ "commit": "46ca5ac224b610a226360441715c80679685e351",
+ "passes": 2,
+ "samePassBytes": true,
+ "roadRelease": "0.1.0",
+ "roadReleaseFilesUnchanged": 83
+}

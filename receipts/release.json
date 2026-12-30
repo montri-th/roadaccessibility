@@ -1,0 +1,34 @@
+{
+ "borderCells8": 2097,
+ "bytes": 48764053,
+ "contentSha256": "4551f205dc8eba6ae65203e386a96559a0117cd0db9462ce87ef6b423c3dc964",
+ "files": 83,
+ "indexSha256": "b01df7f7194d698e4ad1994fd000fff19201bf3a349f4358c477aea83974a2cc",
+ "input": {
+  "bytes": 332035502,
+  "file": "thailand-261224.osm.pbf",
+  "generator": "osmium/1.16.0",
+  "osmReplicationTimestamp": "2026-12-24T21:21:14Z",
+  "sha256": "b35330c2ef9438ebd4f2cae90680e1a3f560be61a5a8bf0de9f2a32817d580ed"
+ },
+ "largest": "areas/units.json",
+ "largestBytes": 3075255,
+ "outsideCountry": {
+  "cells10": 35431,
+  "cells9": 12907
+ },
+ "packed": {
+  "cells10": 6363658,
+  "cells9": 1834773
+ },
+ "reachStatus9": {
+  "few_targets": 66,
+  "measured": 1352473,
+  "no_start": 477922,
+  "not_connected": 4312,
+  "not_yet": 0
+ },
+ "release": "0.1.0",
+ "schema": "roadaccessibility-release/1",
+ "zlib": "1.3"
+}

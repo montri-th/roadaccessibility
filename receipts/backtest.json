@@ -1,0 +1,615 @@
+{
+ "asOf": "2026-12-24T21:21:14Z",
+ "boundary": "whole country, branches whose level-10 cell holds a road",
+ "branchDates": {
+  "bank": "2026-10-22",
+  "carservice": "2026-11-08",
+  "grocery": "2026-10-22"
+ },
+ "comparison": "road cells of level 10 inside the same level-7 cell as the branch",
+ "groups": {
+  "bank_branch": {
+   "branches": 5794,
+   "depthFromMainM": {
+    "p25": 0,
+    "p50": 0,
+    "p75": 40,
+    "p90": 317
+   },
+   "fabric": {
+    "FT1": {
+     "branches": 0.008,
+     "ratio": 0.31,
+     "roadsNearby": 0.0254
+    },
+    "FT2": {
+     "branches": 0.0566,
+     "ratio": 0.68,
+     "roadsNearby": 0.0832
+    },
+    "FT3": {
+     "branches": 0.8788,
+     "ratio": 1.45,
+     "roadsNearby": 0.606
+    },
+    "FT4": {
+     "branches": 0.0326,
+     "ratio": 0.29,
+     "roadsNearby": 0.1122
+    },
+    "FT5": {
+     "branches": 0.0147,
+     "ratio": 0.77,
+     "roadsNearby": 0.0192
+    },
+    "FT6": {
+     "branches": 0.0068,
+     "ratio": 0.09,
+     "roadsNearby": 0.078
+    },
+    "FT7": {
+     "branches": 0.001,
+     "ratio": 0.04,
+     "roadsNearby": 0.0258
+    },
+    "FT8": {
+     "branches": 0.0016,
+     "ratio": 0.03,
+     "roadsNearby": 0.05
+    }
+   },
+   "frontage": {
+    "F1": {
+     "branches": 0.0,
+     "ratio": null,
+     "roadsNearby": 0.0012
+    },
+    "F2": {
+     "branches": 0.4731,
+     "ratio": 3.96,
+     "roadsNearby": 0.1195
+    },
+    "F3": {
+     "branches": 0.2329,
+     "ratio": 3.39,
+     "roadsNearby": 0.0687
+    },
+    "F4": {
+     "branches": 0.1248,
+     "ratio": 1.2,
+     "roadsNearby": 0.1044
+    },
+    "F5": {
+     "branches": 0.1145,
+     "ratio": 0.28,
+     "roadsNearby": 0.4099
+    },
+    "F6": {
+     "branches": 0.0173,
+     "ratio": 0.1,
+     "roadsNearby": 0.1689
+    },
+    "F7": {
+     "branches": 0.0374,
+     "ratio": 0.29,
+     "roadsNearby": 0.1275
+    }
+   },
+   "label": "สาขาธนาคารนอกศูนย์การค้า",
+   "mainRoad": {
+    "branches": 0.706,
+    "inOrNextCell": 0.8504,
+    "ratio": 3.75,
+    "roadsNearby": 0.1881
+   },
+   "onRoadCell": 5728,
+   "singleEntrance": {
+    "branches": 0.0218,
+    "roadsNearby": 0.2127
+   }
+  },
+  "cj_more": {
+   "branches": 2144,
+   "depthFromMainM": {
+    "p25": 0,
+    "p50": 112,
+    "p75": 851,
+    "p90": 2072
+   },
+   "fabric": {
+    "FT1": {
+     "branches": 0.0028,
+     "ratio": 0.1,
+     "roadsNearby": 0.0287
+    },
+    "FT2": {
+     "branches": 0.0963,
+     "ratio": 0.98,
+     "roadsNearby": 0.0986
+    },
+    "FT3": {
+     "branches": 0.6,
+     "ratio": 1.48,
+     "roadsNearby": 0.4044
+    },
+    "FT4": {
+     "branches": 0.2065,
+     "ratio": 1.07,
+     "roadsNearby": 0.1932
+    },
+    "FT5": {
+     "branches": 0.0304,
+     "ratio": 1.26,
+     "roadsNearby": 0.0241
+    },
+    "FT6": {
+     "branches": 0.0416,
+     "ratio": 0.34,
+     "roadsNearby": 0.1216
+    },
+    "FT7": {
+     "branches": 0.0206,
+     "ratio": 0.34,
+     "roadsNearby": 0.0606
+    },
+    "FT8": {
+     "branches": 0.0019,
+     "ratio": 0.03,
+     "roadsNearby": 0.069
+    }
+   },
+   "frontage": {
+    "F1": {
+     "branches": 0.0,
+     "ratio": null,
+     "roadsNearby": 0.0011
+    },
+    "F2": {
+     "branches": 0.1973,
+     "ratio": 2.67,
+     "roadsNearby": 0.0739
+    },
+    "F3": {
+     "branches": 0.2381,
+     "ratio": 4.47,
+     "roadsNearby": 0.0532
+    },
+    "F4": {
+     "branches": 0.3114,
+     "ratio": 3.35,
+     "roadsNearby": 0.0931
+    },
+    "F5": {
+     "branches": 0.2276,
+     "ratio": 0.55,
+     "roadsNearby": 0.4167
+    },
+    "F6": {
+     "branches": 0.0156,
+     "ratio": 0.07,
+     "roadsNearby": 0.2153
+    },
+    "F7": {
+     "branches": 0.0099,
+     "ratio": 0.07,
+     "roadsNearby": 0.1466
+    }
+   },
+   "label": "CJ MORE",
+   "mainRoad": {
+    "branches": 0.4354,
+    "inOrNextCell": 0.5401,
+    "ratio": 3.42,
+    "roadsNearby": 0.1272
+   },
+   "onRoadCell": 2113,
+   "singleEntrance": {
+    "branches": 0.0199,
+    "roadsNearby": 0.2758
+   }
+  },
+  "convenience_in_fuel_station": {
+   "branches": 2254,
+   "depthFromMainM": {
+    "p25": 0,
+    "p50": 0,
+    "p75": 0,
+    "p90": 46
+   },
+   "fabric": {
+    "FT1": {
+     "branches": 0.0981,
+     "ratio": 1.34,
+     "roadsNearby": 0.0733
+    },
+    "FT2": {
+     "branches": 0.0941,
+     "ratio": 1.26,
+     "roadsNearby": 0.0748
+    },
+    "FT3": {
+     "branches": 0.7616,
+     "ratio": 1.57,
+     "roadsNearby": 0.4867
+    },
+    "FT4": {
+     "branches": 0.0349,
+     "ratio": 0.33,
+     "roadsNearby": 0.1054
+    },
+    "FT5": {
+     "branches": 0.0049,
+     "ratio": 0.27,
+     "roadsNearby": 0.0181
+    },
+    "FT6": {
+     "branches": 0.0031,
+     "ratio": 0.03,
+     "roadsNearby": 0.1102
+    },
+    "FT7": {
+     "branches": 0.0009,
+     "ratio": 0.02,
+     "roadsNearby": 0.0363
+    },
+    "FT8": {
+     "branches": 0.0022,
+     "ratio": 0.02,
+     "roadsNearby": 0.0952
+    }
+   },
+   "frontage": {
+    "F1": {
+     "branches": 0.0,
+     "ratio": null,
+     "roadsNearby": 0.0012
+    },
+    "F2": {
+     "branches": 0.5878,
+     "ratio": 5.07,
+     "roadsNearby": 0.116
+    },
+    "F3": {
+     "branches": 0.2116,
+     "ratio": 3.55,
+     "roadsNearby": 0.0596
+    },
+    "F4": {
+     "branches": 0.0529,
+     "ratio": 0.74,
+     "roadsNearby": 0.0714
+    },
+    "F5": {
+     "branches": 0.0474,
+     "ratio": 0.12,
+     "roadsNearby": 0.3925
+    },
+    "F6": {
+     "branches": 0.0196,
+     "ratio": 0.11,
+     "roadsNearby": 0.1776
+    },
+    "F7": {
+     "branches": 0.0807,
+     "ratio": 0.44,
+     "roadsNearby": 0.1816
+    }
+   },
+   "label": "7-Eleven ในสถานีบริการน้ำมัน",
+   "mainRoad": {
+    "branches": 0.7994,
+    "inOrNextCell": 0.9379,
+    "ratio": 4.55,
+    "roadsNearby": 0.1756
+   },
+   "onRoadCell": 2193,
+   "singleEntrance": {
+    "branches": 0.0255,
+    "roadsNearby": 0.2352
+   }
+  },
+  "convenience_standalone": {
+   "branches": 13398,
+   "depthFromMainM": {
+    "p25": 0,
+    "p50": 0,
+    "p75": 465,
+    "p90": 1378
+   },
+   "fabric": {
+    "FT1": {
+     "branches": 0.0062,
+     "ratio": 0.28,
+     "roadsNearby": 0.0224
+    },
+    "FT2": {
+     "branches": 0.1275,
+     "ratio": 0.96,
+     "roadsNearby": 0.1324
+    },
+    "FT3": {
+     "branches": 0.6621,
+     "ratio": 1.4,
+     "roadsNearby": 0.4744
+    },
+    "FT4": {
+     "branches": 0.1404,
+     "ratio": 0.86,
+     "roadsNearby": 0.1631
+    },
+    "FT5": {
+     "branches": 0.0165,
+     "ratio": 1.01,
+     "roadsNearby": 0.0163
+    },
+    "FT6": {
+     "branches": 0.03,
+     "ratio": 0.32,
+     "roadsNearby": 0.0942
+    },
+    "FT7": {
+     "branches": 0.0139,
+     "ratio": 0.28,
+     "roadsNearby": 0.0491
+    },
+    "FT8": {
+     "branches": 0.0034,
+     "ratio": 0.07,
+     "roadsNearby": 0.0481
+    }
+   },
+   "frontage": {
+    "F1": {
+     "branches": 0.0,
+     "ratio": null,
+     "roadsNearby": 0.0012
+    },
+    "F2": {
+     "branches": 0.3232,
+     "ratio": 3.18,
+     "roadsNearby": 0.1015
+    },
+    "F3": {
+     "branches": 0.1939,
+     "ratio": 3.68,
+     "roadsNearby": 0.0527
+    },
+    "F4": {
+     "branches": 0.2352,
+     "ratio": 2.46,
+     "roadsNearby": 0.0958
+    },
+    "F5": {
+     "branches": 0.2118,
+     "ratio": 0.54,
+     "roadsNearby": 0.3935
+    },
+    "F6": {
+     "branches": 0.0213,
+     "ratio": 0.1,
+     "roadsNearby": 0.2188
+    },
+    "F7": {
+     "branches": 0.0146,
+     "ratio": 0.11,
+     "roadsNearby": 0.1364
+    }
+   },
+   "label": "7-Eleven ที่ไม่ได้ระบุว่าอยู่ในอาคารหรือสถานี",
+   "mainRoad": {
+    "branches": 0.5171,
+    "inOrNextCell": 0.6414,
+    "ratio": 3.35,
+    "roadsNearby": 0.1542
+   },
+   "onRoadCell": 13320,
+   "singleEntrance": {
+    "branches": 0.0255,
+    "roadsNearby": 0.2746
+   }
+  },
+  "quick_car_service": {
+   "branches": 723,
+   "depthFromMainM": {
+    "p25": 0,
+    "p50": 0,
+    "p75": 0,
+    "p90": 84
+   },
+   "fabric": {
+    "FT1": {
+     "branches": 0.0097,
+     "ratio": 1.29,
+     "roadsNearby": 0.0075
+    },
+    "FT2": {
+     "branches": 0.1595,
+     "ratio": 1.11,
+     "roadsNearby": 0.1432
+    },
+    "FT3": {
+     "branches": 0.81,
+     "ratio": 1.46,
+     "roadsNearby": 0.555
+    },
+    "FT4": {
+     "branches": 0.0194,
+     "ratio": 0.15,
+     "roadsNearby": 0.1268
+    },
+    "FT5": {
+     "branches": 0.0,
+     "ratio": 0.0,
+     "roadsNearby": 0.0116
+    },
+    "FT6": {
+     "branches": 0.0014,
+     "ratio": 0.02,
+     "roadsNearby": 0.0917
+    },
+    "FT7": {
+     "branches": 0.0,
+     "ratio": 0.0,
+     "roadsNearby": 0.0478
+    },
+    "FT8": {
+     "branches": 0.0,
+     "ratio": 0.0,
+     "roadsNearby": 0.0164
+    }
+   },
+   "frontage": {
+    "F1": {
+     "branches": 0.0,
+     "ratio": null,
+     "roadsNearby": 0.0012
+    },
+    "F2": {
+     "branches": 0.6923,
+     "ratio": 5.22,
+     "roadsNearby": 0.1326
+    },
+    "F3": {
+     "branches": 0.0895,
+     "ratio": 2.79,
+     "roadsNearby": 0.0321
+    },
+    "F4": {
+     "branches": 0.0406,
+     "ratio": 0.51,
+     "roadsNearby": 0.08
+    },
+    "F5": {
+     "branches": 0.0853,
+     "ratio": 0.21,
+     "roadsNearby": 0.409
+    },
+    "F6": {
+     "branches": 0.0406,
+     "ratio": 0.17,
+     "roadsNearby": 0.2322
+    },
+    "F7": {
+     "branches": 0.0517,
+     "ratio": 0.46,
+     "roadsNearby": 0.113
+    }
+   },
+   "label": "B-Quik, COCKPIT, TYREPLUS และ AUTOBACS นอกศูนย์การค้า",
+   "mainRoad": {
+    "branches": 0.7818,
+    "inOrNextCell": 0.9405,
+    "ratio": 4.75,
+    "roadsNearby": 0.1647
+   },
+   "onRoadCell": 715,
+   "singleEntrance": {
+    "branches": 0.0531,
+    "roadsNearby": 0.2804
+   }
+  },
+  "village_shop": {
+   "branches": 3604,
+   "depthFromMainM": {
+    "p25": 0,
+    "p50": 1290,
+    "p75": 4654,
+    "p90": 8490
+   },
+   "fabric": {
+    "FT1": {
+     "branches": 0.0142,
+     "ratio": 0.22,
+     "roadsNearby": 0.0633
+    },
+    "FT2": {
+     "branches": 0.0147,
+     "ratio": 0.99,
+     "roadsNearby": 0.0149
+    },
+    "FT3": {
+     "branches": 0.3915,
+     "ratio": 1.57,
+     "roadsNearby": 0.2495
+    },
+    "FT4": {
+     "branches": 0.1941,
+     "ratio": 1.23,
+     "roadsNearby": 0.1581
+    },
+    "FT5": {
+     "branches": 0.2419,
+     "ratio": 2.41,
+     "roadsNearby": 0.1006
+    },
+    "FT6": {
+     "branches": 0.1065,
+     "ratio": 0.72,
+     "roadsNearby": 0.1485
+    },
+    "FT7": {
+     "branches": 0.0097,
+     "ratio": 0.55,
+     "roadsNearby": 0.0178
+    },
+    "FT8": {
+     "branches": 0.0273,
+     "ratio": 0.11,
+     "roadsNearby": 0.2472
+    }
+   },
+   "frontage": {
+    "F1": {
+     "branches": 0.0,
+     "ratio": null,
+     "roadsNearby": 0.0004
+    },
+    "F2": {
+     "branches": 0.0759,
+     "ratio": 2.34,
+     "roadsNearby": 0.0324
+    },
+    "F3": {
+     "branches": 0.1945,
+     "ratio": 3.03,
+     "roadsNearby": 0.0642
+    },
+    "F4": {
+     "branches": 0.3132,
+     "ratio": 2.68,
+     "roadsNearby": 0.1169
+    },
+    "F5": {
+     "branches": 0.3961,
+     "ratio": 0.96,
+     "roadsNearby": 0.4122
+    },
+    "F6": {
+     "branches": 0.0146,
+     "ratio": 0.11,
+     "roadsNearby": 0.1281
+    },
+    "F7": {
+     "branches": 0.0056,
+     "ratio": 0.02,
+     "roadsNearby": 0.2459
+    }
+   },
+   "label": "ถูกดี มีมาตรฐาน",
+   "mainRoad": {
+    "branches": 0.2705,
+    "inOrNextCell": 0.333,
+    "ratio": 2.8,
+    "roadsNearby": 0.0967
+   },
+   "onRoadCell": 3557,
+   "singleEntrance": {
+    "branches": 0.016,
+    "roadsNearby": 0.1609
+   }
+  }
+ },
+ "limits": "branch points come from store locators and maps, some are only as exact as a 10 m grid; the comparison shows where brands stand, not that a kind of road makes a shop sell more",
+ "release": "0.1.0",
+ "schema": "roadaccessibility-backtest/1"
+}

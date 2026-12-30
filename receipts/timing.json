@@ -1,0 +1,114 @@
+{
+ "directedSearch5km": {
+  "BKK": {
+   "cellsWithStartPoint": 11967,
+   "kind": "dense",
+   "nativeCellsPerSecond": 4377.4,
+   "scipyCellsPerSecond": 296.0
+  },
+  "KKN": {
+   "cellsWithStartPoint": 27946,
+   "kind": "middle",
+   "nativeCellsPerSecond": 11406.1,
+   "scipyCellsPerSecond": 354.5
+  },
+  "MSN": {
+   "cellsWithStartPoint": 12128,
+   "kind": "sparse",
+   "nativeCellsPerSecond": 14653.1,
+   "scipyCellsPerSecond": 357.0
+  }
+ },
+ "graph": {
+  "arcs": 11985470,
+  "nodes": 5431647
+ },
+ "machine": {
+  "cpus": 4
+ },
+ "nationalSteps": {
+  "accesspack": {
+   "peakGB": 1.77,
+   "seconds": 83.44
+  },
+  "backtest": {
+   "peakGB": 0.8,
+   "seconds": 1.49
+  },
+  "calibrate": {
+   "peakGB": 1.2,
+   "seconds": 6.93
+  },
+  "catchment": {
+   "peakGB": 11.13,
+   "seconds": 253.22
+  },
+  "cities": {
+   "peakGB": 0.86,
+   "seconds": 1.29
+  },
+  "context": {
+   "peakGB": 1.68,
+   "seconds": 50.51
+  },
+  "extract": {
+   "peakGB": 4.01,
+   "seconds": 67.54
+  },
+  "fabric": {
+   "peakGB": 5.88,
+   "seconds": 37.51
+  },
+  "firstlook": {
+   "peakGB": 0.88,
+   "seconds": 2.18
+  },
+  "frontage": {
+   "peakGB": 9.99,
+   "seconds": 33.85
+  },
+  "graph": {
+   "peakGB": 6.83,
+   "seconds": 57.24
+  },
+  "index": {
+   "peakGB": 1.73,
+   "seconds": 7.75
+  },
+  "land": {
+   "peakGB": 0.68,
+   "seconds": 34.27
+  },
+  "pack": {
+   "peakGB": 1.3,
+   "seconds": 50.5
+  },
+  "people": {
+   "peakGB": 0.96,
+   "seconds": 5.61
+  },
+  "probes": {
+   "peakGB": 0.6,
+   "seconds": 3.54
+  },
+  "reach": {
+   "peakGB": 10.82,
+   "seconds": 168.04
+  },
+  "streets": {
+   "peakGB": 8.15,
+   "seconds": 39.72
+  },
+  "totals": {
+   "peakGB": 7.02,
+   "seconds": 31.32
+  },
+  "yolkpack": {
+   "peakGB": 1.22,
+   "seconds": 75.54
+  }
+ },
+ "note": "native uses all CPUs of the machine; SciPy runs on one CPU over the national graph and returns one row of the whole graph per place",
+ "placesLevel9": 1365916,
+ "schema": "roadaccessibility-timing/1"
+}
