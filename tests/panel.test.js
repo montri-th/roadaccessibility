@@ -51,6 +51,11 @@ test('an area leads with the pattern of its streets, what that makes of passing 
   assert.match(plain(panel('KBI')), /เมืองและชุมชนของกระบี่ไม่มีแบบไหนเกินครึ่ง มากที่สุดคือทะลุบ้าง ตันบ้าง 40% และตาราง 30%.*“ทะลุบ้าง ตันบ้าง” ที่อื่น: ทั้งประเทศ 22%/, 'a province speaks of its towns, and is held against the towns of the country');
 });
 
+test('an area shows examples only of the patterns it says it has', () => {
+  const examples = ['grid', 'deadends'].map(code => ({code, cell: '89658cc2d6bffff', at: 'KBI/D/8101', note: 'x'})), text = plain(panel('KBI/D/8101', {examples}));
+  assert.match(text, /ซอยตัน ไม่มี/); assert.match(text, /ไปดูของจริงในพื้นที่นี้ .*ตาราง · x/); assert.doesNotMatch(text, /ซอยตัน · x/);
+});
+
 test('a city has its outline drawn as streets that point somewhere, beside the middle of its own kind; a missing value is a dash', () => {
   const text = plain(panel('CMI/M/03500102'));
   assert.match(text, /^เทศบาลนคร เชียงใหม่/);
