@@ -4,14 +4,16 @@ import assert from 'node:assert/strict';
 import {plain} from './helpers.js';
 import {BLANK, CELL, LANE, lib, stub} from './release-stub.js';
 import {canEnter, cellAt, cellsAround, centreOf, nearestRoad, provincesOf, readPlace} from '../js/place.js';
-import {frontageName, placeSentence, rose, siteCard} from '../js/site-card.js';
+import {circleCard, frontageName, placeSentence, roadCard, rose} from '../js/site-card.js';
 import {splitOf} from '../js/cells.js';
 import {between, day, dayShort, towards} from '../js/format.js';
 
+/** The two parts of the page about the roads of a place: its card, and the circles in their fold. */
+const siteCard = (place, more) => (place.state === 'outside' ? roadCard(place) : roadCard(place) + circleCard(place, more));
 const read = (cell, change, point) => readPlace({cell, point}, stub(change));
 const words = (cell, change, more, point) => plain(siteCard(read(cell, change, point), more));
 /** The three answers alone, without the sections below them. */
-const answers = (cell, change) => plain(siteCard(read(cell, change)).split('</ol>')[0]);
+const answers = (cell, change) => { const place = read(cell, change); return plain(roadCard(place) + circleCard(place).split('</ol>')[0]); };
 
 test('the first answer names every kind of road that passes the cell, and never puts the place on the main road', () => {
   const p = read(CELL);
@@ -22,7 +24,7 @@ test('the first answer names every kind of road that passes the cell, and never 
   assert.match(text, /แต่จุดที่เลือกอาจอยู่ในซอยข้าง ๆ/);
   assert.match(text, /มากกว่าหนึ่งทาง ถนนในช่องนี้ไปต่อได้ .*5 จุด/);
   assert.match(text, /วงรัศมี 1, 3, 5 กม\. ไปถึงได้กี่ส่วน ประมาณการ ราว 24% ของวง 3 กม\. .*ค่าของช่องกว้างราว 380 ม\. ที่ทำเลอยู่/);
-  assert.match(text, /ทางแยก สี่แยกขึ้นไป 4 แห่ง 39 แห่ง/);
+  assert.match(text, /ทางแยกในย่าน สี่แยกขึ้นไป 4 แห่ง 39 แห่ง/);
   for (const cell of [CELL, LANE, BLANK]) assert.doesNotMatch(words(cell), /อยู่บนถนน|(?<!ถ้าทำเล)ติดถนนสายหลัก/);
 });
 
@@ -156,7 +158,8 @@ test('the cells around: the place first, then each ring clockwise from north', (
   assert.equal(list.find(c => c.cell === LANE).front.single, true);
 });
 
-test('one sentence says the three answers', () => {
+test('one sentence says the three answers; with the streets known they open it, and the circle is left to the card', () => {
+  assert.equal(placeSentence(read(LANE), 'ถนนรอบทำเลนี้เป็นตาราง'), 'ถนนรอบทำเลนี้เป็นตาราง · รอบจุดนี้มีซอยตันหรือกลุ่มถนนทางเข้าเดียว · ออกได้ทางเดียว (ประมาณการ)');
   assert.equal(placeSentence(read(LANE)), 'รอบจุดนี้มีซอยตันหรือกลุ่มถนนทางเข้าเดียว · ออกได้ทางเดียว · ไปถึงได้ราว 24% ของวง 3 กม. (ประมาณการ)');
   assert.equal(placeSentence(read(CELL, {nine: {state: 3 << 1, reach3: 0}})), 'รอบจุดนี้มีถนนสายหลักแบบทางคู่ และอีก 1 แบบ · ออกได้มากกว่าหนึ่งทาง (ประมาณการ)', 'no share where there is none');
   assert.equal(placeSentence(read(BLANK)), 'รอบจุดนี้ไม่มีถนนในแหล่งข้อมูล · ถนนที่ใกล้ที่สุดห่างราว 660 ม. · ออกได้ทางเดียว · ไปถึงได้ราว 24% ของวง 3 กม. (ประมาณการ)');

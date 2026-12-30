@@ -36,11 +36,12 @@ test('names: Bangkok has เขต and แขวง, and search finds a name wit
 });
 
 test('an address round trip keeps the area, the picked cell, its exact point and the map choices', () => {
-  const state = {at: 'BKK/S/103902', pick: {cell: CELL, point: [100.60475, 13.66812]}, measure: 'density', only: 'FT3', none: true, tableOpen: true, t: '2025-10'};
+  const state = {at: 'BKK/S/103902', pick: {cell: CELL, point: [100.60475, 13.66812]}, measure: 'density', only: 'F3', none: true, tableOpen: true, t: '2025-10', way: 'out', bank: 'a'};
   const query = serialize(codec.encode(writeAddress(state)));
-  assert.equal(query, `at=BKK/S/103902&e=cell:${CELL}&m=density&t=2025-10&f.only=FT3&f.none=1&view=table&pt=13.66812,100.60475`);
+  assert.equal(query, `at=BKK/S/103902&e=cell:${CELL}&m=density&t=2025-10&f.only=F3&f.none=1&view=table&way=out&bank=a&pt=13.66812,100.60475`);
   assert.deepEqual(readAddress(codec.decode(`?${query}`).own, areas), state);
-  assert.equal(serialize(codec.encode(writeAddress({at: 'TH', measure: 'type'}))), '', 'the first view has a bare address');
+  assert.equal(serialize(codec.encode(writeAddress({at: 'TH', measure: 'type', way: 'in', bank: null}))), '', 'the first view has a bare address');
+  assert.equal(serialize(codec.encode(writeAddress({at: 'TH', measure: 'people', way: 'out', bank: ''}))), 'm=people', 'the way and the side of the road belong to a picked place');
   assert.ok(!query.includes('d='), 'production has no such dataset');
 });
 
@@ -56,9 +57,14 @@ test('an address the page does not know falls back to its default, never to an e
   const read = search => readAddress(codec.decode(search).own, areas);
   assert.equal(read('?at=XXX').at, 'TH');
   assert.equal(read('?at=KBI/D/8101').at, 'KBI/D/8101');
+  assert.equal(read('?at=KBI/M/04810102').at, 'KBI/M/04810102', 'a municipality has the address of the family');
   assert.equal(read('?e=cell:zz').pick, null);
   assert.equal(read('?e=cell:8964a4b1147ffff').pick, null, 'only the smallest cells are places');
   assert.deepEqual([read('?m=other').measure, read('?f.only=FT9').only, read('?f.none=yes').none], ['type', '', false]);
+  assert.deepEqual([read('?f.only=gated').measure, read('?f.only=F6').measure, read('?f.only=C2').measure, read('?m=density&f.only=F6').measure], ['type', 'road', 'road', 'density'], 'a chosen kind brings the map it belongs to');
+  assert.deepEqual([read('?m=type&f.only=FT5').only, read('?m=type&f.only=FT5').measure], ['', 'type'], 'a kind of the first release opens the map without a choice');
+  assert.deepEqual(['?bank=both', '?bank=b', '?bank=x', ''].map(q => read(q).bank), ['', 'b', null, null]);
+  assert.deepEqual([read('?way=out').way, read('?way=up').way], ['out', 'in']);
 });
 
 test('pasted places: pairs in either order, degrees and N/E, Thai digits, map addresses, a cell id; a name is not a place', () => {

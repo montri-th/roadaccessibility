@@ -11,9 +11,9 @@
  *
  * Sentinels never leave this file as numbers: 255 and 65535 become null, a capped value says it is capped.
  */
-import {FABRIC} from './kinds.js';
-
 export const CONTRACT = 'roadaccessibility-cells/1';
+/** Release 0.1.0 names the streets round a cell by two axes at once: FABRIC[t][p] → FT1–FT8. The page draws the patterns of js/streets.js instead. */
+export const FABRIC = Object.freeze([[8, 7, 6, 5], [8, 4, 4, 5], [1, 2, 3, 3], [1, 2, 3, 3]].map(Object.freeze));
 const VIEWS = {uint8: Uint8Array, int8: Int8Array, uint16: Uint16Array, int16: Int16Array, uint32: Uint32Array, uint64: Uint32Array};
 
 const fault = message => Object.assign(new Error(message), {phase: 'data-schema'});
@@ -103,6 +103,21 @@ function findIn(column, value, from = 0, to = column.length) {
 }
 
 /* ---------- one province: data/cells/<CODE>.bin.gz ---------- */
+/**
+ * Cells kept as positions under sorted parent cells, the way every table of the releases holds them: the rows of a parent, the
+ * id of a row, and the row of an id (−1 when the table does not hold it).
+ */
+export function underParents(parents, pos, n, level, parentLevel) {
+  const pair = i => [parents.cell[2 * i], parents.cell[2 * i + 1]], rows = i => [parents.start[i], i + 1 < parents.n ? parents.start[i + 1] : n];
+  const parentAt = row => { let a = 0, b = parents.n - 1; while (a < b) { const m = (a + b + 1) >> 1; if (parents.start[m] <= row) a = m; else b = m - 1; } return a; };
+  return {
+    parents: parents.n, parentId: pair, rows,
+    childOf: (i, row) => childId(pair(i), pos[row], level),
+    id: row => childId(pair(parentAt(row)), pos[row], level),
+    find(id) { const i = findPair(parents.cell, parentId(id, parentLevel)); return i < 0 ? -1 : findIn(pos, childPosition(id, parentLevel), ...rows(i)); },
+  };
+}
+
 export const REACH_STATES = Object.freeze(['measured', 'not_yet', 'few_targets', 'not_connected', 'no_start_road']);
 const missing = (v, none) => (v === none ? null : v);
 

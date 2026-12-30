@@ -35,7 +35,10 @@ test('from level 8 on no edge is drawn between cells: the streets of the base ma
   globalThis.getComputedStyle ??= () => ({getPropertyValue: () => ''});
   try {
     const map = recorder([]);
-    installCells(map, {url: () => '', bounds: [97, 5, 106, 21], look: {measure: 'kind', only: ''}});
-    assert.deepEqual(map.calls.filter(c => c[0] === 'add' && c[1].startsWith('ra-edge-')).map(c => c[1]), ['ra-edge-6', 'ra-edge-7']);
+    installCells(map, {url: () => '', bounds: [97, 5, 106, 21], look: {measure: 'type', only: ''}});
+    const added = map.calls.filter(c => c[0] === 'add').map(c => c[1]);
+    assert.deepEqual([...new Set(added.filter(id => id.endsWith('-edge')).map(id => id.split('-')[2]))], ['6', '7']);
+    assert.deepEqual(['streets', 'roads', 'people'].filter(what => !added.includes(`ra-${what}-9-fill`)), [], 'each subject has its own cells of 380 m');
+    assert.ok(added.includes('ra-streets-9-service') && !added.includes('ra-people-9-service'), 'service ways only are dotted where the streets are the subject');
   } finally { delete globalThis.document; }
 });

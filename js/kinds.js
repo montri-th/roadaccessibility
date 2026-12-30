@@ -1,43 +1,50 @@
 /**
- * CityMETER · Road Accessibility — the kinds this page names (pure): the 8 kinds of streets round a place, the 7 kinds of
- * frontage, the road classes, and the colour and shape each one keeps everywhere.
+ * CityMETER · Road Accessibility — the kinds this page names (pure): the 6 patterns of the streets round a place, the 7 kinds
+ * of frontage, the road classes, and the colour and shape each one keeps everywhere.
  *
- * Kinds and rules are the plan's (docs/access-plan/plan.json `fabricAxes`, `fabricTypes`, `frontageTypes`; the same table
- * in docs/data-contract.md); tests/kinds.test.js compares them, so the page never drifts from the contract. A kind says
- * what the streets are like, and that a road passes, never that a place stands on it. No kind is called better or worse
- * than another.
+ * A pattern says how the streets join, never that a main road passes: a street grid stays a grid beside a highway. It is what
+ * more than half of the street length around is (pipeline/18_streets.py; the limits stand in the release, data/access/
+ * index.json `streets`). The words after “for getting here” are what follows from the way the streets join; no pattern is
+ * called better or worse than another. The kinds of frontage are the plan's (docs/access-plan/plan.json `frontageTypes`).
  *
  * Colour is identity, never a scale (LDS 0.9.7 DATAVIZ-05, landometer-series-10-v8): each kind is bound by its id to one
- * series, which brings the fill of the page's theme (assets/theme.css) and the shape LDS assigns to that series. The two
- * lists share their colours where they mean the same thing: passing through (blue), the main road (coral, apricot), the
- * collector (yellow), streets that connect (sky), dead ends (lime), a single road or a service way (slate).
+ * series, which brings the fill of the page's theme (assets/theme.css) and the shape LDS assigns to that series. The map
+ * shows one list at a time, and the key says which. A drawing of a pattern is a scheme, not a map of a place.
  */
 import {L} from './areas.js';
 
 const freeze = Object.freeze;
 const kind = (id, code, series, th, en, shortTh, shortEn, readTh, readEn) => freeze({id, code, series, name: () => L(th, en), short: () => L(shortTh, shortEn), read: () => L(readTh, readEn), th, en});
 
-/** FABRIC[t][p] → the kind of streets: the row is the biggest road round the place (T0–T3), the column how the side streets connect (P0–P3). */
-export const FABRIC = freeze([freeze([8, 7, 6, 5]), freeze([8, 4, 4, 5]), freeze([1, 2, 3, 3]), freeze([1, 2, 3, 3])]);
-
-export const FABRIC_KINDS = freeze([
-  kind(1, 'FT1', 8, 'ทางผ่าน', 'Through road', 'ทางผ่าน', 'Through road',
-    'ถนนสายหลักผ่านพื้นที่ที่แทบไม่มีถนนแยก เช่น ทางเลี่ยงเมือง ทางหลวงนอกเมือง', 'A main road crosses land with hardly any side road, such as a bypass or a highway outside town'),
-  kind(2, 'FT2', 2, 'ถนนใหญ่ ซอยตัน', 'Main road with dead-end streets', 'ถนนใหญ่ ซอยตัน', 'Main road, dead ends',
-    'มีถนนสายหลักผ่าน แต่ซอยส่วนใหญ่ตัน ต้องออกทางถนนใหญ่', 'A main road passes, but most side streets are dead ends, so the way out is the main road'),
-  kind(3, 'FT3', 1, 'ถนนใหญ่ ซอยทะลุ', 'Main road with connected streets', 'ถนนใหญ่ ซอยทะลุ', 'Main road, connected',
-    'มีถนนสายหลักผ่าน และถนนย่อยเชื่อมถึงกัน มีทางเลือกเข้าออก', 'A main road passes, and the side streets join up, so there is more than one way in and out'),
-  kind(4, 'FT4', 3, 'แกนสายรอง', 'Collector spine', 'แกนสายรอง', 'Collector spine',
-    'ถนนสายรองเป็นแกน มีซอยแตกออก', 'A collector road is the spine and side streets branch off it'),
-  kind(5, 'FT5', 7, 'ถนนแบบตาราง', 'Street grid', 'ถนนแบบตาราง', 'Street grid',
-    'ถนนตัดกันเป็นตาราง เดินทางในย่านได้หลายเส้นทาง มีทั้งในเมืองและในหมู่บ้านที่วางผังเป็นตาราง', 'Streets cross in a grid, with several routes inside the area; found in towns and in estates laid out as a grid'),
-  kind(6, 'FT6', 6, 'ซอยลึกที่ทะลุได้', 'Connected inner streets', 'ซอยลึก ทะลุได้', 'Inner, through',
-    'อยู่ในซอยที่ไม่มีถนนสายรอง แต่ยังออกได้หลายทาง', 'Local streets with no collector road, still with several ways out'),
-  kind(7, 'FT7', 4, 'ซอยตัน หมู่บ้านทางเข้าเดียว', 'Dead-end enclave', 'ซอยตัน หมู่บ้าน', 'Dead-end enclave',
-    'อยู่ในกลุ่มถนนที่ส่วนใหญ่ตัน', 'Inside a group of streets that are mostly dead ends'),
-  kind(8, 'FT8', 9, 'ถนนเส้นเดียว', 'Single road', 'ถนนเส้นเดียว', 'Single road',
-    'มีถนนย่อยหรือสายรองเส้นเดียวผ่าน พบมากนอกเมือง', 'One local or collector road passes; common outside towns'),
+const pattern = (id, code, series, draw, th, en, shortTh, shortEn, readTh, readEn, meansTh, meansEn) => freeze({...kind(id, code, series, th, en, shortTh, shortEn, readTh, readEn), draw, means: () => L(meansTh, meansEn)});
+/** The patterns in the order of the data (`kind` 1–6 of the release); `draw` is a scheme on a 48 × 48 view box: [the streets, the main road]. */
+export const PATTERNS = freeze([
+  pattern(1, 'grid', 8, ['M8 4V44M18 4V44M28 4V44M38 4V44M4 9H44M4 19H44M4 29H44M4 39H44', ''], 'ตาราง', 'Street grid', 'ตาราง', 'Grid',
+    'ถนนต่อกันเป็นบล็อกเล็ก ออกไปแล้ววนกลับทางอื่นได้ภายใน 1 กม.', 'Streets join in small blocks: a car can go round and come back within 1 km',
+    'มีหลายเส้นให้ผ่าน เลยแล้ววนกลับได้ใกล้ เส้นหนึ่งปิดก็ยังมีเส้นอื่น', 'Several streets lead through, a missed turn is soon mended, and when one street closes others remain'),
+  pattern(2, 'blocks', 6, ['M8 4V44M40 4V44M4 9H44M4 39H44', ''], 'บล็อกใหญ่', 'Large blocks', 'บล็อกใหญ่', 'Large blocks',
+    'ถนนทะลุถึงกัน แต่บล็อกใหญ่ ต้องวน 1–2 กม.', 'Streets lead through, but the blocks are large: going round takes 1 to 2 km',
+    'มีคนผ่านทางได้ แต่เลยแล้วต้องวนไกล อยู่ฝั่งไหนของถนนจึงสำคัญ', 'People pass through, but a missed turn costs a long way round, so the side of the road matters'),
+  pattern(3, 'mixed', 5, ['M8 4V44M4 9H44M4 25H26M26 9V25M8 39H22M34 9V20M40 9V30', ''], 'ทะลุบ้าง ตันบ้าง', 'Mixed', 'ผสม', 'Mixed',
+    'บางซอยทะลุ บางซอยตัน ไม่มีแบบไหนเกินครึ่ง', 'Some streets lead through, some end; no pattern makes up half',
+    'ต่างกันไปทีละซอย ต้องดูว่าทำเลอยู่ซอยไหน', 'It differs from street to street: look at the one the place stands on'),
+  pattern(4, 'deadends', 3, ['M12 6V24M20 6V24M28 6V24M36 6V24M8 24V42M16 24V42M24 24V42M32 24V42M40 24V42', 'M4 24H44'], 'ซอยตัน', 'Dead-end lanes', 'ซอยตัน', 'Dead ends',
+    'ส่วนใหญ่เป็นซอยสั้นที่เข้าทางไหนต้องออกทางนั้น', 'Mostly short lanes with one way in and out',
+    'ในซอยมีแต่คนที่อยู่หรือตั้งใจมา คนผ่านทางอยู่ที่ถนนหน้าปากซอย', 'Only those who live there or mean to come enter a lane; people pass on the road at its mouth'),
+  pattern(5, 'gated', 2, ['M14 8H40V32H14ZM14 16H40M14 24H40M22 8V32M31 8V32M22 32V42', 'M4 42H44'], 'ทางเข้าเดียว', 'One way in', 'ทางเข้าเดียว', 'One way in',
+    'ส่วนใหญ่เป็นหมู่บ้านหรือซอยลึกที่ถนนทั้งกลุ่มใช้ปากทางเดียว', 'Mostly estates and deep lanes, where a whole group of streets shares one entrance',
+    'รถทุกคันของทั้งกลุ่มผ่านปากทางเดียวกัน ข้างในไม่มีคนผ่านไปที่อื่น', 'Every car of the group passes the same entrance; nobody drives through to somewhere else'),
+  pattern(6, 'few', 9, ['M30 24C34 32 32 38 36 44', 'M4 18C16 20 30 26 44 22'], 'ถนนไม่กี่เส้น', 'Few roads', 'ไม่กี่เส้น', 'Few roads',
+    'มีถนนไม่กี่เส้น หรือทางอื่นอยู่ไกลเกิน 2 กม.', 'Hardly any road, or the next way round is over 2 km',
+    'เข้าออกได้ไม่กี่ทาง เส้นหนึ่งปิดต้องอ้อมไกล', 'There are few ways in: when one road closes, the way round is long'),
 ]);
+/** What a street around a place is, in the order of the data: [id, series, words]. The five add up to all of its street length. */
+export const PARTS = freeze([
+  ['small', 8, () => L('วนกลับได้ใน 1 กม.', 'Back round within 1 km')], ['large', 6, () => L('วนกลับได้ใน 1–2 กม.', 'Back round within 1–2 km')], ['wide', 9, () => L('ทะลุ แต่ต้องวนไกลกว่า 2 กม.', 'Leads through, over 2 km round')],
+  ['stub', 3, () => L('ซอยตัน', 'Dead-end lanes')], ['group', 2, () => L('อยู่หลังทางเข้าเดียว', 'Behind one entrance')],
+].map(freeze));
+/** The scheme of a pattern in HTML: thin lines for the streets, a thick one for the road they hang on. */
+export const scheme = ({draw: [streets, road], series}, cls = '') => `<svg class="scheme s${series}${cls ? ` ${cls}` : ''}" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path class="lines" d="${streets}"/>${road ? `<path class="road" d="${road}"/>` : ''}</svg>`;
 
 export const FRONTAGE_KINDS = freeze([
   kind(1, 'F1', 8, 'ทางควบคุมการเข้าออก ทางเชื่อม สะพาน หรืออุโมงค์', 'Access-controlled road, ramp, bridge or tunnel', 'ทางด่วน ทางเชื่อม สะพาน', 'Expressway, ramp, bridge',
@@ -71,34 +78,17 @@ export const CLASS_KINDS = freeze([
   {...kind('S', 'S', 9, 'ทางบริการหรือทางลูกรังเท่านั้น', 'Service way or track only', 'ทางบริการ ลูกรัง', 'Service or unpaved', 'มีเฉพาะทางบริการหรือทางลูกรัง', 'Only service ways or unpaved tracks'), of: [6, 7]},
 ].map(freeze));
 
-export const fabricKind = id => FABRIC_KINDS[id - 1] || null;
+export const patternOf = id => PATTERNS[id - 1] || null;
 export const frontageKind = id => FRONTAGE_KINDS[id - 1] || null;
 export const classKind = top => CLASS_KINDS.find(k => k.of.includes(top)) || null;
-/** Any kind by its code (FT3, F6, C5, S), with the list it belongs to. */
+/** Any kind by its code (grid, F6, C5, S), with the list it belongs to. */
 export function kindByCode(code) {
-  for (const [list, kinds] of [['fabric', FABRIC_KINDS], ['frontage', FRONTAGE_KINDS], ['class', CLASS_KINDS]]) {
+  for (const [list, kinds] of [['pattern', PATTERNS], ['frontage', FRONTAGE_KINDS], ['class', CLASS_KINDS]]) {
     const found = kinds.find(k => k.code === code);
     if (found) return {list, kind: found};
   }
   return null;
 }
-
-/** The two axes in words: rows merge T2 and T3, which give the same kinds. The last row has neither a main road nor a collector; streets with only an expressway across them land there too. */
-export const ROWS = freeze([
-  freeze({t: [2, 3], name: () => L('ถนนสายหลัก', 'Main road')}), freeze({t: [1], name: () => L('ถนนสายรอง', 'Collector')}), freeze({t: [0], name: () => L('ไม่มีทั้งคู่', 'Neither')}),
-]);
-export const COLUMNS = freeze([
-  freeze({p: 0, name: () => L('เส้นเดียว', 'One road')}), freeze({p: 1, name: () => L('ซอยตัน', 'Dead ends')}), freeze({p: 2, name: () => L('ทะลุบางส่วน', 'Partly joined')}), freeze({p: 3, name: () => L('เป็นตาราง', 'Grid')}),
-]);
-/**
- * Where each kind stands on the two-axis table of three rows and four columns: {id, row, rows, column, columns}, from 1.
- * The eight kinds tile the table exactly (tests/kinds.test.js).
- */
-export const TILES = freeze(FABRIC_KINDS.map(({id}) => {
-  const cells = ROWS.flatMap((r, y) => COLUMNS.map((c, x) => (r.t.every(t => FABRIC[t][c.p] === id) ? [y, x] : null)).filter(Boolean));
-  const ys = cells.map(c => c[0]), xs = cells.map(c => c[1]);
-  return freeze({id, row: Math.min(...ys) + 1, rows: Math.max(...ys) - Math.min(...ys) + 1, column: Math.min(...xs) + 1, columns: Math.max(...xs) - Math.min(...xs) + 1});
-}));
 
 /* ---------- the shape cues of landometer-series-10-v8 ---------- */
 export const CUES = freeze(['circle', 'square', 'triangle', 'diamond', 'cross', 'star', 'hexagon', 'ring', 'dash', 'plus']);

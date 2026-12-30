@@ -6,7 +6,9 @@
  * the family's files: ../administrativearea/data/provinces.geojson (provinces) and ../pharmacy/data/frames/<CODE>.json
  * (the districts and subdistricts of one province); ../pharmacy/data/area-index.json carries every name in Thai and
  * English and is read only when the reader searches or reads in English. Bangkok has เขต and แขวง where the other
- * provinces have อำเภอ and ตำบล. A name with no English source stays Thai and is marked as Thai.
+ * provinces have อำเภอ and ตำบล. A name with no English source stays Thai and is marked as Thai. A municipality (CMI/M/03500102)
+ * stands beside the districts, not among them: its name and box come with the release (data/access/areas.json `cities`), its
+ * outline when it is opened.
  */
 import {LANG} from './shell/i18n.js';
 import {pointInRing} from './shell/geometry.js';
@@ -16,23 +18,23 @@ export const EN = LANG === 'en';
 export const L = (th, en) => (EN ? en : th);
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
-export const kindOf = at => (at === 'TH' ? 'country' : at.includes('/D/') ? 'district' : at.includes('/S/') ? 'subdistrict' : 'province');
+export const kindOf = at => (at === 'TH' ? 'country' : at.includes('/D/') ? 'district' : at.includes('/S/') ? 'subdistrict' : at.includes('/M/') ? 'city' : 'province');
 export const provinceOf = at => at.split('/')[0];
 export const codeOf = at => at.slice(at.lastIndexOf('/') + 1);
 export const districtOf = at => (kindOf(at) === 'district' ? at : kindOf(at) === 'subdistrict' ? `${provinceOf(at)}/D/${codeOf(at).slice(0, 4)}` : '');
 /** The area above: a subdistrict's district, a district's province, a province's country. */
-export const parentOf = at => ({subdistrict: districtOf(at), district: provinceOf(at), province: 'TH', country: ''})[kindOf(at)];
-/** The kind of the areas inside an area ('' inside a subdistrict). */
-export const insideKind = at => ({country: 'province', province: 'district', district: 'subdistrict', subdistrict: ''})[kindOf(at)];
+export const parentOf = at => ({subdistrict: districtOf(at), district: provinceOf(at), city: provinceOf(at), province: 'TH', country: ''})[kindOf(at)];
+/** The kind of the areas inside an area ('' inside a subdistrict or a city). */
+export const insideKind = at => ({country: 'province', province: 'district', district: 'subdistrict'})[kindOf(at)] || '';
 
 const isBangkok = at => at.startsWith('BKK');
 const WORDS = {province: ['จังหวัด', 'จังหวัด', 'Province', 'provinces'], district: ['อำเภอ', 'เขต', 'District', 'districts'], subdistrict: ['ตำบล', 'แขวง', 'Subdistrict', 'subdistricts']};
-/** The word of one area's level, alone. */
+/** The word of one area's level, alone; a city's own word is js/streets.js `cityWord`. */
 export const levelWord = at => { const w = WORDS[kindOf(at)]; return w ? L(w[isBangkok(at) ? 1 : 0], w[2]) : L('ประเทศ', 'Country'); };
 /** The word of the areas inside `at` (many of them): จังหวัด · อำเภอ/เขต · ตำบล/แขวง. */
 export const insideWord = at => { const w = WORDS[insideKind(at)]; return w ? L(w[isBangkok(at) ? 1 : 0], w[3]) : ''; };
 
-const fold = s => String(s || '').toLowerCase().normalize('NFC').replace(/[\s.]+/g, '').replace(/^(จังหวัด|อำเภอ|เขต|ตำบล|แขวง)(?=.{2})/, '');
+const fold = s => String(s || '').toLowerCase().normalize('NFC').replace(/[\s.]+/g, '').replace(/^(จังหวัด|อำเภอ|เขต|ตำบล|แขวง|เทศบาลนคร|เทศบาลเมือง|เทศบาล)(?=.{2})/, '');
 
 /** Whether a GeoJSON polygon or multipolygon holds [lng, lat] (holes left out). */
 export function holds(geometry, point) {
@@ -51,7 +53,7 @@ export function touches(geometry, box) {
 
 export function createAreas(provincesGeo) {
   const names = new Map([['TH', ['ประเทศไทย', 'Thailand']]]), info = new Map(), features = new Map();
-  const provinces = [], byDigits = new Map(), districts = new Map(), subs = new Map();
+  const provinces = [], byDigits = new Map(), districts = new Map(), subs = new Map(), full = new Map();
   let whole = false, index = null;
 
   for (const f of provincesGeo?.features || []) {
@@ -95,12 +97,20 @@ export function createAreas(provincesGeo) {
     whole = true;
   }
 
+  /** The municipalities of the release: [{id, name, full, en, at: [lng, lat], box}]. */
+  function addCities(list) {
+    for (const c of list || []) if (kindOf(c.id) === 'city' && !names.has(c.id)) { names.set(c.id, [c.name, c.en || '']); full.set(c.id, c.full); info.set(c.id, {bbox: c.box, label: c.at}); index = null; }
+  }
+  /** The outline of a municipality, when it is opened. */
+  const addOutline = (at, feature) => { if (feature) features.set(at, {...feature, properties: {...feature.properties, bbox: info.get(at)?.bbox}}); };
+
   const pair = at => names.get(at) || ['', ''];
   /** The bare name in the page's language; `word` puts its level beside it (อำเภอเมืองกระบี่ · Mueang Krabi District). */
   function name(at, {word = false} = {}) {
     const [th, en] = pair(at), kind = kindOf(at);
     if (!th) return codeOf(at);
     if (!word || kind === 'country' || kind === 'province') return EN && en ? en : th;
+    if (kind === 'city') return EN && en ? `${en} (municipality)` : full.get(at) || th;
     if (!EN) return `${levelWord(at)}${th}`;
     return en ? `${en} ${levelWord(at)}` : `${th} (${levelWord(at)})`;
   }
@@ -112,7 +122,7 @@ export function createAreas(provincesGeo) {
     const q = fold(query);
     if (!q) return [];
     index ||= [...names.keys()].filter(at => at !== 'TH').map(at => { const [th, en] = pair(at); return {at, th: fold(th), en: fold(en), code: codeOf(at).toLowerCase()}; });
-    const rank = {province: 0, district: 1, subdistrict: 2}, hits = [];
+    const rank = {province: 0, city: 1, district: 2, subdistrict: 3}, hits = [];
     for (const e of index) {
       const i = Math.min(...[e.th.indexOf(q), e.en.indexOf(q)].map(x => (x < 0 ? Infinity : x)));
       const exact = e.th === q || e.en === q || e.code === q;
@@ -123,7 +133,7 @@ export function createAreas(provincesGeo) {
 
   const holder = (list, point) => list.find(at => { const f = features.get(at); return f && inBox(f.properties.bbox, point) && holds(f.geometry, point); }) || '';
   return {
-    provinces, name, html, isThaiOnly, search, addProvinces, addFrame, addIndex, provinceOfDigits,
+    provinces, name, html, isThaiOnly, search, addProvinces, addFrame, addIndex, addCities, addOutline, provinceOfDigits,
     get whole() { return whole; },
     known: at => names.has(at),
     /** [at, thai, english] of every area known, for the shared translation of the crumbs. */
@@ -131,7 +141,7 @@ export function createAreas(provincesGeo) {
     info: at => info.get(at) || null,
     feature: at => features.get(at) || null,
     /** The areas inside `at`, in code order: provinces of the country, districts of a province, subdistricts of a district. */
-    inside: at => ({country: provinces, province: districts.get(at) || [], district: subs.get(at) || [], subdistrict: []})[kindOf(at)],
+    inside: at => ({country: provinces, province: districts.get(at) || [], district: subs.get(at) || []})[kindOf(at)] || [],
     /** The provinces that touch a box; null when no outline is loaded. */
     provincesIn: box => (features.size ? provinces.filter(at => { const f = features.get(at), b = f?.properties.bbox; return f && (!b || (b[0] <= box[2] && b[2] >= box[0] && b[1] <= box[3] && b[3] >= box[1])) && touches(f.geometry, box); }) : null),
     /** The province that holds [lng, lat], '' outside every outline. */

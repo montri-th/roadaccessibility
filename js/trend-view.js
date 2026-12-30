@@ -5,9 +5,9 @@
  * Under it stand two sets the family already publishes, read by relative address from CityMETER · Administrative Area and
  * drawn by the shared module js/shell/trend.js, one at a time and never on one axis:
  *   population    ../administrativearea/data/trend/population-pack/<CODE>.json  people in the civil register by month,
- *                 the country, a province or a district; a subdistrict shows its district
+ *                 the country, a province or a district; a subdistrict shows its district, a municipality its province
  *   vehicles-new  ../administrativearea/data/trend/vehicles-new.json            new registrations of vehicle types 1–3 by
- *                 month, the country or a province; a district or a subdistrict shows its province
+ *                 month, the country or a province; every smaller area shows its province
  * The heading names the area a figure belongs to whenever that is not the area on view.
  */
 import {EN, L, esc, districtOf, kindOf, provinceOf} from './areas.js';
@@ -17,7 +17,7 @@ const LANG_ID = EN ? 'en' : 'th';
 export const SETS = Object.freeze([
   Object.freeze({
     id: 'population', file: at => `../administrativearea/data/trend/population-pack/${provinceOf(at)}.json`,
-    area: at => (kindOf(at) === 'subdistrict' ? districtOf(at) : at),
+    area: at => ({subdistrict: districtOf(at), city: provinceOf(at)})[kindOf(at)] || at,
     label: () => L('คนในทะเบียน', 'Registered people'),
     source: () => L('ทะเบียนราษฎร ผ่าน CityMETER Administrative Area', 'the civil register, through CityMETER Administrative Area'),
     boundary: () => L('ประเทศ จังหวัด และอำเภอ ตามขอบของ CityMETER', 'country, provinces and districts as CityMETER draws them'),

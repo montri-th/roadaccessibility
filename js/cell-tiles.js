@@ -7,14 +7,19 @@
  * kind on view repaints without making anything again. The work is cut into short slices, so a phone keeps answering.
  *
  * Layers of a tile: `p` the cells (hexagons), `c` their centres (for the shape of a kind; a centre belongs to one tile),
- * `n` the cells with no road in the source (made only while that pattern is on). Every cell carries
- *   k   the kind: 1–8 the streets round a place (levels 6, 7, 9; 9 = service ways or tracks only) · 1–7 the frontage
- *       (level 10) · 1–5 the biggest road (level 8, the order of js/kinds.js CLASS_KINDS)
- *   d   the sample 0–40 of the road length per km² (levels 6, 7, 9), 63 where the level has none
+ * `n` the cells with no road in the source (made only while that pattern is on). Every cell carries two small numbers, by what
+ * the map is about:
+ *   streets  (levels 6, 7, 9)   k the pattern 1–6 of the streets (js/kinds.js PATTERNS), 9 = service ways or tracks only
+ *   roads    (6, 7, 8, 10)      k the biggest road 1–5 (CLASS_KINDS), at level 10 the frontage 1–7; (6, 7, 9) d the sample 0–40
+ *                               of the road length per km², 63 where the level has none
+ *   people   (6, 7, 9)          k the sample 0–40 of the people who can drive in, d that of their share of the circle, 63 where
+ *                               too few people live around for a share
+ * Each comes from files of its own, read only while it is on view.
  */
 import {childId, childPosition, parentId, splitOf} from './cells.js';
-import {densityIndex} from './scales.js';
-import {FABRIC, CLASS_KINDS} from './kinds.js';
+import {shareOf} from './catchment.js';
+import {accessIndex, densityIndex, peopleIndex} from './scales.js';
+import {CLASS_KINDS} from './kinds.js';
 
 export const EXTENT = 4096;
 export const SERVICE_ONLY = 9;
@@ -130,7 +135,7 @@ export function createTiler({h3, source, keep = 45000}) {
     if (level === 6 || level === 7) {
       const table = (await source.overview())[level], box = tileBox(tile, REACH[5]), c = parentCentres(table, table.blocks.length, i => table.blocks[i].parent);
       table.blocks.forEach((b, i) => {
-        if (inBox(c, i, box)) out.push({key: `${level}/${i}`, n: b.to - b.from, idOf: k => table.id(table.order[b.from + k]), read: k => { const r = table.order[b.from + k]; return [table.fabric[r], densityIndex(table.density[r] / 10)]; }});
+        if (inBox(c, i, box)) out.push({key: `${level}/${i}`, n: b.to - b.from, idOf: k => table.id(table.order[b.from + k]), read: k => { const r = table.order[b.from + k]; return [CLASS_OF[table.top[r]] || SERVICE_ONLY, densityIndex(table.density[r] / 10)]; }});
       });
     } else if (level === 8) {
       const index = await source.index(), box = tileBox(tile, REACH[5]), c = parentCentres(index, index.parents, index.parentId);
@@ -146,9 +151,45 @@ export function createTiler({h3, source, keep = 45000}) {
         for (let i = 0; i < file.parents; i++) if (inBox(c, i, box)) {
           const [from, to] = nine ? file.rows9(i) : file.rows10(i), t = nine ? file.l9 : file.l10;
           out.push({key: `${level}/${file.code}/${file.release}/${i}`, n: to - from, idOf: k => (nine ? file.id9 : file.id10)(i, from + k),
-            read: nine ? k => { const r = from + k, tp = t.tp[r]; return [t.state[r] & 1 ? SERVICE_ONLY : FABRIC[tp & 3][(tp >> 2) & 3], t.state[r] & 1 ? NO_DENSITY : densityIndex(t.density[r] / 10)]; }
+            read: nine ? k => { const r = from + k, none = t.state[r] & 1; return [none ? SERVICE_ONLY : 0, none ? NO_DENSITY : densityIndex(t.density[r] / 10)]; }
               : k => [t.type[from + k] & 7, NO_DENSITY]});
         }
+      }
+    }
+    return out;
+  }
+
+  /** The pattern of the streets: the one with the most street length in a wide cell (6, 7), or the one round a cell (9). */
+  async function streetParts(level, tile, only) {
+    const out = [];
+    if (level <= 7) {
+      const table = (await source.streetsOverview())[level], box = tileBox(tile, REACH[5]), c = parentCentres(table, table.parents, table.parentId);
+      for (let i = 0; i < table.parents; i++) if (inBox(c, i, box)) { const [from, to] = table.rows(i); out.push({key: `streets${level}/${i}`, n: to - from, idOf: k => table.childOf(i, from + k), read: k => [table.kind[from + k], NO_DENSITY]}); }
+      return out;
+    }
+    const box = tileBox(tile, REACH[7]);
+    for (const file of await source.streets(tileBox(tile, 0.004), only)) {
+      const c = parentCentres(file, file.parents, file.parentId);
+      for (let i = 0; i < file.parents; i++) if (inBox(c, i, box)) { const [from, to] = file.rows(i); out.push({key: `streets9/${file.code}/${i}`, n: to - from, idOf: k => file.childOf(i, from + k), read: k => [file.kindAt(from + k) || SERVICE_ONLY, NO_DENSITY]}); }
+    }
+    return out;
+  }
+
+  /** The people who can drive in, by the middle place of a wide cell (6, 7) or by place (9). */
+  async function peopleParts(level, tile, only) {
+    const out = [], sample = share => (share === null || share === 255 ? NO_DENSITY : accessIndex(share));
+    if (level <= 7) {
+      const table = (await source.peopleOverview())[level], box = tileBox(tile, REACH[5]), c = parentCentres(table, table.parents, table.parentId);
+      for (let i = 0; i < table.parents; i++) if (inBox(c, i, box)) { const [from, to] = table.rows(i); out.push({key: `people${level}/${i}`, n: to - from, idOf: k => table.childOf(i, from + k), read: k => [peopleIndex(table.in3[from + k]), sample(table.share[from + k])]}); }
+      return out;
+    }
+    const box = tileBox(tile, REACH[7]);
+    for (const file of await source.people(tileBox(tile, 0.004), only)) {
+      const c = parentCentres(file, file.parents, file.parentId), {all3, in3} = file.places;
+      for (let i = 0; i < file.parents; i++) if (inBox(c, i, box)) {
+        const [from, to] = file.rows(i), rows = [];
+        for (let r = from; r < to; r++) if (file.placeAt(r) >= 0) rows.push(r);
+        if (rows.length) out.push({key: `people9/${file.code}/${i}`, n: rows.length, idOf: k => file.childOf(i, rows[k]), read: k => { const place = file.placeAt(rows[k]); return [peopleIndex(in3[place]), sample(shareOf(in3[place], all3[place]))]; }});
       }
     }
     return out;
@@ -184,10 +225,10 @@ export function createTiler({h3, source, keep = 45000}) {
   }
 
   /** One tile of a level (or of its cells with no road), as the bytes MapLibre reads. */
-  async function make(level, tile, {empty = false, only = '', signal = null} = {}) {
+  async function make(level, tile, {what = 'streets', only = '', signal = null} = {}) {
     const pause = slices(signal), scale = 2 ** tile.z * EXTENT, x0 = tile.x * EXTENT, y0 = tile.y * EXTENT, xy = new Int32Array(24);
-    const cells = layerWriter(empty ? 'n' : 'p'), points = layerWriter('c');
-    for (const part of await (empty ? emptyParts : parts)(level, tile, only)) {
+    const cells = layerWriter(what === 'none' ? 'n' : 'p'), points = layerWriter('c'), maker = {none: emptyParts, people: peopleParts, streets: streetParts, roads: parts}[what];
+    for (const part of await maker(level, tile, only)) {
       await pause();
       const {at, xy: world, c} = shapes(part.key, part.n, part.idOf);
       for (let i = 0; i < part.n; i++) {
@@ -201,7 +242,7 @@ export function createTiler({h3, source, keep = 45000}) {
         if (right < 0 || left > EXTENT || bottom < 0 || top > EXTENT) continue;
         const [k, d] = part.read(i);
         cells.polygon(xy, n, k, d);
-        if (empty) continue;
+        if (what === 'none' || what === 'people') continue;
         const cx = Math.round(c[2 * i] * scale - x0), cy = Math.round(c[2 * i + 1] * scale - y0);
         if (cx >= 0 && cx < EXTENT && cy >= 0 && cy < EXTENT) points.point(cx, cy, k, d);
       }
@@ -216,14 +257,13 @@ export function createTiler({h3, source, keep = 45000}) {
 }
 
 /**
- * The level a view reads. An open province reads its streets from farther out (`near`: a phone waits a little longer, since
- * each cell is a shape to draw); the density has no 1 km level.
+ * The level a view reads. An open province is drawn cell by cell from farther out (`near`: a phone waits a little longer, since
+ * each cell is a shape to draw). `roads`: the road through each cell has the 1 km level and the 143 m one instead of level 9.
  */
-export function levelFor(zoom, {open = false, density = false, near = 9} = {}) {
+export function levelFor(zoom, {open = false, roads = false, near = 9} = {}) {
   if (zoom < (open ? 7 : 7.6)) return 6;
-  if (zoom >= 13.4 && !density) return 10;
-  if (zoom >= (open ? near : 10.5)) return 9;
-  return zoom >= 9.1 && !open && !density ? 8 : 7;
+  if (roads) return zoom >= 13.4 ? 10 : zoom >= 9.1 ? 8 : 7;
+  return zoom >= (open ? near : 10.5) ? 9 : 7;
 }
 /** How wide a cell of a level is, in metres, as the page says it (rounded; Thailand). */
 export const CELL_METRES = Object.freeze({6: 7000, 7: 2600, 8: 1000, 9: 380, 10: 143});

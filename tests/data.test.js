@@ -8,9 +8,7 @@ import assert from 'node:assert/strict';
 import {existsSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {h3, readBytes, readJSON, readText, ROOT, sha256} from './helpers.js';
-import {openCells, openIndex, openLinks, openOverview, readRac} from '../js/cells.js';
-import {FABRIC} from '../js/kinds.js';
-import {limitsText} from '../js/panel.js';
+import {FABRIC, openCells, openIndex, openLinks, openOverview, readRac} from '../js/cells.js';
 import {cellAt, provincesOf, readPlace} from '../js/place.js';
 
 const has = path => existsSync(join(ROOT, path)), here = has('data/index.json');
@@ -22,7 +20,7 @@ const pack = async name => { const b = readBytes(`data/${name}`); return readRac
 const percent = v => String(Math.round(v * 1000) / 10);
 
 test('every file of data/ is listed with its size and SHA-256, and the index is the one of the receipt', needs(), () => {
-  const listed = Object.keys(index.files).sort(), found = walk('data').map(p => p.slice(5)).filter(p => !['index.json', 'freshness.json'].includes(p)).sort();
+  const listed = Object.keys(index.files).sort(), found = walk('data').map(p => p.slice(5)).filter(p => !['index.json', 'freshness.json'].includes(p) && !p.startsWith('access/')).sort(); // the streets and the people are a release of their own: tests/access-data.test.js
   assert.deepEqual(found, listed);
   for (const name of listed) { const b = readBytes(`data/${name}`); assert.deepEqual([b.length, sha256(b)], [index.files[name].bytes, index.files[name].sha256], name); }
   assert.equal(listed.filter(n => /^cells\/[A-Z]{3}\.bin\.gz$/.test(n)).length, 77);
@@ -106,7 +104,6 @@ test('the figures printed in the documents are the ones of this release', needs(
   one(/มีทางแยกไม่ถึง (\d+) แห่ง \(P0\)/, p.p0MaxJunctions); one(/ตั้งแต่ ([\d.]+)% ของปลายซอยตันรวมกับทางแยก \(P1\)/, 100 * p.p1MinDeadEndShare);
   one(/ปลายซอยตันต่ำกว่า ([\d.]+)%/, 100 * p.p3MaxDeadEndShare); one(/สี่แยกตั้งแต่ ([\d.]+)% ของทางแยก/, 100 * p.p3MinFourWayShare); one(/มีทางแยกตั้งแต่ (\d+) แห่ง \(P3\)/, p.p3MinJunctions);
   one(/ห่างกันไม่เกิน (\d+) ม\. นับเป็นแห่งเดียว/, p.junctionMergeM); one(/ยาวรวมไม่เกิน (\d+) กม\./, p.singleEntranceMaxKm); one(/ทางขึ้นลงหาไกลสุด (\d+) กม\./, p.interchangeCapKm); one(/ไม่ถึง (\d+) ช่อง/, p.reachMinTargets);
-  assert.match(limitsText(p), /เป็นตาราง/, 'the page can print the limits from the release');
 });
 
 test('the checks against other sources are printed as the receipts have them', needs('receipts/calibration.json', 'receipts/coverage.json'), () => {
