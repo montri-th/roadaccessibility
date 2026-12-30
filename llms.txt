@@ -1,6 +1,6 @@
 # CityMETER · Road Accessibility
 
-> How the streets of every city in Thailand join up, read from every street in the country with one set of limits, and what that means for a place: which kinds of road pass, how many ways out there are, and from which sides and by which roads the people around it can drive in. Computed from OpenStreetMap for the whole country and summed up for 77 provinces, 928 districts, 7,436 subdistricts, 226 municipalities and the 50 districts of Bangkok. A Landometer CityMETER public demo, page release 0.2.0 (2026-12-30), in Thai and English. Not a score of cities or places, and not a forecast of visitors.
+> How the streets of every city in Thailand join up, read from every street in the country with one set of limits, and what that means for a place: which kinds of road pass, how many ways out there are, and from which sides and by which roads the people around it can drive in. Computed from OpenStreetMap for the whole country and summed up for 77 provinces, 928 districts, 7,436 subdistricts, 226 municipalities and the 50 districts of Bangkok. A Landometer CityMETER public demo, page release 0.2.1 (2026-12-30), in Thai and English. Not a score of cities or places, and not a forecast of visitors.
 
 What one figure means:
 - pattern of the streets (grid, blocks, mixed, deadends, gated, few) = what more than half of the street length is, in a hexagonal cell about 380 m wide (H3 level 9) and the six around it, about 0.86 km² in all. grid: you can drive round and come back within 1 km, with at least four blocks side by side; blocks: within 2 km; deadends: short lanes behind one entrance; gated: 500 m or more of streets behind one entrance, such as an estate or a deep lane; few: hardly any street, or the way round is longer than 2 km; mixed: nothing makes a majority. Counted from the source. A main road through the neighbourhood does not change the name, and blocks may meet at three-way junctions.
@@ -22,7 +22,7 @@ Checked against other sources: 98.2% of the cells that Department of Highways li
 
 Deep links (https://citymeter.pages.dev/roadaccessibility/, the shared CityMETER address grammar):
 - ?at={province} | ?at={province}/D/{4 digits} | ?at={province}/S/{6 digits} | ?at={province}/M/{8 digits} for a municipality, e.g. KKN, KKN/D/4001, BKK/S/104702, CMI/M/03500102
-- ?e=cell:{H3 level-10 id}&pt={lat},{lng}: a picked place; pt says which side of a divided road the point is on
+- ?pt={lat},{lng}: the place at a point, enough on its own · ?e=cell:{H3 level-10 id}&pt={lat},{lng}: the same as the page writes it; pt says which side of a divided road the point is on
 - ?m=road: the biggest road that passes, or the kinds of road close up · ?m=density: length of road per km² · ?m=people: people who can drive in · ?m=share: their share of the circle · ?f.only={kind}: one kind on the map · ?f.none=1: where the source has no road · ?view=table · ?lang=en
 
 Data and method:

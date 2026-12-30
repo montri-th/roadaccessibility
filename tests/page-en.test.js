@@ -78,7 +78,7 @@ test('the pattern of the streets reads as English: the share, what it makes of p
 test('the sides and the people read as English: the side cut off with what lies between, the road by its name, the figure as an estimate', () => {
   const text = plain(placeIn().html);
   assert.match(text, /^From which sides the roads let people in estimate/);
-  assert.match(text, /has to go round; a river \( ?แม่น้ำชี ?\) lies between/);
+  assert.match(text, /has a long way round; a river \( ?แม่น้ำชี ?\) lies between/);
   assert.match(text, /By which road they come in estimate Mittraphap Road, the road in front from the north-east 45% · from the west 20% 65%/);
   assert.match(text, /\d+% of the people within 3 km can drive in within 3 km: about [\d,]+ of [\d,]+ estimate/);
   assert.match(text, /It is not a number of visitors/);

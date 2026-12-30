@@ -4,7 +4,8 @@
  * The production grammar of js/shell/url.js plus this page's own words:
  *   at       the area: none = Thailand · BKK · BKK/D/1039 · BKK/S/103902 · a municipality CMI/M/03500102
  *   e        the picked place: cell:<15-digit id of its cell, about 143 m wide>
- *   pt       the exact point of the pick (lat,lng to 5 decimals): it says which side of a divided road the point is on
+ *   pt       the exact point of the pick (lat,lng to 5 decimals): it says which side of a divided road the point is on; alone it
+ *            picks the place at that point, so a link can be written from coordinates
  *   m        what the map reads: none = the pattern of the streets · road = the road through each cell · share = how much of the
  *            circle can come · people = the people who can drive in · density = the length of road per km²
  *   f.only   one kind on the map: grid blocks mixed deadends gated few (the patterns), F1–F7 (frontage), C1 C2 C5 C6 S (the
@@ -38,7 +39,7 @@ export function writeAddress({at, pick, measure, only, none, tableOpen, t, way =
   if (kind === 'district') p.set('district', codeOf(at));
   if (kind === 'subdistrict') p.set('sub', codeOf(at));
   if (kind === 'city') p.set('lao', codeOf(at));
-  if (pick) p.set('cell', pick.cell);
+  if (pick?.cell) p.set('cell', pick.cell);
   if (measure && measure !== 'type') p.set('metric', measure);
   if (only) p.set('only', only);
   if (none) p.set('none', '1');
@@ -56,7 +57,7 @@ export function readAddress(own, {provinces, provinceOfDigits}) {
   const cell = String(own.get('cell') || '').toLowerCase(), point = parsePoint(own.get('pt'));
   return {
     at: own.get('sub') && code ? `${code}/S/${digits}` : own.get('district') && code ? `${code}/D/${digits}` : of ? `${of}/M/${lao}` : provinces.includes(province) ? province : 'TH',
-    pick: isCellId(cell) ? {cell, point} : null,
+    pick: isCellId(cell) ? {cell, point} : point ? {cell: '', point} : null, // the page finds the cell of a bare point
     // one kind on the map asks for the map that paints it; an older word for a kind is let go
     measure: MEASURES.includes(own.get('metric')) ? own.get('metric') : measureOf(only) || 'type',
     only: measureOf(only) ? only : '',

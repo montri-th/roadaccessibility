@@ -69,7 +69,7 @@ function countryFinding({cities, areas, totals}) {
   const g = [a, b].map(c => patternShare(c.streets, 'grid')), side = (c, name) => { const k = leading(c.streets); return `<li><button type="button" class="pair-row" data-action="open" data-id="${c.id}"><span class="pair-name">${name}</span>${mixBar(c.streets.k, PATTERNS.map(x => x.series))}<span class="pair-lead">${swatch(k.series)}<span>${esc(k.short())} <b class="data-number">${pct(patternShare(c.streets, k.code))}</b></span></span></button></li>`; };
   return `<section class="finding" id="pattern"><h3 tabindex="-1">${L(`ถนน ${pct(g[0])} ใน${areas.html(a.id, {word: true})}อยู่ใน${inPattern('grid')} กรุงเทพฯ มี ${pct(g[1])}`, `${pct(g[0])} of the streets in the city of ${areas.html(a.id)} lie ${inPattern('grid')}; in Bangkok, ${pct(g[1])}`)}</h3>
 <ul class="pair">${side(a, areas.html(a.id))}${side(b, L('กรุงเทพฯ', 'Bangkok'))}</ul>
-<p>${L('ในเชียงใหม่ คนขับผ่านย่านได้หลายเส้น ในกรุงเทพฯ ถนนส่วนใหญ่อยู่หลังทางเข้าเดียว คนผ่านทางจึงรวมกันบนถนนที่ทะลุได้ไม่กี่เส้น', 'In Chiang Mai people can drive through by many streets. In Bangkok most streets lie behind one entrance, so people who pass by gather on the few that lead through')} <span class="tag is-model">${L('ข้อสรุปจากโครงสร้างถนน', 'read off the streets')}</span></p>${groups}<p class="hint">${read}</p></section>`;
+<p>${L('ในเชียงใหม่ คนขับผ่านย่านได้หลายเส้น ในกรุงเทพฯ ถนนส่วนใหญ่อยู่หลังทางเข้าเดียว คนผ่านทางจึงรวมกันบนถนนที่ทะลุได้ไม่กี่เส้น', 'In Chiang Mai people can drive through by many streets. In Bangkok most streets lie behind one entrance, so people who pass by gather on the few that lead through')} <span class="tag is-model">${L('ข้อสรุปจากโครงสร้างถนน', 'inferred from the streets')}</span></p>${groups}<p class="hint">${read}</p></section>`;
 }
 /** A place that shows each pattern plainly; tests/access-data.test.js reads each one in the release. */
 export const PATTERN_PLACES = Object.freeze({
@@ -137,7 +137,7 @@ function peopleFold(ctx, name) {
   if (!has(ctx.totals(ctx.at))) return '';
   return `<details class="fold" data-fold="people"${ctx.folds.people || ['people', 'share'].includes(ctx.measure) ? ' open' : ''}><summary>${L('คนรอบทำเลมาถึงได้แค่ไหน', 'How many of the people around can come')}</summary><div class="fold-body">${peopleFinding(ctx, name)}${spotLists(ctx, name)}${insidePeople(ctx)}</div></details>`;
 }
-function reachFold(ctx, a) { const body = reachSection(ctx, a); return body ? `<details class="fold" data-fold="reach"${ctx.folds.reach || ctx.list === REACH ? ' open' : ''}><summary>${L('ขับเข้ามาถึงได้กี่ส่วนของวง 3 กม.', 'How much of the 3 km circle can drive in')}</summary><div class="fold-body">${body}</div></details>` : ''; }
+function reachFold(ctx, a) { const body = reachSection(ctx, a); return body ? `<details class="fold" data-fold="reach"${ctx.folds.reach || ctx.list === REACH ? ' open' : ''}><summary>${L('ขับเข้ามาถึงได้กี่ส่วนของวง 3 กม.', 'From how much of the 3 km circle cars can drive in')}</summary><div class="fold-body">${body}</div></details>` : ''; }
 
 /**
  * The panel of an area. ctx: {at, areas, entry(at) → its counts of roads, totals(at) → its totals of streets and people, cities,

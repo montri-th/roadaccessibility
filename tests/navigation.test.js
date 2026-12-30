@@ -50,7 +50,9 @@ test('a place needs only its cell: the area and the exact point come from the ad
   assert.deepEqual(read(`?e=cell:${CELL}`).pick, {cell: CELL, point: null});
   assert.equal(read(`?e=cell:${CELL}`).at, 'TH');
   assert.deepEqual(read(`?at=BKK/S/103902&e=cell:${CELL.toUpperCase()}&pt=13.7,100.5`).pick, {cell: CELL, point: [100.5, 13.7]});
-  assert.equal(read('?at=BKK&pt=13.7,100.5').pick, null, 'a point without a cell is not a choice');
+  assert.deepEqual(read('?at=BKK&pt=13.7,100.5').pick, {cell: '', point: [100.5, 13.7]}, 'a point alone is a choice: the page finds its cell');
+  assert.equal(read('?pt=here').pick, null);
+  assert.equal(serialize(codec.encode(writeAddress({at: 'TH', pick: {cell: '', point: [100.5, 13.7]}}))), 'pt=13.70000,100.50000', 'until the cell is known the address keeps the point');
 });
 
 test('an address the page does not know falls back to its default, never to an error', () => {

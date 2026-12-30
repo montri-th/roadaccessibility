@@ -161,7 +161,7 @@ export function citiesSection({cities, areas, group = 'first', only = '', all = 
 <div class="segmented is-wrap" role="group" aria-label="${L('กลุ่มเมือง', 'Group of cities')}">${CITY_GROUPS.map(([id, th, en]) => `<button type="button" data-action="cities" data-id="${id}" aria-pressed="${id === group}">${L(th, en)}${count[id] ? ` <small class="data-number">${num(count[id])}</small>` : ''}</button>`).join('')}</div>
 ${k ? `<p class="hint">${L(`เรียงตามสัดส่วนของ “${k.th}”`, `In the order of the share of “${k.en}”`)} · <button type="button" class="link-button" data-action="only" data-id="${code}">${L('ยกเลิก', 'clear')}</button></p>` : group === 'first' ? '' : `<p class="hint">${L('เรียงตามสัดส่วนของตาราง เลือกรูปแบบด้านล่างเพื่อเรียงตามแบบอื่น', 'In the order of the share of street grids; choose a pattern below for another order')}</p>`}
 <ul class="city-cards">${list.slice(0, all ? undefined : SHOWN).map(c => cityCard(c, {areas, code})).join('')}</ul>
-<p class="actions">${list.length > SHOWN && !all ? `<button type="button" class="btn quiet" data-action="cities-all">${L(`ดูครบ ${num(list.length)} แห่ง`, `Show all ${num(list.length)}`)}</button>` : ''}<button type="button" class="btn quiet" data-action="city-table">${L('ดูตัวเลขของทุกเมือง', 'Every city as a table')}</button></p></section>`;
+<p class="actions">${list.length > SHOWN && !all ? `<button type="button" class="btn quiet" data-action="cities-all">${L(`ดูครบ ${num(list.length)} แห่ง`, `Show all ${num(list.length)}`)}</button>` : ''}<button type="button" class="btn quiet" data-action="city-table">${L('ดูตัวเลขของทุกเมือง', 'The figures of every city')}</button></p></section>`;
 }
 
 /** The part of a city's panel that only a city has: the drawing, its two lines and four figures beside those of its peers. */
@@ -198,7 +198,7 @@ export function streetsFinding({s, name, beside = []}) {
   const says = v > 50 ? L(`${pct(v)} ของถนนใน${name} อยู่ใน${inPattern(k.code)}`, `${pct(v)} of the streets of ${name} lie ${inPattern(k.code)}`)
     : L(`${name}ไม่มีแบบไหนเกินครึ่ง มากที่สุดคือ${esc(k.name())} ${pct(v)} และ${esc(next.x.name())} ${pct(next.v)}`, `No pattern makes up half of ${name}: the most are ${esc(k.name().toLowerCase())}, ${pct(v)}, and ${esc(next.x.name().toLowerCase())}, ${pct(next.v)}`);
   return `<section class="finding" id="pattern"><h3 tabindex="-1">${says}</h3>
-${mixBar(s.k, PATTERN_SERIES)}<p>${throughWords(s)} <span class="tag is-model">${L('ข้อสรุปจากโครงสร้างถนน', 'read off the streets')}</span></p>${patternWords(k)}${compare.length ? `<p class="hint">${L(`“${k.th}” ที่อื่น`, `“${k.en}” elsewhere`)}: ${compare.join(' · ')}</p>` : ''}</section>`;
+${mixBar(s.k, PATTERN_SERIES)}<p>${throughWords(s)} <span class="tag is-model">${L('ข้อสรุปจากโครงสร้างถนน', 'inferred from the streets')}</span></p>${patternWords(k)}${compare.length ? `<p class="hint">${L(`“${k.th}” ที่อื่น`, `“${k.en}” elsewhere`)}: ${compare.join(' · ')}</p>` : ''}</section>`;
 }
 /** Its patterns, one by one: a press keeps one on the map and lists where it is. */
 export function patternsSection({s, beside = null, besideName = '', only = '', title = '', more = ''}) {
