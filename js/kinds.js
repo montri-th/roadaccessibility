@@ -35,7 +35,7 @@ export const PATTERNS = freeze([
     'ส่วนใหญ่เป็นหมู่บ้านหรือซอยลึกที่ถนนทั้งกลุ่มใช้ปากทางเดียว', 'Mostly estates and deep lanes, where a whole group of streets shares one entrance',
     'รถทุกคันของทั้งกลุ่มผ่านปากทางเดียวกัน ข้างในไม่มีคนผ่านไปที่อื่น', 'Every car of the group passes the same entrance; nobody drives through to somewhere else'),
   pattern(6, 'few', 9, ['M30 24C34 32 32 38 36 44', 'M4 18C16 20 30 26 44 22'], 'ถนนไม่กี่เส้น', 'Few roads', 'ไม่กี่เส้น', 'Few roads',
-    'มีถนนไม่กี่เส้น น้อยกว่ามีถนนทุก 500 ม.', 'Hardly any road: less than a road every 500 m',
+    'มีถนนไม่กี่เส้น เฉลี่ยห่างกันเกิน 500 ม.', 'Hardly any road: over 500 m apart on average',
     'เข้าออกได้ไม่กี่ทาง เส้นหนึ่งปิดต้องอ้อมไกล', 'There are few ways in: when one road closes, the way round is long'),
 ]);
 /** What a street around a place is, in the order of the data: [id, series, words]. The five add up to all of its street length. */

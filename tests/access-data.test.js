@@ -86,7 +86,7 @@ test('what the page says of the limits is what the release used', needs(), () =>
   const {majorityPct, fewMetres} = index.streets.limits, html = readText('index.html'), said = [...html.matchAll(/ถ้าถนนตั้งแต่ (\d+)% ทะลุออกไปได้|ถ้าตั้งแต่ (\d+)% เป็นทางตัน/g)].map(m => +(m[1] || m[2]));
   assert.deepEqual(said, [majorityPct, majorityPct]); assert.equal(MOST, majorityPct, 'a place and a city mean the same by most');
   const [, , mixed, , , few] = PATTERNS; assert.match(mixed.th + mixed.read(), new RegExp(`ไม่มีฝั่งไหนถึง ${majorityPct}%`));
-  const spacing = +few.read().match(/ทุก (\d+) ม\./)[1]; // a road at that distance both ways, over the area of the seven cells, from the south of the country to the north
+  const spacing = +few.read().match(/ห่างกันเกิน (\d+) ม\./)[1]; // a road at that distance both ways, over the area of the seven cells, from the south of the country to the north
   for (const [lat, lng] of [[6.5, 101.3], [13.75, 100.5], [20, 100]]) { const area = 7 * h3().cellArea(h3().latLngToCell(lat, lng, 9), 'km2'), metres = (2 * 1000 * 1000 / spacing) * area; assert.ok(Math.abs(metres / fewMetres - 1) < 0.1, `${lat} ${area} ${metres}`); }
 });
 
