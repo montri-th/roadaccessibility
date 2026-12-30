@@ -19,6 +19,10 @@ def folder(tmp_path, west, east):
     (d / "frames" / "AAA.json").write_text(json.dumps({"units": {"features": [{"properties": {"i": i}, "geometry": g} for i, g in enumerate((west, east, ring(9000, 9000, 9500, 9500), west))]}})); return str(d)
 
 
+def test_every_municipality_has_an_english_name():
+    names = json.load(open(os.path.join(PIPE, "city_names_en.json"), encoding="utf-8"))["names"]; assert len(names) == 226 and all(v and v.isascii() and k.split("/")[1] == "M" for k, v in names.items()) and names["CMI/M/03500102"] == "Chiang Mai"
+
+
 def test_a_city_is_the_sum_of_its_own_cells(tmp_path):
     lean = [(c, [(x * 0.8 - y * 0.6 + 4000, x * 0.6 + y * 0.8) for x, y in p]) for c, p in mw.grid(17, 125)]; _, f, r = solve(mw.grid(17, 125) + lean)                 # two street grids: one square to the north, one turned by about 37 degrees
     places = C.outlines(folder(tmp_path, ring(-1500, -1500, 1500, 1500), ring(2500, -1500, 5500, 1500))); assert [(p["id"], p["kind"], p["name"], p["full"]) for p in places] == [("AAA/M/03", "city", "ตะวันตก", "เทศบาลนครตะวันตก"), ("AAA/M/04", "town", "ตะวันออก", "เทศบาลเมืองตะวันออก"), ("AAA/M/3", "special", "พัทยา", "เมืองพัทยา")]
