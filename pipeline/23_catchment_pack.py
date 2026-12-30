@@ -24,8 +24,13 @@ PART1 = {"parents": [("cell", "uint64"), ("start", "uint32")], "ground": [("pos"
          "places": [("all3", "uint32"), ("in3", "uint32"), ("front", "uint16"), ("cls", "uint8")]}
 JOBS = [(k, "uint32") for k in ("in3", "near3", "out3", "all5", "in5", "all1", "in1")] + [("n3", "uint16"), ("dirs", "uint16")] + [(f"road{i}", "uint16") for i in range(4)] + [(f"part{i}", "uint8") for i in range(5)] + [("sx", "int8"), ("sy", "int8")]
 PART2 = {"jobs": JOBS, "sides": [("place", "uint32"), ("bearing", "uint8"), ("road", "uint16"), ("own", "uint8")], "bits": [("into", "uint8"), ("out", "uint8")], "lines": [("kind", "uint8"), ("name", "uint16"), ("x0", "uint32"), ("y0", "uint32"), ("start", "uint32")], "steps": [("dx", "int16"), ("dy", "int16")]}
-OVER = [("cell", "uint64"), ("in3", "uint32"), ("all3", "uint32"), ("share", "uint8"), ("places", "uint16")]
+OVER = {"parents": [("cell", "uint64"), ("start", "uint32")], "cells": [("pos", "uint8"), ("in3", "uint32"), ("all3", "uint32"), ("share", "uint8"), ("places", "uint16")]}
 half_up = lambda x: np.floor(np.asarray(x, dtype=np.float64) + 0.5).astype(np.int64)
+
+
+def printed(x):
+    """People as the page prints them: three figures, tens below a thousand. The country view needs no more, and packs smaller."""
+    x = np.asarray(x, dtype=np.int64); step = 10 ** np.maximum(np.floor(np.log10(np.maximum(x, 1)) + 1e-12).astype(np.int64) - 2, 1); return (x + step // 2) // step * step
 
 
 def quartiles(group, value, n):
@@ -119,8 +124,9 @@ def run(work, snapshot, out, receipt, release):
     n = len(r["place"]); all3, in3, near3, out3 = (r[k][:n] for k in ("all3", "in3", "near3", "out3")); home = own_code >= 0; over = {}
     for level in (6, 7):
         cells, g = np.unique(h3_parent(G[r["place"][home]], level), return_inverse=True); a3, i3 = all3[home], in3[home]; cnt, qi = quartiles(g, half_up(i3), len(cells)); _, qa = quartiles(g, half_up(a3), len(cells)); m = a3 >= LEAST_PEOPLE; some, qs = quartiles(g[m], half_up(100 * i3[m] / np.maximum(a3[m], 1)), len(cells))
-        over[f"cells{level}"] = {"cell": cells, "in3": qi[:, 1], "all3": qa[:, 1], "share": np.where(some > 0, qs[:, 1] if len(qs) else 255, 255), "places": cnt}
-    put("TH.bin", [gz(encode({"schema": SCHEMA, "release": release, "least": LEAST_PEOPLE}, over, {"cells6": OVER, "cells7": OVER}))])
+        par, start = np.unique(h3_parent(cells, 5), return_index=True); over[f"parents{level}"] = {"cell": par, "start": start}
+        over[f"cells{level}"] = {"pos": child_pos(cells, level, 5), "in3": printed(qi[:, 1]), "all3": printed(qa[:, 1]), "share": np.where(some > 0, qs[:, 1] if len(qs) else 255, 255), "places": cnt}
+    put("TH.bin", [gz(encode({"schema": SCHEMA, "release": release, "least": LEAST_PEOPLE}, over, {f"{k}{level}": v for level in (6, 7) for k, v in OVER.items()}))])
     # totals by area
     ids = [(codes[p], str(d), str(u)) for p, d, u in zip(L["unit_province"], L["unit_district"], L["unit_id"])]; dk = sorted({(p, d) for p, d, _ in ids}); of_d = {x: q for q, x in enumerate(dk)}; ug = unit[r["place"]]; pick = lambda m: np.where(ug >= 0, m[ug], -1)
     T = lambda g, size: totals(g, size, all3, in3, near3, out3); nation = T(np.where(home, 0, -1), 1)[0]; per = T(own_code, len(codes)); ds = T(pick(np.array([of_d[(p, d)] for p, d, _ in ids])), len(dk)); us = T(ug, len(ids))
