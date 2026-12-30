@@ -24,7 +24,7 @@ PART1 = {"parents": [("cell", "uint64"), ("start", "uint32")], "ground": [("pos"
          "places": [("all3", "uint32"), ("in3", "uint32"), ("front", "uint16"), ("cls", "uint8")]}
 JOBS = [(k, "uint32") for k in ("in3", "near3", "out3", "all5", "in5", "all1", "in1")] + [("n3", "uint16"), ("dirs", "uint16")] + [(f"road{i}", "uint16") for i in range(4)] + [(f"part{i}", "uint8") for i in range(5)] + [("sx", "int8"), ("sy", "int8")]
 PART2 = {"jobs": JOBS, "sides": [("place", "uint32"), ("bearing", "uint8"), ("road", "uint16"), ("own", "uint8")], "bits": [("into", "uint8"), ("out", "uint8")], "lines": [("kind", "uint8"), ("name", "uint16"), ("x0", "uint32"), ("y0", "uint32"), ("start", "uint32")], "steps": [("dx", "int16"), ("dy", "int16")]}
-OVER = [("cell", "uint64"), ("in3", "uint32"), ("all3", "uint32"), ("share", "uint8"), ("n", "uint16")]
+OVER = [("cell", "uint64"), ("in3", "uint32"), ("all3", "uint32"), ("share", "uint8"), ("places", "uint16")]
 half_up = lambda x: np.floor(np.asarray(x, dtype=np.float64) + 0.5).astype(np.int64)
 
 
@@ -115,15 +115,15 @@ def run(work, snapshot, out, receipt, release):
     for k, code in enumerate(codes):
         own = np.nonzero(own_code == k)[0]
         if len(own): p1, p2, counts[code] = province(code, r, own, unit, names, table, lines, codes, release); put(code + ".bin", [p1, p2])
-    # the country view: the middle place of each wide cell
-    n = len(r["place"]); all3, in3, near3, out3 = (r[k][:n] for k in ("all3", "in3", "near3", "out3")); over = {}
+    # the country view: the middle place of each wide cell. Roads run on past the border: a place outside the country is in no figure of it
+    n = len(r["place"]); all3, in3, near3, out3 = (r[k][:n] for k in ("all3", "in3", "near3", "out3")); home = own_code >= 0; over = {}
     for level in (6, 7):
-        cells, g = np.unique(h3_parent(G[r["place"]], level), return_inverse=True); cnt, qi = quartiles(g, half_up(in3), len(cells)); _, qa = quartiles(g, half_up(all3), len(cells)); m = all3 >= LEAST_PEOPLE; some, qs = quartiles(g[m], half_up(100 * in3[m] / np.maximum(all3[m], 1)), len(cells))
-        over[f"cells{level}"] = {"cell": cells, "in3": qi[:, 1], "all3": qa[:, 1], "share": np.where(some > 0, qs[:, 1] if len(qs) else 255, 255), "n": cnt}
+        cells, g = np.unique(h3_parent(G[r["place"][home]], level), return_inverse=True); a3, i3 = all3[home], in3[home]; cnt, qi = quartiles(g, half_up(i3), len(cells)); _, qa = quartiles(g, half_up(a3), len(cells)); m = a3 >= LEAST_PEOPLE; some, qs = quartiles(g[m], half_up(100 * i3[m] / np.maximum(a3[m], 1)), len(cells))
+        over[f"cells{level}"] = {"cell": cells, "in3": qi[:, 1], "all3": qa[:, 1], "share": np.where(some > 0, qs[:, 1] if len(qs) else 255, 255), "places": cnt}
     put("TH.bin", [gz(encode({"schema": SCHEMA, "release": release, "least": LEAST_PEOPLE}, over, {"cells6": OVER, "cells7": OVER}))])
     # totals by area
     ids = [(codes[p], str(d), str(u)) for p, d, u in zip(L["unit_province"], L["unit_district"], L["unit_id"])]; dk = sorted({(p, d) for p, d, _ in ids}); of_d = {x: q for q, x in enumerate(dk)}; ug = unit[r["place"]]; pick = lambda m: np.where(ug >= 0, m[ug], -1)
-    T = lambda g, size: totals(g, size, all3, in3, near3, out3); nation = T(np.zeros(n, dtype=np.int64), 1)[0]; per = T(own_code, len(codes)); ds = T(pick(np.array([of_d[(p, d)] for p, d, _ in ids])), len(dk)); us = T(ug, len(ids))
+    T = lambda g, size: totals(g, size, all3, in3, near3, out3); nation = T(np.where(home, 0, -1), 1)[0]; per = T(own_code, len(codes)); ds = T(pick(np.array([of_d[(p, d)] for p, d, _ in ids])), len(dk)); us = T(ug, len(ids))
     lat, lon = r["lat"][r["place"]], r["lon"][r["place"]]; big = np.argsort(-in3, kind="stable")[:200000]; spot = lambda q: {"cell": f"{int(G[r['place'][q]]):x}", "in3": int(half_up(in3[q])), "all3": int(half_up(all3[q])), "at": names[ug[q]] if ug[q] >= 0 else codes[own_code[q]], "road": table[r["front"][q]]}
     nation["top"] = [spot(q) for q in apart(big[own_code[big] >= 0], in3, lat, lon, 5000, 10)]
     for k in range(len(codes)):
@@ -133,11 +133,11 @@ def run(work, snapshot, out, receipt, release):
     put("areas.json", [text({**head, "national": nation, "provinces": [{"code": x, **y} for x, y in zip(codes, per)]})]); put("units.json", [text({**head, "districts": {f"{p}/D/{d}": x for (p, d), x in zip(dk, ds)}, "subdistricts": {f"{p}/S/{u}": x for (p, _, u), x in zip(ids, us)}})])
     index = {**head, "source": ["© OpenStreetMap contributors (ODbL 1.0)", "registered people placed in homes: CityMETER · Resident (ODbL 1.0)"], "inputs": {"roads": meta["input"], "people": P}, "innerM": INNER_M, "outerM": 5000, "nearM": 1000, "kinds": ["", "river", "canal", "rail", "motorway", "coast", "water", "airfield", "military", "campus", "park"],
              "directions": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"], "provinces": counts, "files": dict(sorted(files.items()))}
-    open(os.path.join(out, "index.json"), "wb").write(text(index)); m = all3 >= LEAST_PEOPLE; q = lambda v: [round(float(x), 4) for x in np.percentile(v, [5, 25, 50, 75, 95])] if len(v) else []; rng = np.random.default_rng(2026); some = np.nonzero(m & (own_code >= 0))[0]
-    qa = {"schema": "roadaccessibility-catchment-qa/1", "release": release, "inputs": index["inputs"], "peoplePlaced": int(r["ground_tenths"].sum()) / 10, "peopleOfPlacesWithoutRoad": int(np.delete(r["ground_tenths"], r["place"]).sum()) / 10, "places": n, "placesWithPeople": int(m.sum()), "divided": len(r["side_place"]), "dividedEnteredFromIt": int(r["side_own"].sum()), "placesOutsideOutlines": int((own_code < 0).sum()),
+    open(os.path.join(out, "index.json"), "wb").write(text(index)); m = home & (all3 >= LEAST_PEOPLE); side = np.nonzero(home[r["side_place"]])[0]; q = lambda v: [round(float(x), 4) for x in np.percentile(v, [5, 25, 50, 75, 95])] if len(v) else []; rng = np.random.default_rng(2026); some = np.nonzero(m)[0]
+    qa = {"schema": "roadaccessibility-catchment-qa/1", "release": release, "inputs": index["inputs"], "peoplePlaced": int(r["ground_tenths"].sum()) / 10, "peopleOfPlacesWithoutRoad": int(np.delete(r["ground_tenths"], r["place"]).sum()) / 10, "places": int(home.sum()), "placesWithPeople": int(m.sum()), "divided": len(side), "dividedEnteredFromIt": int(r["side_own"][side].sum()), "placesOutsideTheCountry": int((~home).sum()), "placesOutsideSubdistricts": int((home & (ug < 0)).sum()),
           "share3": q(in3[m] / all3[m]), "near3": q(near3[m] / all3[m]), "outToIn": q(out3[m] / np.maximum(in3[m], 1)), "all3": q(all3[m]), "in3": q(in3[m]), "bytes": sum(f["bytes"] for f in files.values()), "firstParts": sum(f["parts"][0]["bytes"] for f in files.values() if "parts" in f), "files": len(files) + 1, "samples": samples(r, np.sort(rng.choice(some, min(160, len(some)), replace=False)), codes, own_code, table)}
-    if len(r["side_place"]):
-        x, y = r["in3"][n:n + len(r["side_place"])], r["in3"][n + len(r["side_place"]):]; k = np.maximum(x, y) >= LEAST_PEOPLE; qa["weakerSide"] = q(np.minimum(x, y)[k] / np.maximum(x, y)[k])
+    if len(side):
+        x, y = r["in3"][n + side], r["in3"][n + len(r["side_place"]) + side]; k = np.maximum(x, y) >= LEAST_PEOPLE; qa["weakerSide"] = q(np.minimum(x, y)[k] / np.maximum(x, y)[k])
     open(receipt, "w", encoding="utf-8", newline="\n").write(json.dumps(qa, ensure_ascii=False, indent=1, sort_keys=True) + "\n"); return qa
 
 
