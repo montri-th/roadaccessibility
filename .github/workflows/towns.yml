@@ -1,0 +1,35 @@
+name: Town boxes for looking at street patterns (development)
+# Cuts small boxes out of the pinned country file kept with this branch. Nothing is downloaded from the publisher; the run stops when the file is gone.
+on:
+  push:
+    branches: ["ra-1*"]
+    paths: ["dev/**", ".github/workflows/towns.yml"]
+permissions:
+  contents: read
+jobs:
+  cut:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r pipeline/requirements.txt
+      - id: in
+        run: python3 -I -c "import json; s=json.load(open('pipeline/snapshot.json')); print('file='+s['file']); print('sha='+s['sha256'])" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: work/osm
+          key: osm-${{ steps.in.outputs.file }}
+          fail-on-cache-miss: true
+      - run: echo "${{ steps.in.outputs.sha }}  work/osm/${{ steps.in.outputs.file }}" | sha256sum -c -
+      - run: |
+          mkdir -p work/run && python3 -I pipeline/01_extract.py "work/osm/${{ steps.in.outputs.file }}" pipeline/class_map.json work/run && python3 -I pipeline/20_context.py "work/osm/${{ steps.in.outputs.file }}" work/run && python3 -I dev/towns.py work/run out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: towns
+          path: out
+          retention-days: 5
