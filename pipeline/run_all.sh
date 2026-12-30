@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Every national step in order: from the country file to a release in data/. Seconds and peak memory of each step go to work/steps.json.
-# usage: pipeline/run_all.sh <country file.osm.pbf> <folder with district and subdistrict outlines> <data folder of the Road dataset> <folder with clones of the branch-point demos> [timing]
+# usage: pipeline/run_all.sh <country file.osm.pbf> <folder with district and subdistrict outlines> <data folder of the Road dataset> <folder with clones of the branch-point demos> <people grid of the Resident demo> [timing]
 set -euo pipefail
-OSM="$1"; FRAMES="$2"; ROAD="$3"; PEERS="$4"; W=work/run; PM=pipeline/parameters.json
-RELEASE=$(python3 -I -c "import json; print(json.load(open('pipeline/snapshot.json'))['release'])")
+OSM="$1"; FRAMES="$2"; ROAD="$3"; PEERS="$4"; PEOPLE="$5"; W=work/run; PM=pipeline/parameters.json
+RELEASE=$(python3 -I -c "import json; print(json.load(open('pipeline/snapshot.json'))['release'])"); PEOPLE_RELEASE=$(python3 -I -c "import json; print(json.load(open('pipeline/snapshot.json'))['catchmentRelease'])")
 rm -rf data; mkdir -p "$W" receipts data/areas; : > work/steps.tsv
 step() { local name="$1"; shift; echo "== $name"; /usr/bin/time -f "$name\t%e\t%M" -a -o work/steps.tsv "$@"
   python3 -I -c "import json; r=[l.rstrip('\n').split('\t') for l in open('work/steps.tsv') if l.count('\t')==2]; json.dump({a:{'seconds':float(b),'peakGB':round(int(c)*1024/1e9,2)} for a,b,c in r}, open('work/steps.json','w'), indent=1)"; }
@@ -21,5 +21,9 @@ step calibrate python3 -I pipeline/14_calibrate.py data "$ROAD" "$PM" receipts/c
 step backtest  python3 -I pipeline/31_backtest.py data "$PEERS" receipts/backtest.json
 step yolkpack  python3 -I pipeline/30_yolk_pack.py data work/yolk-pack receipts/yolk-pack.json
 step probes    python3 -I pipeline/32_probe_points.py data yolk/probe-points.source.json work/probe-points.json 20000 work/random-points.json
-if [ "${5:-}" = timing ]; then step timing python3 -I pipeline/03_timing.py "$W" "$PM" receipts/timing.json work/steps.json; fi
+step context   python3 -I pipeline/20_context.py "$OSM" "$W"
+step people    python3 -I pipeline/21_people.py "$PEOPLE" "$W"
+step catchment python3 -I pipeline/22_catchment.py "$W" "$PM"
+step catchpack python3 -I pipeline/23_catchment_pack.py "$W" pipeline/snapshot.json data/catchment receipts/catchment.json "$PEOPLE_RELEASE"
+if [ "${6:-}" = timing ]; then step timing python3 -I pipeline/03_timing.py "$W" "$PM" receipts/timing.json work/steps.json; fi
 cat work/steps.json

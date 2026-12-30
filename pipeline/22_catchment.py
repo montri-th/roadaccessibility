@@ -13,7 +13,9 @@ one-way streets followed:
   all5, in5    the same for 5 km; all1, in1 for 1 km, counted on cells of level 10
   bits         which cells of the 3 km circle are reached, inbound and outbound
   label        the last named main road of the shortest way in, with the direction people come from along it
-This is a model of the network: not travel time, not a number of customers. Writes work_dir/catchment.npz.
+Turns the source says are barred all day are not taken (ra_turns.py). After the places come the two sides of every divided main
+road, each entered from its own carriageway only. This is a model of the network: not travel time, not a number of customers.
+Writes work_dir/catchment.npz.
 """
 import sys, os, json, time
 
@@ -21,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from h3.api.basic_int import cell_to_latlng, grid_ring
 import ra_native as nat
+import ra_turns
 from ra_common import CODE, EARTH_R_M, F_LINK, haversine_m
 
 MASK_BYTES, LABELS, INNER_M, OUTER_M, FAR_M = 40, 4, 3000, 5000, 150
@@ -58,30 +61,32 @@ def chain_names(chain, k, name, length, total):
     return out
 
 
-def network(R, net, sm, contract, way_name, target, jobs, of_target, n_target):
-    """Contracted graph with the start points of the targets and the jobs, both ways, with the names of the main roads."""
-    picks = np.concatenate([x[k][x[k] >= 0] for x in (target, jobs) for k in ("first", "second")]); n, u, v, l, d, node_of, src, lat, lon = R.split_edges(net, sm, picks, full=True)
-    keep = np.zeros(n, dtype=bool); keep[node_of[picks]] = True; cu, cv, cl, cd, chain = contract(n, u, v, l, d, keep, chains=True)
+def network(R, net, sm, contract, way_name, target, jobs, of_target, allowed):
+    """Contracted graph with the start points of the targets and the jobs, both ways, with the names of the main roads and without the barred turns."""
+    barred = np.zeros(len(net["node_lat"]), dtype=bool); barred[[net["v" if end else "u"][e] for e, end in allowed]] = True
+    picks = np.concatenate([x[k][x[k] >= 0] for x in (target, jobs) for k in ("first", "second")] + [jobs["side"]["a"], jobs["side"]["b"]]); n, u, v, l, d, node_of, src, lat, lon = R.split_edges(net, sm, picks, full=True, off=barred)
+    n, u, v, l, d, src, lat, lon = ra_turns.split(n, u, v, l, d, src, lat, lon, allowed); keep = np.zeros(n, dtype=bool); keep[node_of[picks]] = True; cu, cv, cl, cd, chain = contract(n, u, v, l, d, keep, chains=True)
     main = (net["cls"] >= CODE["C2"]) & (net["cls"] <= CODE["C5"]) & (net["flags"] & F_LINK == 0); nm = chain_names(chain, len(cl), np.where(main, way_name[net["way"]], 0)[src], l, cl)
     used = keep.copy(); used[cu] = True; used[cv] = True; new = np.cumsum(used) - 1; cu, cv, m = new[cu], new[cv], int(used.sum()); f, b = cd >= 0, cd <= 0; w = np.concatenate([cl[f], cl[b]]).astype(np.float32)
     rptr, radj, rw, rname = nat.csr(m, np.concatenate([cv[f], cu[b]]), np.concatenate([cu[f], cv[b]]), w, np.concatenate([nm[f], nm[b]])); fptr, fadj, fw = nat.csr(m, np.concatenate([cu[f], cv[b]]), np.concatenate([cv[f], cu[b]]), w)
     node = lambda k: np.where(k >= 0, new[node_of[np.maximum(k, 0)]], -1); t1, t2 = node(target["first"]), node(target["second"]); nt = np.full(m, -1, dtype=np.int32); k = np.nonzero(t2 >= 0)[0]
     nt[t2[k][::-1]] = of_target[k[::-1]]; nt[t1[::-1]] = of_target[::-1]
-    j1, j2 = node(jobs["first"]), node(jobs["second"]); ptr = np.zeros(len(j1) + 1, dtype=np.int64); np.cumsum(1 + (j2 >= 0), out=ptr[1:]); nd = np.empty(ptr[-1], dtype=np.int32); nd[ptr[:-1]] = j1; nd[ptr[1:][j2 >= 0] - 1] = j2[j2 >= 0]
+    j1, j2 = np.concatenate([node(jobs["first"]), node(jobs["side"]["a"]), node(jobs["side"]["b"])]), node(jobs["second"]); j2 = np.concatenate([j2, np.full(len(j1) - len(j2), -1)]); ptr = np.zeros(len(j1) + 1, dtype=np.int64); np.cumsum(1 + (j2 >= 0), out=ptr[1:]); nd = np.empty(ptr[-1], dtype=np.int32); nd[ptr[:-1]] = j1; nd[ptr[1:][j2 >= 0] - 1] = j2[j2 >= 0]
     return {"rptr": rptr, "radj": radj, "rw": rw, "rname": rname, "fptr": fptr, "fadj": fadj, "fw": fw, "lat": lat[used], "lon": lon[used], "node_target": nt}, ptr, nd
 
 
-def solve(R, net, sm, ps, contract, way_name, people, log=None):
-    log = {} if log is None else log; clock = time.time; t = clock(); p9 = R.places(net, sm, ps, 9); g9 = ground(p9, people, 9); log["ground9"] = clock() - t; log["moved"] = g9["movedTenths"] / 10; log["withoutRoad"] = g9["loneTenths"] / 10
-    t = clock(); g, ptr, nd = network(R, net, sm, contract, way_name, p9, p9, g9["place"], len(g9["cell"])); log["graph9"] = clock() - t; T = {"lat": g9["lat"], "lon": g9["lon"], "people": g9["tenths"] / 10}
-    J = {"lat": p9["lat"], "lon": p9["lon"], "self": g9["place"], "ptr": ptr, "node": nd}
+def solve(R, net, sm, ps, contract, way_name, people, allowed=None, log=None):
+    log = {} if log is None else log; allowed = allowed or {}; clock = time.time; t = clock(); p9 = R.places(net, sm, ps, 9); g9 = ground(p9, people, 9); log["ground9"] = clock() - t; log["moved"] = g9["movedTenths"] / 10; log["withoutRoad"] = g9["loneTenths"] / 10
+    t = clock(); g, ptr, nd = network(R, net, sm, contract, way_name, p9, p9, g9["place"], allowed); log["graph9"] = clock() - t; T = {"lat": g9["lat"], "lon": g9["lon"], "people": g9["tenths"]}                       # summed in whole tenths, so a sum is exact
+    who = np.concatenate([np.arange(len(p9["row"])), p9["side"]["job"], p9["side"]["job"]])                       # every place, then side A and side B of the divided roads
+    J = {"lat": p9["lat"][who], "lon": p9["lon"][who], "self": g9["place"][who], "ptr": ptr, "node": nd}
     t = clock(); c = nat.catchment(g, T, J, INNER_M, OUTER_M, EARTH_R_M, True, MASK_BYTES, LABELS, FAR_M); log["search9"] = clock() - t; log["tightest"] = c["tightest"]; assert c["tightest"] > 1e-11, "a cell lies on the edge of a circle"
-    P = c["people"]; out = {"ground_cell": g9["cell"], "ground_tenths": g9["tenths"], "place": g9["place"], "all3": P[:, 0], "in3": P[:, 1], "near3": P[:, 2], "out3": P[:, 3], "all5": P[:, 4], "in5": P[:, 5], "side_streets": P[:, 6],
-                             "n3": c["n"], "bits_in": c["bits_in"], "bits_out": c["bits_out"], "label": c["label"], "label_people": c["label_people"], "front": way_name[net["way"][sm["edge"][p9["first"]]]], "front_class": net["cls"][sm["edge"][p9["first"]]]}
+    P = c["people"] / 10; out = {"ground_cell": g9["cell"], "ground_tenths": g9["tenths"], "place": g9["place"], "side_place": p9["side"]["job"], "side_bearing": p9["side"]["bearing"], "all3": P[:, 0], "in3": P[:, 1], "near3": P[:, 2], "out3": P[:, 3], "all5": P[:, 4], "in5": P[:, 5], "side_streets": P[:, 6],
+                             "n3": c["n"], "bits_in": c["bits_in"], "bits_out": c["bits_out"], "label": c["label"], "label_people": c["label_people"] / 10, "front": way_name[net["way"][sm["edge"][p9["first"]]]], "front_class": net["cls"][sm["edge"][p9["first"]]]}
     del g, c; t = clock(); p10 = R.places(net, sm, ps, 10); g10 = ground(p10, people, 10); log["ground10"] = clock() - t
-    t = clock(); g, ptr, nd = network(R, net, sm, contract, way_name, p10, p9, g10["place"], len(g10["cell"])); log["graph10"] = clock() - t
-    t = clock(); c = nat.catchment(g, {"lat": g10["lat"], "lon": g10["lon"], "people": g10["tenths"] / 10}, {**J, "self": np.full(len(p9["row"]), -1), "ptr": ptr, "node": nd}, 1000, 1000, EARTH_R_M, False); log["search10"] = clock() - t
-    out["all1"], out["in1"] = c["people"][:, 0], c["people"][:, 1]
+    t = clock(); g, ptr, nd = network(R, net, sm, contract, way_name, p10, p9, g10["place"], allowed); log["graph10"] = clock() - t
+    t = clock(); c = nat.catchment(g, {"lat": g10["lat"], "lon": g10["lon"], "people": g10["tenths"]}, {**J, "self": np.full(len(who), -1), "ptr": ptr, "node": nd}, 1000, 1000, EARTH_R_M, False); log["search10"] = clock() - t
+    out["all1"], out["in1"] = c["people"][:, 0] / 10, c["people"][:, 1] / 10
     return out
 
 
@@ -91,6 +96,7 @@ if __name__ == "__main__":
     def mod(name):
         s = importlib.util.spec_from_file_location("m_" + name[:2], os.path.join(here, name)); x = importlib.util.module_from_spec(s); s.loader.exec_module(x); return x
     work = sys.argv[1]; net, sm = mod("12_frontage.py").load(work); read = lambda f: (lambda z: {k: z[k] for k in z.files})(np.load(os.path.join(work, f))); log = {}
-    r = solve(mod("15_reach.py"), net, sm, read("passes.npz"), mod("10_graph.py").contract, read("context.npz")["way_name"], read("people.npz"), log); np.savez(os.path.join(work, "catchment.npz"), **r)
-    some = r["all3"] >= 1000; print(json.dumps({"places": len(r["place"]), "withPeople": int(some.sum()), "medianShare3km": round(float(np.median(r["in3"][some] / r["all3"][some])), 4) if some.any() else None,
+    c = read("context.npz"); w = np.load(os.path.join(work, "ways.npz")); ref, way_id = w["ref"], w["way_id"]; allowed, lost = ra_turns.find(net, ref[net["c0"]], ref[net["c1"]], way_id, c["turns"]); del ref; log["barredTurnsAt"] = len(allowed); log["barsNotPlaced"] = lost
+    r = solve(mod("15_reach.py"), net, sm, read("passes.npz"), mod("10_graph.py").contract, c["way_name"], read("people.npz"), allowed, log); np.savez(os.path.join(work, "catchment.npz"), **r)
+    n = len(r["place"]); some = r["all3"][:n] >= 1000; print(json.dumps({"places": n, "divided": len(r["side_place"]), "withPeople": int(some.sum()), "medianShare3km": round(float(np.median(r["in3"][:n][some] / r["all3"][:n][some])), 4) if some.any() else None,
                       "log": {k: float(f"{v:.4g}") for k, v in log.items()}, "peakGB": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024 / 1e9, 2)}))

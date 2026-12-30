@@ -42,10 +42,15 @@ def start_points(net, sm, ps, cells, centres, level):
     return row, pick, side
 
 
-def split_edges(net, sm, picks, full=False):
-    """Cut the edges at the picked sample points. Returns the new edges and the node of each pick; full: the edge each came from and where the nodes lie."""
+def split_edges(net, sm, picks, full=False, off=None):
+    """Cut the edges at the picked sample points. Returns the new edges and the node of each pick; full: the edge each came from and where the nodes lie.
+
+    off: nodes no pick may stand on; a pick there moves 1 m along its road.
+    """
     drive = np.nonzero(net["cls"] != CODE["U"])[0]; n = len(net["node_lat"]); L = net["len"]
     p = np.unique(picks); e, pos = sm["edge"][p], sm["pos"][p].astype(np.float64)
+    if off is not None:
+        step = np.minimum(1.0, L[e] / 3); pos = np.where((pos <= 0.01) & off[net["u"][e]], step, np.where((pos >= L[e] - 0.01) & off[net["v"][e]], L[e] - step, pos))
     at_u, at_v = pos <= 0.01, pos >= L[e] - 0.01; mid = ~(at_u | at_v)
     node = np.where(at_u, net["u"][e], net["v"][e]).astype(np.int64); node[mid] = n + np.arange(mid.sum())
     cuts_e = np.concatenate([drive, e[mid], drive]); cuts_pos = np.concatenate([np.zeros(len(drive)), pos[mid], L[drive]])

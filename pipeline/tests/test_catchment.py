@@ -26,7 +26,7 @@ def crowd(size, step=40, where=lambda x, y: True, tenths=10):
 def solve(spec, people, names=None):
     w = mw.ways(spec); net = G.build(w); sm = G.sample_edges(w, net, 20); ps = F.passes(net, sm, P); nm = np.zeros(len(w["way_id"]), dtype=np.int64)
     for i, k in (names or {}).items(): nm[i] = k
-    log = {}; r = C.solve(R, net, sm, ps, G.contract, nm, people, log); return (net, sm, ps, nm), r, log
+    log = {}; r = C.solve(R, net, sm, ps, G.contract, nm, people, None, log); return (net, sm, ps, nm), r, log
 
 
 def row_at(r, x, y):
