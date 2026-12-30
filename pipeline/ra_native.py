@@ -94,7 +94,7 @@ def bins(lat, lon, size):
 
 
 def catchment(net, targets, jobs, inner, outer, earth_r, outbound=True, mask_bytes=0, labels=0, far=150.0):
-    """See ra_native.c. net: rptr, radj, rw, rname, fptr, fadj, fw, lat, lon (nodes, degrees), node_target. targets: lat, lon, people. jobs: lat, lon, self, ptr, node.
+    """See ra_native.c. net: rptr, radj, rw, rname, fptr, fadj, fw, lat, lon (nodes, degrees), node_target. targets: lat, lon, people. jobs: lat, lon, self, front (the row of the name of the road in front, 0 none), ptr, node.
 
     Returns people (jobs x 7), n (targets in the inner circle), inbound and outbound bits, the names and directions people come in by, and how near
     to the edge of the inner circle the closest target lies, as a share of its radius.
@@ -102,11 +102,11 @@ def catchment(net, targets, jobs, inner, outer, earth_r, outbound=True, mask_byt
     lat, lon = np.radians(targets["lat"]), np.radians(targets["lon"]); jlat, jlon = np.radians(jobs["lat"]), np.radians(jobs["lon"]); nj = len(jlat); size = outer / 2 / earth_r
     lat0, lon0, ny, nx, bptr, bcell = bins(lat, lon, size); txyz, jxyz = _xyz(lat, lon), _xyz(jlat, jlon); w = targets["people"].astype(np.float64); near = ctypes.c_double(0)
     P = np.zeros((nj, 7)); n = np.zeros(nj, dtype=np.int32); bits = np.zeros((nj, 2, max(mask_bytes, 1)), dtype=np.uint8); lab = np.zeros((nj, max(labels, 1)), dtype=np.int32); labp = np.zeros((nj, max(labels, 1)))
-    js, jp, jn = jobs["self"].astype(np.int32), jobs["ptr"].astype(np.int64), jobs["node"].astype(np.int32); la, lo = np.radians(net["lat"]), np.radians(net["lon"])
+    js, jf, jp, jn = jobs["self"].astype(np.int32), jobs["front"].astype(np.int32), jobs["ptr"].astype(np.int64), jobs["node"].astype(np.int32); la, lo = np.radians(net["lat"]), np.radians(net["lon"])
     I, D, i4 = ctypes.c_int64, ctypes.c_double, ctypes.c_int32
     bad = lib().catchment(I(len(net["rptr"]) - 1), _p(net["rptr"]), _p(net["radj"]), _p(net["rw"]), _p(net["rname"]), _p(net["fptr"]), _p(net["fadj"]), _p(net["fw"]), _p(la), _p(lo), _p(net["node_target"]),
                           I(len(lat)), _p(txyz), _p(lat), _p(lon), _p(w), _p(bptr), _p(bcell), D(lat0), D(lon0), D(size), i4(ny), i4(nx),
-                          I(nj), _p(jxyz), _p(jlat), _p(jlon), _p(js), _p(jp), _p(jn), D(inner), D(outer), i4(int(outbound)), D(far), D(earth_r), i4(mask_bytes), i4(labels),
+                          I(nj), _p(jxyz), _p(jlat), _p(jlon), _p(js), _p(jf), _p(jp), _p(jn), D(inner), D(outer), i4(int(outbound)), D(far), D(earth_r), i4(mask_bytes), i4(labels),
                           _p(P), _p(n), _p(bits), _p(lab), _p(labp), ctypes.byref(near))
     if bad:
         raise MemoryError(f"catchment returned {bad}")

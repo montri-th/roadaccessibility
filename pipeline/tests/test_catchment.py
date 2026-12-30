@@ -98,3 +98,28 @@ def test_people_file_of_the_sibling_demo(tmp_path):
     p, files, n = H.people(str(tmp_path)); assert (files, n, p["tenths9"].sum(), p["tenths10"].sum()) == (1, 3, 2160, 2160)
     assert h3.latlng_to_cell(21 - 8700.5 / 1200, 97 + 4200.5 / 1200, 10) in {h3.int_to_str(int(c)) for c in p["cell10"]} and (np.diff(p["cell9"].astype(np.int64)) > 0).all()
     assert H.varints(b"\x7f\x80\x01\xff\xff\x03").tolist() == [127, 128, 65535]
+
+
+def by_road(r, i):
+    """{(name, direction): share of those who can come} of a place."""
+    return {(int(k) >> 3, int(k) & 7): round(float(v) / r["in3"][i], 3) for k, v in zip(r["label"][i], r["label_people"][i]) if v > 0}
+
+
+def test_the_road_in_front_gives_way_to_the_road_people_come_from():
+    x = list(range(-2400, 2401, 200)); y = list(range(0, 2401, 200))                                     # road 7 in front, road 9 joins it 1 km to the east and runs north
+    spec = [("C3", [(a, 0) for a in x]), ("C3", [(1000, b) for b in y])] + [("C6", [(1000, b), (1400, b)]) for b in y[2:]]
+    _, r, _ = solve(spec, crowd(2600, where=lambda a, b: abs(b) <= 40 or (900 <= a <= 1450 and b >= 300)), {0: 7, 1: 9}); i = row_at(r, 0, 0); at = by_road(r, i); assert r["front"][i] == 7
+    assert set(at) == {(9, 0), (7, 2), (7, 6)} and at[(9, 0)] > 0.25 and abs(sum(at.values()) + r["side_streets"][i] / r["in3"][i] - 1) < 0.01, at      # from the north by road 9; along the road in front from the east and the west
+    away = by_road(r, row_at(r, 1000, 1000)); assert r["front"][row_at(r, 1000, 1000)] == 9 and (7, 6) in away and all(k[0] in (7, 9) for k in away), away
+
+
+def test_a_main_road_that_is_only_crossed_is_not_the_road_people_come_by():
+    spec = [("C6", [(0, b) for b in range(0, 601, 200)]), ("C2", [(-2000, 600), (0, 600), (30, 600), (2000, 600)]), ("C6", [(30, 600), (30, 1000), (30, 2000)]), ("C6", [(-300, 1000), (30, 1000), (400, 1000)])]
+    _, r, _ = solve(spec, crowd(2200, where=lambda a, b: b >= 900 and abs(a) <= 420), {1: 5}); i = row_at(r, 0, 0); assert sum(by_road(r, i).values()) < 0.01 and r["in3"][i] > 100          # but for whoever lives on it
+    _, r, _ = solve(spec, crowd(2200, where=lambda a, b: b >= 500), {1: 5}); at = by_road(r, row_at(r, 0, 0)); assert {k[0] for k in at} == {5} and 0 < sum(at.values()) < 1, at
+
+
+def test_where_a_place_is_entered_is_kept_in_metres_from_the_middle_of_its_cell():
+    _, r, _ = solve(mw.grid(21, 200), crowd(1800)); i = row_at(r, 0, 0); lat, lon = h3.cell_to_latlng(h3.int_to_str(int(r["ground_cell"][r["place"][i]]))); dx, dy = r["start"][i]
+    e, n = (lon - mw.LON0) * 111194.93 * np.cos(np.radians(lat)) + dx, (lat - mw.LAT0) * 111194.93 + dy; off = lambda v: abs(v - 200 * round(v / 200))
+    assert min(off(e), off(n)) < 1.5 and np.abs(r["start"]).max() < 240                                   # on a street of the grid, inside its cell

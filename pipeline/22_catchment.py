@@ -12,7 +12,11 @@ one-way streets followed:
   out3         those of them the place can drive out to within 3 km
   all5, in5    the same for 5 km; all1, in1 for 1 km, counted on cells of level 10
   bits         which cells of the 3 km circle are reached, inbound and outbound
-  label        the last named main road of the shortest way in, with the direction people come from along it
+  label        the last named main road of the shortest way in, other than the road in front of the place, with the direction
+               people come from along it; the road in front itself for those who use no other
+  start        where the place is entered: metres east and north of the middle of its cell
+  side_road    the name of the divided road; side_own whether the place itself is entered from it, from both sides together (else its
+               nearest road is another one, and the divided road only passes through the cell)
 Turns the source says are barred all day are not taken (ra_turns.py). After the places come the two sides of every divided main
 road, each entered from its own carriageway only. This is a model of the network: not travel time, not a number of customers.
 Writes work_dir/catchment.npz.
@@ -79,10 +83,13 @@ def solve(R, net, sm, ps, contract, way_name, people, allowed=None, log=None):
     log = {} if log is None else log; allowed = allowed or {}; clock = time.time; t = clock(); p9 = R.places(net, sm, ps, 9); g9 = ground(p9, people, 9); log["ground9"] = clock() - t; log["moved"] = g9["movedTenths"] / 10; log["withoutRoad"] = g9["loneTenths"] / 10
     t = clock(); g, ptr, nd = network(R, net, sm, contract, way_name, p9, p9, g9["place"], allowed); log["graph9"] = clock() - t; T = {"lat": g9["lat"], "lon": g9["lon"], "people": g9["tenths"]}                       # summed in whole tenths, so a sum is exact
     who = np.concatenate([np.arange(len(p9["row"])), p9["side"]["job"], p9["side"]["job"]])                       # every place, then side A and side B of the divided roads
-    J = {"lat": p9["lat"][who], "lon": p9["lon"][who], "self": g9["place"][who], "ptr": ptr, "node": nd}
+    pick = np.concatenate([p9["first"], p9["side"]["a"], p9["side"]["b"]]); edge = sm["edge"][pick]; front = way_name[net["way"][edge]]; count = len(p9["row"])     # the road each job is entered from
+    J = {"lat": p9["lat"][who], "lon": p9["lon"][who], "self": g9["place"][who], "front": front, "ptr": ptr, "node": nd}
+    start = np.stack([np.radians(sm["lon"][pick] - J["lon"]) * np.cos(np.radians(J["lat"])), np.radians(sm["lat"][pick] - J["lat"])], axis=1) * EARTH_R_M
     t = clock(); c = nat.catchment(g, T, J, INNER_M, OUTER_M, EARTH_R_M, True, MASK_BYTES, LABELS, FAR_M); log["search9"] = clock() - t; log["tightest"] = c["tightest"]; assert c["tightest"] > 1e-11, "a cell lies on the edge of a circle"
     P = c["people"] / 10; out = {"ground_cell": g9["cell"], "ground_tenths": g9["tenths"], "place": g9["place"], "side_place": p9["side"]["job"], "side_bearing": p9["side"]["bearing"], "all3": P[:, 0], "in3": P[:, 1], "near3": P[:, 2], "out3": P[:, 3], "all5": P[:, 4], "in5": P[:, 5], "side_streets": P[:, 6],
-                             "n3": c["n"], "bits_in": c["bits_in"], "bits_out": c["bits_out"], "label": c["label"], "label_people": c["label_people"] / 10, "front": way_name[net["way"][sm["edge"][p9["first"]]]], "front_class": net["cls"][sm["edge"][p9["first"]]]}
+                             "n3": c["n"], "bits_in": c["bits_in"], "bits_out": c["bits_out"], "label": c["label"], "label_people": c["label_people"] / 10, "front": front[:count], "front_class": net["cls"][edge[:count]], "start": start,
+                             "side_road": front[count:count + len(p9["side"]["job"])], "side_own": p9["second"][p9["side"]["job"]] >= 0}
     del g, c; t = clock(); p10 = R.places(net, sm, ps, 10); g10 = ground(p10, people, 10); log["ground10"] = clock() - t
     t = clock(); g, ptr, nd = network(R, net, sm, contract, way_name, p10, p9, g10["place"], allowed); log["graph10"] = clock() - t
     t = clock(); c = nat.catchment(g, {"lat": g10["lat"], "lon": g10["lon"], "people": g10["tenths"]}, {**J, "self": np.full(len(who), -1), "ptr": ptr, "node": nd}, 1000, 1000, EARTH_R_M, False); log["search10"] = clock() - t

@@ -194,12 +194,15 @@ int reach_sides(int64_t nn, const int64_t *rptr, const int32_t *radj, const floa
  * For each job: people inside the circles of radius rm and ro, those that can drive in within the same distance, those of the inner circle that
  * can drive in within ro, those of the inner circle that can be driven to within rm (outbound); which targets of the inner circle are reached
  * (one bit each, in the order of the targets, inbound and outbound); and the road they come in by: the last named main road of the shortest way
- * in, with the direction they come from along it (eight directions from north, read `far` metres back).
+ * in other than the one in front of the place (jfront: the row of its name), with the direction they come from along it (eight directions from
+ * north, read `far` metres back). Those who use no other come by the road in front, or by no named main road at all. A main road used for less
+ * than CROSS metres before the next one is only crossed and does not count.
  * r*: arcs reversed, with the row of the name of each arc (0 none); f*: arcs as driven. nlat/nlon: nodes in radians.
  * out_p per job: all_m, in_m, in_m_within_o, out_m, all_o, in_o, people who come in without any named main road; out_n: targets in the inner circle;
  * bits: 2 * mb bytes per job; lab per job: nl pairs of (name row * 8 + direction), labp the people of each, largest first. */
-typedef struct { double *dist; int32_t *stamp; int32_t now; int32_t *prev, *arc, *lab, *anc; int8_t *dir; int32_t *list; int64_t nlist, cap; heap h; } tree;
+typedef struct { double *dist; int32_t *stamp; int32_t now; int32_t *prev, *arc, *lab, *anc; int8_t *dir, *on; int32_t *list; int64_t nlist, cap; heap h; } tree;
 typedef struct { int32_t t; double q, b; } inside;
+#define CROSS 60.0
 static int by_target(const void *a, const void *b) { int32_t x = ((const inside *)a)->t, y = ((const inside *)b)->t; return (x > y) - (x < y); }
 static int eighth(double lat1, double lon1, double lat2, double lon2) {
   double b = atan2((lon2 - lon1) * cos((lat1 + lat2) / 2), lat2 - lat1) * 57.29577951308232 + 382.5; return ((int)(b / 45.0)) & 7;
@@ -221,14 +224,14 @@ static void grow(tree *s, const int64_t *ptr, const int32_t *adj, const float *w
 int catchment(int64_t nn, const int64_t *rptr, const int32_t *radj, const float *rw, const int32_t *rname, const int64_t *fptr, const int32_t *fadj, const float *fw,
               const double *nlat, const double *nlon, const int32_t *node_target,
               int64_t nt, const double *txyz, const double *tlat, const double *tlon, const double *tw, const int64_t *bptr, const int32_t *bcell, double lat0, double lon0, double bin, int32_t nby, int32_t nbx,
-              int64_t njob, const double *jxyz, const double *jlat, const double *jlon, const int32_t *jself, const int64_t *jptr, const int32_t *jnode,
+              int64_t njob, const double *jxyz, const double *jlat, const double *jlon, const int32_t *jself, const int32_t *jfront, const int64_t *jptr, const int32_t *jnode,
               double rm, double ro, int32_t outbound, double far, double R, int32_t mb, int32_t nl, double *out_p, int32_t *out_n, uint8_t *bits, int32_t *lab, double *labp, double *tightest) {
   double a = 2 * sin(rm / (2 * R)), b2 = 2 * sin(ro / (2 * R)); const double lm = a * a, lo = b2 * b2, span = ro / R; int bad = 0; double closest = 1;
 #pragma omp parallel reduction(min : closest)
   {
-    tree s; memset(&s, 0, sizeof s); s.dist = malloc(nn * 8); s.stamp = calloc(nn, 4); s.prev = malloc(nn * 4); s.arc = malloc(nn * 4); s.lab = malloc(nn * 4); s.anc = malloc(nn * 4); s.dir = malloc(nn);
+    tree s; memset(&s, 0, sizeof s); s.dist = malloc(nn * 8); s.stamp = calloc(nn, 4); s.prev = malloc(nn * 4); s.arc = malloc(nn * 4); s.lab = malloc(nn * 4); s.anc = malloc(nn * 4); s.dir = malloc(nn); s.on = malloc(nn);
     int32_t *seen = malloc(nt * 4), *slot = malloc(nt * 4); int64_t cap = 4096, ncode = 0, ccap = 256; inside *in = malloc(cap * sizeof(inside)); int32_t *code = malloc(ccap * 4); double *cp = malloc(ccap * 8);
-    if (!s.dist || !s.stamp || !s.prev || !s.arc || !s.lab || !s.anc || !s.dir || !seen || !slot || !in || !code || !cp) bad = 1; else { memset(seen, 0xff, nt * 4); memset(slot, 0xff, nt * 4); }
+    if (!s.dist || !s.stamp || !s.prev || !s.arc || !s.lab || !s.anc || !s.dir || !s.on || !seen || !slot || !in || !code || !cp) bad = 1; else { memset(seen, 0xff, nt * 4); memset(slot, 0xff, nt * 4); }
 #pragma omp for schedule(dynamic, 64)
     for (int64_t j = 0; j < njob; j++) {
       if (bad) continue;
@@ -252,9 +255,13 @@ int catchment(int64_t nn, const int64_t *rptr, const int32_t *radj, const float 
         for (int64_t i = 0; i < s.nlist; i++) {
           int32_t v = s.list[i], p = s.prev[v]; double d = s.dist[v];
           if (pass == 0 && nl) {                                      /* parents are settled first, so the label of the road is ready */
-            if (p < 0) s.lab[v] = 0;
-            else if (s.lab[p]) { s.lab[v] = s.lab[p]; s.anc[v] = s.anc[p]; s.dir[v] = s.dir[p]; }
-            else { s.lab[v] = s.arc[v]; s.anc[v] = p; s.dir[v] = -1; }
+            int32_t f = jfront[j], q = p, name = s.arc[v];
+            if (p >= 0 && s.lab[p] && s.lab[p] != f && s.on[p] && name != s.lab[p] && s.dist[p] - s.dist[s.anc[p]] < CROSS) q = s.anc[p];   /* only crossed: read on as if from where it was met */
+            if (p < 0) { s.lab[v] = 0; s.on[v] = 0; }
+            else if (s.lab[q] && s.lab[q] != f) { s.on[v] = (int8_t)(q == p && s.on[p] && name == s.lab[p]); s.lab[v] = s.lab[q]; s.anc[v] = s.anc[q]; s.dir[v] = s.dir[q]; }
+            else if (name && name != f) { s.lab[v] = name; s.anc[v] = p; s.dir[v] = -1; s.on[v] = 1; }
+            else if (s.lab[q]) { s.lab[v] = s.lab[q]; s.anc[v] = s.anc[q]; s.dir[v] = s.dir[q]; s.on[v] = 0; }                              /* still by the road in front */
+            else { s.lab[v] = name; s.anc[v] = p; s.dir[v] = -1; s.on[v] = 0; }
             if (s.lab[v] && s.dir[v] < 0 && d - s.dist[s.anc[v]] >= far) s.dir[v] = (int8_t)eighth(nlat[s.anc[v]], nlon[s.anc[v]], nlat[v], nlon[v]);
           }
           int32_t t = node_target[v]; if (t < 0 || seen[t] == mark) continue; seen[t] = mark;
@@ -278,7 +285,7 @@ int catchment(int64_t nn, const int64_t *rptr, const int32_t *radj, const float 
         lab[nl * j + r] = top < 0 ? 0 : code[top]; labp[nl * j + r] = top < 0 ? 0 : cp[top]; if (top >= 0) cp[top] = 0;
       }
     }
-    free(s.dist); free(s.stamp); free(s.prev); free(s.arc); free(s.lab); free(s.anc); free(s.dir); free(s.list); free(s.h.a); free(seen); free(slot); free(in); free(code); free(cp);
+    free(s.dist); free(s.stamp); free(s.prev); free(s.arc); free(s.lab); free(s.anc); free(s.dir); free(s.on); free(s.list); free(s.h.a); free(seen); free(slot); free(in); free(code); free(cp);
   }
   *tightest = closest; return bad;
 }

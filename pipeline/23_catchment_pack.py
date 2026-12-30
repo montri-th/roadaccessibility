@@ -5,8 +5,8 @@ usage: python3 -I pipeline/23_catchment_pack.py <work_dir> <snapshot.json> <out_
 
 A province file is two gzip parts one after the other, so the page can answer from the first while the second still arrives:
   1  parents, ground (every cell that counts in a circle of the province, with its people) and places (the totals the map shows)
-  2  the rest of the totals, the two sides of divided roads, the roads people come in by, which cells are reached, and the lines
-     that can lie between two places
+  2  the rest of the totals, the two sides of divided roads, the roads people come in by, where the place is entered (`sx` east and
+     `sy` north of the middle of its cell, in steps of 2 m), which cells are reached, and the lines that can lie between two places
 Both are RAC1 (ra_pack.py). See docs/data-contract.md, `roadaccessibility-catchment/1`.
 """
 import sys, os, json, gzip, hashlib
@@ -22,8 +22,8 @@ from ra_pack import child_pos, encode
 SCHEMA, LEAST_PEOPLE, INNER_M, NONE16 = "roadaccessibility-catchment/1", 1000, 3000, 65535
 PART1 = {"parents": [("cell", "uint64"), ("start", "uint32")], "ground": [("pos", "uint8"), ("tenths", "uint16"), ("unit", "uint16"), ("place", "uint8")],
          "places": [("all3", "uint32"), ("in3", "uint32"), ("front", "uint16"), ("cls", "uint8")]}
-JOBS = [(k, "uint32") for k in ("in3", "near3", "out3", "all5", "in5", "all1", "in1")] + [("n3", "uint16"), ("dirs", "uint16")] + [(f"road{i}", "uint16") for i in range(4)] + [(f"part{i}", "uint8") for i in range(5)]
-PART2 = {"jobs": JOBS, "sides": [("place", "uint32"), ("bearing", "uint8")], "bits": [("into", "uint8"), ("out", "uint8")], "lines": [("kind", "uint8"), ("name", "uint16"), ("x0", "uint32"), ("y0", "uint32"), ("start", "uint32")], "steps": [("dx", "int16"), ("dy", "int16")]}
+JOBS = [(k, "uint32") for k in ("in3", "near3", "out3", "all5", "in5", "all1", "in1")] + [("n3", "uint16"), ("dirs", "uint16")] + [(f"road{i}", "uint16") for i in range(4)] + [(f"part{i}", "uint8") for i in range(5)] + [("sx", "int8"), ("sy", "int8")]
+PART2 = {"jobs": JOBS, "sides": [("place", "uint32"), ("bearing", "uint8"), ("road", "uint16"), ("own", "uint8")], "bits": [("into", "uint8"), ("out", "uint8")], "lines": [("kind", "uint8"), ("name", "uint16"), ("x0", "uint32"), ("y0", "uint32"), ("start", "uint32")], "steps": [("dx", "int16"), ("dy", "int16")]}
 OVER = [("cell", "uint64"), ("in3", "uint32"), ("all3", "uint32"), ("share", "uint8"), ("n", "uint16")]
 half_up = lambda x: np.floor(np.asarray(x, dtype=np.float64) + 0.5).astype(np.int64)
 
@@ -79,25 +79,28 @@ def province(code, r, own, unit, unit_names, table, lines, codes_at, release):
     parent = h3_parent(G[ground], 7); par, start = np.unique(parent, return_index=True); used, u = np.unique(unit[ground], return_inverse=True); u = np.where(used[u] < 0, NONE16, u - int((used < 0).any()))
     side = np.nonzero(np.isin(r["side_place"], own))[0]; job = np.concatenate([own, n + side, n + ns + side]); in3 = r["in3"][job]; lab, share = r["label"][job], np.where(in3[:, None] > 0, half_up(100 * r["label_people"][job] / np.maximum(in3, 1e-9)[:, None]), 0)
     six = {int(x) for c in np.unique(h3_parent(G[mine], 6)).tolist() for x in grid_disk(c, 1)}; keep = [x for x in lines if any(int(c) in six for c in x[4])]
-    names = np.unique(np.concatenate([r["front"][own], (lab >> 3).ravel(), np.array([x[1] for x in keep], dtype=np.int64), [0]])); local = lambda a: np.searchsorted(names, a)
+    names = np.unique(np.concatenate([r["front"][own], r["side_road"][side], (lab >> 3).ravel(), np.array([x[1] for x in keep], dtype=np.int64), [0]])); local = lambda a: np.searchsorted(names, a)
     head = {"schema": SCHEMA, "release": release, "province": code}; first = {**head, "part": 1, "units": [unit_names[i] for i in used if i >= 0], "names": [table[i] for i in names]}
     p1 = encode(first, {"parents": {"cell": par, "start": start}, "ground": {"pos": child_pos(G[ground], 9, 7), "tenths": r["ground_tenths"][ground], "unit": u, "place": kind},
                         "places": {"all3": half_up(r["all3"][own]), "in3": half_up(r["in3"][own]), "front": local(r["front"][own]), "cls": r["front_class"][own]}}, PART1)
     mb = int(-(-int(r["n3"][job].max()) // 8)); bi, bo = r["bits_in"][job][:, :mb], r["bits_out"][job][:, :mb]; J = {k: half_up(r[k][job]) for k in ("in3", "near3", "out3", "all5", "in5", "all1", "in1")}
     J.update({"n3": r["n3"][job], "dirs": sum((lab[:, i] & 7).astype(np.int64) << (3 * i) for i in range(4)), **{f"road{i}": local(lab[:, i] >> 3) for i in range(4)}, **{f"part{i}": share[:, i] for i in range(4)}, "part4": np.where(in3 > 0, half_up(100 * r["side_streets"][job] / np.maximum(in3, 1e-9)), 0)})
+    s = half_up(r["start"][job] / 2); assert np.abs(s).max() <= 127, "a place is entered outside its cell"; J.update({"sx": s[:, 0], "sy": s[:, 1]})
     cnt = np.array([len(x[2]) - 1 for x in keep], dtype=np.int64); at = np.concatenate([[0], np.cumsum(cnt)]); join = lambda i: np.concatenate([np.diff(x[i]) for x in keep]) if keep else np.zeros(0, np.int64)
-    p2 = encode({**head, "part": 2, "maskBytes": mb, "places": len(own)}, {"jobs": J, "sides": {"place": np.searchsorted(own, r["side_place"][side]), "bearing": half_up(r["side_bearing"][side]) % 180}, "bits": {"into": bi.ravel(), "out": (bi ^ bo).ravel()},
+    p2 = encode({**head, "part": 2, "maskBytes": mb, "places": len(own)}, {"jobs": J, "sides": {"place": np.searchsorted(own, r["side_place"][side]), "bearing": half_up(r["side_bearing"][side]) % 180, "road": local(r["side_road"][side]), "own": r["side_own"][side]}, "bits": {"into": bi.ravel(), "out": (bi ^ bo).ravel()},
                  "lines": {"kind": np.array([x[0] for x in keep]), "name": local(np.array([x[1] for x in keep], dtype=np.int64)), "x0": np.array([x[2][0] for x in keep], dtype=np.int64), "y0": np.array([x[3][0] for x in keep], dtype=np.int64), "start": at[:-1]}, "steps": {"dx": join(2), "dy": join(3)}}, PART2)
     return gz(p1), gz(p2), {"places": len(own), "sides": len(side), "ground": len(ground), "lines": len(keep)}
 
 
-def samples(r, rows, codes, own_code):
-    """A few places read straight from the national arrays: the page's reader must give the same six directions (tests/catchment.test.js)."""
-    out = []; lat, lon, w = r["lat"], r["lon"], r["ground_tenths"]
+def samples(r, rows, codes, own_code, table):
+    """A few places read straight from the national arrays: the page's reader must give the same figures, six directions and roads (tests/data.test.js)."""
+    out = []; lat, lon, w = r["lat"], r["lon"], r["ground_tenths"]; n, ns = len(r["place"]), len(r["side_place"]); side = {int(p): k for k, p in enumerate(r["side_place"].tolist())}
+    roads = lambda j: [[table[int(l) >> 3][0], int(l) & 7, int(half_up(100 * p / r["in3"][j]))] for l, p in zip(r["label"][j].tolist(), r["label_people"][j].tolist()) if l >> 3 and p > 0 and half_up(100 * p / r["in3"][j]) > 0]
     for i in rows.tolist():
         a = r["place"][i]; k = np.nonzero(haversine_m(lat[a], lon[a], lat, lon) <= INNER_M)[0]; assert len(k) == r["n3"][i]
         s = ((np.degrees(np.arctan2((lon[k] - lon[a]) * np.cos(np.radians(lat[a])), lat[k] - lat[a])) + 390) % 360 // 60).astype(np.int64); bits = lambda b: np.unpackbits(b[i], bitorder="little")[:len(k)] == 1; per = lambda m: np.bincount(s[m], weights=w[k][m], minlength=6).astype(np.int64).tolist()
-        out.append({"cell": f"{int(r['ground_cell'][a]):x}", "province": codes[own_code[i]], "all3": int(half_up(r["all3"][i])), "in3": int(half_up(r["in3"][i])), "near3": int(half_up(r["near3"][i])), "out3": int(half_up(r["out3"][i])), "all": per(np.ones(len(k), bool)), "in": per(bits(r["bits_in"])), "out": per(bits(r["bits_out"]))})
+        out.append({"cell": f"{int(r['ground_cell'][a]):x}", "province": codes[own_code[i]], "all3": int(half_up(r["all3"][i])), "in3": int(half_up(r["in3"][i])), "near3": int(half_up(r["near3"][i])), "out3": int(half_up(r["out3"][i])), "all": per(np.ones(len(k), bool)), "in": per(bits(r["bits_in"])), "out": per(bits(r["bits_out"])), "roads": roads(i), "start": [int(x) * 2 for x in half_up(r["start"][i] / 2)],
+                    "divided": None if i not in side else {"road": table[r["side_road"][side[i]]][0], "own": bool(r["side_own"][side[i]]), "in3": [int(half_up(r["in3"][n + d * ns + side[i]])) for d in (0, 1)]}})
     return out
 
 
@@ -131,8 +134,8 @@ def run(work, snapshot, out, receipt, release):
     index = {**head, "source": ["© OpenStreetMap contributors (ODbL 1.0)", "registered people placed in homes: CityMETER · Resident (ODbL 1.0)"], "inputs": {"roads": meta["input"], "people": P}, "innerM": INNER_M, "outerM": 5000, "nearM": 1000, "kinds": ["", "river", "canal", "rail", "motorway", "coast", "water", "airfield", "military", "campus", "park"],
              "directions": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"], "provinces": counts, "files": dict(sorted(files.items()))}
     open(os.path.join(out, "index.json"), "wb").write(text(index)); m = all3 >= LEAST_PEOPLE; q = lambda v: [round(float(x), 4) for x in np.percentile(v, [5, 25, 50, 75, 95])] if len(v) else []; rng = np.random.default_rng(2026); some = np.nonzero(m & (own_code >= 0))[0]
-    qa = {"schema": "roadaccessibility-catchment-qa/1", "release": release, "inputs": index["inputs"], "peoplePlaced": int(r["ground_tenths"].sum()) / 10, "peopleOfPlacesWithoutRoad": int(np.delete(r["ground_tenths"], r["place"]).sum()) / 10, "places": n, "placesWithPeople": int(m.sum()), "divided": len(r["side_place"]), "placesOutsideOutlines": int((own_code < 0).sum()),
-          "share3": q(in3[m] / all3[m]), "near3": q(near3[m] / all3[m]), "outToIn": q(out3[m] / np.maximum(in3[m], 1)), "all3": q(all3[m]), "in3": q(in3[m]), "bytes": sum(f["bytes"] for f in files.values()), "firstParts": sum(f["parts"][0]["bytes"] for f in files.values() if "parts" in f), "files": len(files) + 1, "samples": samples(r, np.sort(rng.choice(some, min(160, len(some)), replace=False)), codes, own_code)}
+    qa = {"schema": "roadaccessibility-catchment-qa/1", "release": release, "inputs": index["inputs"], "peoplePlaced": int(r["ground_tenths"].sum()) / 10, "peopleOfPlacesWithoutRoad": int(np.delete(r["ground_tenths"], r["place"]).sum()) / 10, "places": n, "placesWithPeople": int(m.sum()), "divided": len(r["side_place"]), "dividedEnteredFromIt": int(r["side_own"].sum()), "placesOutsideOutlines": int((own_code < 0).sum()),
+          "share3": q(in3[m] / all3[m]), "near3": q(near3[m] / all3[m]), "outToIn": q(out3[m] / np.maximum(in3[m], 1)), "all3": q(all3[m]), "in3": q(in3[m]), "bytes": sum(f["bytes"] for f in files.values()), "firstParts": sum(f["parts"][0]["bytes"] for f in files.values() if "parts" in f), "files": len(files) + 1, "samples": samples(r, np.sort(rng.choice(some, min(160, len(some)), replace=False)), codes, own_code, table)}
     if len(r["side_place"]):
         x, y = r["in3"][n:n + len(r["side_place"])], r["in3"][n + len(r["side_place"]):]; k = np.maximum(x, y) >= LEAST_PEOPLE; qa["weakerSide"] = q(np.minimum(x, y)[k] / np.maximum(x, y)[k])
     open(receipt, "w", encoding="utf-8", newline="\n").write(json.dumps(qa, ensure_ascii=False, indent=1, sort_keys=True) + "\n"); return qa
