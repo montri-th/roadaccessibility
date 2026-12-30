@@ -55,3 +55,9 @@ export function towards([lng, lat], metres, bearing) {
   const p2 = Math.asin(Math.sin(p) * Math.cos(d) + Math.cos(p) * Math.sin(d) * Math.cos(b));
   return [lng + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p), Math.cos(d) - Math.sin(p) * Math.sin(p2)) / RAD, p2 / RAD];
 }
+
+/**
+ * Written HTML made ready to be set: a distance and its unit stay on one line, “ๆ” stays with its word, and Thai that goes on
+ * after a number is set off by a space (“พระราม 4 มี…”). Said twice, it changes nothing.
+ */
+export const tidy = html => html.replace(/(\d) (กม\.|ม\.|km\b)/g, '$1\u00a0$2').replace(/([ก-๙]) ๆ/g, '$1\u00a0ๆ').replace(/(\d(?:<\/[^>]+>)*)(?=[ก-ฮเ-ไ])/g, '$1 ');

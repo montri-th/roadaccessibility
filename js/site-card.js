@@ -1,19 +1,20 @@
 /**
- * CityMETER · Road Accessibility — the answer for one place: three questions, three answers.
+ * CityMETER · Road Accessibility — what the roads at one place answer (pure HTML), after the pattern of the streets round it
+ * (js/streets.js) and beside the people who can drive in (js/drive-in.js).
  *
- *   1  what kinds of road pass through its cell of about 143 m, and how deep they lie from a main road
- *   2  how many ways out there are
- *   3  how much of the circles of 1, 3 and 5 km is within reach, and which side is cut off
+ *   roadCard     what kinds of road pass through its cell of about 143 m, how deep they lie from a main road, how many ways
+ *                out there are
+ *   circleCard   how much of the circles of 1, 3 and 5 km is within reach, which side is cut off, the two sides of a divided
+ *                main road, and the junctions near by: the detail behind the first answers
  *
  * The cell says which roads pass, never that the point touches one of them, so no sentence puts the place on the main road.
- * A place with no road that can be entered gets answers 2 and 3 from the nearest road that can, and each says whose they
- * are. Then, only where a divided main road passes, its two sides; the streets round the place; and the source. A value
- * that comes from the network model carries the word ประมาณการ. Circles are drawn in neutral ink beside the share a
+ * A place with no road that can be entered gets its answers from the nearest road that can, and each says whose they are. A
+ * value that comes from the network model carries the word ประมาณการ. Circles are drawn in neutral ink beside the share a
  * perfect street grid gives (LDS has no colour scale for this quantity). Nothing here scores a place.
  */
 import {EN, L, esc} from './areas.js';
 import {compass, distance, num, pct} from './format.js';
-import {FRONTAGE_KINDS, fabricKind, frontageKind, swatch} from './kinds.js';
+import {FRONTAGE_KINDS, frontageKind, swatch} from './kinds.js';
 import {cellWidth} from './legend.js';
 
 /** What a perfect street grid reaches of a circle: 2 ÷ π, at every radius (docs/data-contract.md). */
@@ -149,36 +150,35 @@ function sidesHtml({sides, side}) {
     : L('บอกทิศของรถบนแต่ละฝั่งและระยะกลับรถ ไม่ใช่จำนวนรถ', 'This tells which way vehicles head on each side and the distance to turn round, not how many pass')}</p></section>`;
 }
 
-/* ---------- the streets round the place ---------- */
-function streetsHtml({streets, front, link}) {
+/* ---------- junctions and ramps near by ---------- */
+function nearbyHtml({streets, front, link}) {
   if (!streets) return '';
-  const kind = fabricKind(streets.fabric), places = n => L(`${num(n)} แห่ง`, num(n)), facts = [];
-  const fact = (name, value, note = '') => facts.push(`<div class="fact"><dt>${name}${note ? `<small>${note}</small>` : ''}</dt><dd>${value}</dd></div>`);
-  if (!streets.serviceOnly) {
-    fact(L('ทางแยก', 'Junctions'), places(streets.junctions), streets.fourWay ? L(`สี่แยกขึ้นไป ${num(streets.fourWay)} แห่ง`, `${num(streets.fourWay)} with four arms or more`) : '');
-    fact(L('ปลายซอยตัน', 'Dead ends'), places(streets.deadEnds));
-    fact(L('ความยาวถนน', 'Road length'), `${num(streets.density, 1)} ${L('กม. ต่อ ตร.กม.', 'km per km²')}`);
-  }
+  const facts = [], fact = (name, value, note = '') => facts.push(`<div class="fact"><dt>${name}${note ? `<small>${note}</small>` : ''}</dt><dd>${value}</dd></div>`), places = n => L(`${num(n)} แห่ง`, num(n));
   if (front?.nextJunction) fact(L('ทางแยกถนนสายหลักถัดไป', 'Next main junction'), front.nextJunction.capped ? L('เกิน 5 กม.', 'over 5 km') : front.nextJunction.metres < 20 ? L('ตรงนี้เอง', 'right here') : about(distance(front.nextJunction.metres)), L('ตามแนวถนน · ประมาณการ', 'along the road · estimate'));
   if (front?.interchange) fact(L('ทางขึ้นลงทางด่วนหรือมอเตอร์เวย์', 'Expressway or motorway ramp'), front.interchange.capped ? L('ไกลกว่า 30 กม.', 'over 30 km') : about(distance(front.interchange.km * 1000)), L('ตามแนวถนน · ประมาณการ', 'along the road · estimate'));
+  if (!streets.serviceOnly) {
+    fact(L('ทางแยกในย่าน', 'Junctions around'), places(streets.junctions), streets.fourWay ? L(`สี่แยกขึ้นไป ${num(streets.fourWay)} แห่ง`, `${num(streets.fourWay)} with four arms or more`) : '');
+    fact(L('ปลายซอยตันในย่าน', 'Dead ends around'), places(streets.deadEnds));
+    fact(L('ความยาวถนนต่อพื้นที่', 'Road length per area'), `${num(streets.density, 1)} ${L('กม. ต่อ ตร.กม.', 'km per km²')}`);
+  }
   const notes = [streets.accessControlled ? L('มีทางด่วนหรือมอเตอร์เวย์ผ่านย่านนี้', 'An expressway or a motorway passes') : '', streets.edge ? L('ย่านนี้ติดขอบประเทศหรือขอบข้อมูล จึงนับเฉพาะฝั่งที่มีข้อมูล', 'The streets touch the edge of the country or of the data; only the side with data is counted') : '',
     streets.agencyLineMissing ? L('หน่วยงานทางหลวงมีถนนในย่านนี้ที่แหล่งหลักยังไม่มี', 'A highway agency has a road here that the main source lacks') : ''].filter(Boolean);
   const road = link ? `<p>${L('มีช่วงถนนที่หน่วยงานนับรถผ่านช่องนี้ หน้านี้ไม่แสดงจำนวนรถ', 'A road section where an agency counts vehicles passes this cell. This page does not show the counts')}</p><p class="actions"><a class="btn" href="../road/?e=section:${encodeURIComponent(link).replace(/%3A/gi, ':')}${EN ? '&lang=en' : ''}">${L('ดูจำนวนรถในเดโม Road', 'See the counts in the Road demo')}</a></p>` : '';
-  const head = streets.serviceOnly ? `<i class="service-key" aria-hidden="true"></i><span>${L('มีเฉพาะทางบริการหรือทางลูกรัง', 'Service ways or tracks only')}</span>` : `${swatch(kind.series, 'is-large')}<span>${esc(kind.name())}</span>`;
-  return `<section class="section" id="streets"><div class="section-heading"><h3>${L('ย่านถนนรอบทำเล', 'The streets around it')}</h3>${fromSource()}</div><p class="answer-a">${head}</p>${streets.serviceOnly ? '' : `<p>${esc(kind.read())}</p>`}<dl class="facts">${facts.join('')}</dl><p class="hint">${[L('นับในช่องกว้างราว 380 ม. กับอีก 6 ช่องที่ล้อมรอบ รวมราว 0.86 ตร.กม.', 'Counted in a cell about 380 m wide and the six around it, about 0.86 km² in all'), ...notes].join(' · ')}</p>${road}</section>`;
+  if (!facts.length && !notes.length && !road) return '';
+  return `<section class="section" id="nearby"><div class="section-heading"><h3>${L('ทางแยกและทางขึ้นลงที่ใกล้', 'Junctions and ramps near by')}</h3>${fromSource()}</div><dl class="facts">${facts.join('')}</dl><p class="hint">${[L('ย่าน คือช่องกว้างราว 380 ม. กับอีก 6 ช่องที่ล้อมรอบ', 'Around: a cell about 380 m wide and the six beside it'), ...notes].join(' · ')}</p>${road}</section>`;
 }
 
-/** The whole card. `more` carries what the page adds: the open ring and direction, the areas behind it, the comparison. */
-export function siteCard(place, more = {}) {
-  if (place.state === 'outside') return `<section class="finding"><h3>${L('จุดนี้อยู่นอกประเทศไทย', 'This point is outside Thailand')}</h3><p>${L('ข้อมูลมีเฉพาะในประเทศไทย ลองเลือกจุดอื่น', 'The data covers Thailand only. Choose another point.')}</p></section>`;
-  return `<ol class="answers">${roadAnswer(place)}${waysAnswer(place)}${circlesAnswer(place, more)}</ol>${sidesHtml(place)}${streetsHtml(place)}`;
-}
-/** The card in one sentence, for screen readers and the closed sheet of a phone. */
-export function placeSentence({state, front, near, far, read}) {
+const outside = () => `<section class="finding"><h3>${L('จุดนี้อยู่นอกประเทศไทย', 'This point is outside Thailand')}</h3><p>${L('ข้อมูลมีเฉพาะในประเทศไทย ลองเลือกจุดอื่น', 'The data covers Thailand only. Choose another point.')}</p></section>`;
+/** The first two answers: the road here, and the ways out. */
+export const roadCard = place => (place.state === 'outside' ? outside() : `<ol class="answers" id="road-here">${roadAnswer(place)}${waysAnswer(place)}</ol>`);
+/** The detail: the circles, the sides of a divided road, what is near. `more`: the open ring and direction, the areas behind it, the comparison. */
+export const circleCard = (place, more = {}) => `<ol class="answers">${circlesAnswer(place, more)}</ol>${sidesHtml(place)}${nearbyHtml(place)}`;
+/** The card in one sentence, for screen readers and the closed sheet of a phone; `pattern`: the streets round the place in words. */
+export function placeSentence({state, front, near, far, read}, pattern = '') {
   if (state === 'outside') return L('จุดนี้อยู่นอกประเทศไทย', 'This point is outside Thailand');
   const more = front ? otherKinds(front).length : 0, own = front ? L(`รอบจุดนี้มี${frontageName(front)}${more ? ` และอีก ${more} แบบ` : ''}`, `Around this point: ${frontageName(front)}${more ? ` and ${more} more` : ''}`) : L('รอบจุดนี้ไม่มีถนนในแหล่งข้อมูล', 'No road in the source around this point');
   const nearest = near ? L(`ถนนที่ใกล้ที่สุดห่างราว ${metres(near.metres)}`, `the nearest road is about ${metres(near.metres)} away`) : state !== 'road' && far?.any ? L(`ถนนที่ใกล้ที่สุดอยู่ห่าง${km(far.any)}`, `the nearest road is ${km(far.any)} away`) : '';
   const ways = !read.front || read.front.exitDepth === null ? '' : read.front.single ? L('ออกได้ทางเดียว', 'one way out') : L('ออกได้มากกว่าหนึ่งทาง', 'more than one way out');
   const reach = read.streets?.reach3 != null ? L(`ไปถึงได้ราว ${pct(read.streets.reach3)} ของวง 3 กม.`, `about ${pct(read.streets.reach3)} of the 3 km circle within reach`) : '';
-  return `${[own, nearest, ways, reach].filter(Boolean).join(' · ')}${ways || reach ? ` (${L('ประมาณการ', 'estimate')})` : ''}`;
+  return `${[pattern, own, nearest, ways, pattern ? '' : reach].filter(Boolean).join(' · ')}${ways || (reach && !pattern) ? ` (${L('ประมาณการ', 'estimate')})` : ''}`;
 }

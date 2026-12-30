@@ -2,9 +2,9 @@
   "schemaVersion": "1.0.0",
   "documentType": "product-brief",
   "productId": "citymeter-roadaccessibility",
-  "productVersion": "0.1.9",
-  "releaseTag": "20261226-r1",
-  "updatedOn": "2026-12-25",
+  "productVersion": "0.2.0",
+  "releaseTag": "20261230-r1",
+  "updatedOn": "2026-12-30",
   "repository": "https://github.com/montri-th/roadaccessibility",
   "liveUrl": "https://montri-th.github.io/roadaccessibility/",
   "familyUrl": "https://citymeter.pages.dev/roadaccessibility/",
@@ -12,7 +12,7 @@
     "value": "Living"
   },
   "delivery": {
-    "cacheTag": "?v=20261226-r1",
+    "cacheTag": "?v=20261230-r1",
     "status": "published on GitHub Pages and on the CityMETER portal (familyUrl); in the dataset picker of every demo since citymeter-shell 0.8.2",
     "routes": {
       "th": "./",
@@ -20,24 +20,34 @@
     }
   },
   "question": {
-    "th": "ทำเลนี้เข้าถึงทางถนนได้ง่ายแค่ไหน และเข้าทางไหน",
-    "en": "How easily is this place reached by road, and from which side?"
+    "th": "แต่ละเมืองมีโครงสร้างถนนแบบไหน และโครงสร้างนั้นทำให้คนมาถึงทำเลได้จากฝั่งไหน",
+    "en": "How do the streets of each city join up, and from which sides does that let people reach a place?"
   },
   "answers": [
     {
-      "th": "มีถนนแบบไหนผ่าน",
-      "en": "What kinds of road pass here?",
-      "basis": "counted from the source in the cell of about 143 m; the depth from a main road is an estimate"
+      "th": "ถนนรอบทำเลต่อถึงกันแบบไหน",
+      "en": "How do the streets around it join?",
+      "basis": "counted from the source: the cell of about 380 m and the six around it, six patterns"
     },
     {
-      "th": "ออกได้กี่ทาง",
-      "en": "How many ways out?",
-      "basis": "estimate from the network of the source"
+      "th": "ถนนตรงนี้คืออะไร และออกได้กี่ทาง",
+      "en": "What road is here, and how many ways out?",
+      "basis": "kinds of road counted in the cell of about 143 m; depth and ways out are estimates"
     },
     {
-      "th": "วงรัศมี 1, 3, 5 กม. ไปถึงได้กี่ส่วน",
-      "en": "How much of the circles of 1, 3 and 5 km is within reach?",
-      "basis": "estimate, beside 64% of a perfect street grid; six directions at 3 km"
+      "th": "ถนนพาคนเข้ามาจากฝั่งไหนได้บ้าง",
+      "en": "From which sides do the roads let people come?",
+      "basis": "estimate: people registered within 3 km who can drive in within 3 km, by six sides, and what lies between"
+    },
+    {
+      "th": "เข้ามาทางถนนไหน",
+      "en": "By which roads do they come?",
+      "basis": "estimate: the last named main road on the shortest way"
+    },
+    {
+      "th": "โอกาส อุปสรรค และสิ่งที่ควรดูหน้างาน",
+      "en": "Openings, obstacles and what to check on site",
+      "basis": "read from the four answers above by the limits in js/drive-in.js, set by the author, not calibrated with visitors"
     }
   ],
   "levels": [
@@ -50,6 +60,11 @@
       "id": "province",
       "address": "at={CODE}",
       "areas": "its districts"
+    },
+    {
+      "id": "city",
+      "address": "at={CODE}/M/{8 digits}",
+      "areas": "226 municipalities; Bangkok is at=BKK and its 50 districts are at=BKK/D/{4 digits}"
     },
     {
       "id": "district",
@@ -68,14 +83,17 @@
     }
   ],
   "measures": {
-    "type": "kinds of streets, the biggest road, or the roads through a cell, by zoom",
+    "type": "the pattern of the streets (default)",
+    "road": "the biggest road that passes, or the kinds of road through a cell close up",
     "density": "length of roads C1–C6 per km²",
-    "address": "m=density | f.only={FT1–FT8, F1–F7, C1, C2, C5, C6, S} | f.none=1 | view=table"
+    "share": "share of the people in the 3 km circle who can drive in",
+    "people": "people who can drive in within 3 km",
+    "address": "m=road | m=density | m=share | m=people | f.only={grid, blocks, mixed, deadends, gated, few, F1–F7, C1, C2, C5, C6, S} | f.none=1 | way=out | bank=a|b|both | view=table"
   },
   "data": {
-    "index": "data/index.json",
+    "index": "data/index.json (roads, release 0.1.0) and data/access/index.json (streets and people, release 0.2.0)",
     "contract": "docs/data-contract.md",
-    "files": 83,
+    "files": "83 of release 0.1.0 and 81 of release 0.2.0",
     "integrity": "every file is asked for by its SHA-256 and checked before use",
     "siblings": [
       "../administrativearea/data/provinces.geojson",
@@ -89,8 +107,9 @@
   "provenance": {
     "source": "© OpenStreetMap contributors, ODbL 1.0",
     "asOf": "data/index.json asOf, printed in Thai time",
-    "boundary": "CityMETER outlines: 77 provinces, 928 districts, 7,436 subdistricts",
-    "line": "one line per view: dataset · source · date · boundary"
+    "boundary": "CityMETER outlines: 77 provinces, 928 districts, 7,436 subdistricts, 30 city and 195 town municipalities and the City of Pattaya",
+    "line": "one line per view: dataset · source · date · boundary",
+    "people": "registration of November 2026 placed in houses by CityMETER · Resident 0.1.8, ODbL 1.0"
   },
   "states": {
     "no_release": "the page opens, says that there is no data yet and keeps search, outlines and context",
@@ -98,9 +117,10 @@
     "service_or_track_only": "named, then answered by the nearest road that can be entered",
     "few_targets": "a sentence instead of a share",
     "not_connected": "a sentence instead of 0%",
-    "outside": "a sentence"
+    "outside": "a sentence",
+    "too_few_people": "a sentence where fewer than 1,000 people live within 3 km, never a share"
   },
-  "nonMapReading": "the table of areas or of the 19 cells around a place; one sentence in a live region",
+  "nonMapReading": "the table of areas, of all cities, or of the 19 cells around a place; one sentence in a live region",
   "languages": [
     "th",
     "en"
@@ -109,17 +129,29 @@
     "robots": "noindex, nofollow"
   },
   "acceptance": [
-    "A1 the first view leads with a finding read from the release",
-    "A2 a press, Enter on the map, or pasted coordinates choose a place and give three answers",
+    "A1 the first view sets two cities side by side by the pattern of their streets, read from the release; people never lead a level",
+    "A2 a press, Enter on the map, or pasted coordinates choose a place and give its answers in the order of `answers`",
     "A3 the first answer names every kind of road that passes the cell and never puts the place on a main road",
     "A4 a cell without a road to enter is answered by the nearest one, and every value says so",
-    "A5 modelled values carry the word estimate; circles stand beside 64%",
+    "A5 modelled values carry the word estimate, and what the author concludes carries the word conclusion; circles stand beside 64%",
     "A6 a missing value is a sentence or a dash, never 0",
     "A7 dataset, source, date and boundary on every view",
     "A8 every bar, petal and row can be pressed and leads to its area or place",
     "A9 the address reopens the same area, place, exact point and table",
     "A10 English has no Thai left but names without an English form",
     "A11 no side scroll, no text outside its card, 44 px controls and 12 px text at 320, 360, 393 px and on a desktop, in both languages and themes",
-    "A12 at most 250 files on the portal; the first load without the basemap is at most 1.5 MiB"
+    "A12 at most 250 files on the portal; the first load without the basemap is at most 1.5 MiB",
+    "A13 known old towns and grids come out as grids whatever main road runs through them (tests/access-data.test.js)",
+    "A14 no sentence calls people customers or visitors, or says that a city, a pattern or a place is good or bad"
+  ],
+  "purpose": {
+    "th": "แสดงว่า Landometer ศึกษาโครงสร้างถนนของแต่ละเมืองอย่างไร ซึ่งเป็นความรู้พื้นฐานข้อหนึ่งของการคาดการณ์ผู้มาเยือน หน้านี้ไม่ได้คาดการณ์จำนวนผู้มาเยือน",
+    "en": "Shows how Landometer studies the street network of each city, one of the foundations of its visitor forecasts. This page itself forecasts no number of visitors."
+  },
+  "order": [
+    "the pattern of the streets, city beside city",
+    "what follows from the pattern, marked as a conclusion",
+    "from which sides and by which roads people can come",
+    "the number of people, as support only"
   ]
 }

@@ -34,10 +34,11 @@ jobs:
           import json
           s = json.load(open("pipeline/snapshot.json"))
           print("file=" + s["file"]); print("sha=" + s["sha256"])
-          for k, n in (("areaOutlines", "frames"), ("agencyLines", "road")):
+          for k, n in (("areaOutlines", "frames"), ("agencyLines", "road"), ("cityOutlines", "cities")):
               print(f"{n}_repo=" + s[k]["repository"]); print(f"{n}_ref=" + s[k]["commit"]); print(f"{n}_path=" + s[k]["path"])
           for i, p in enumerate(s["branchPoints"]["repositories"]):
               print(f"peer{i}_repo=" + p["repository"]); print(f"peer{i}_ref=" + p["commit"]); print(f"peer{i}_dir=inputs/peers/" + p["repository"].split("/")[1])
+          p = s["people"]; print("people_repo=" + p["repository"]); print("people_ref=" + p["commit"]); print("people_path=" + p["path"])
           PY
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,6 +52,12 @@ jobs:
           ref: ${{ steps.in.outputs.road_ref }}
           path: inputs/road
           sparse-checkout: ${{ steps.in.outputs.road_path }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ steps.in.outputs.cities_repo }}
+          ref: ${{ steps.in.outputs.cities_ref }}
+          path: inputs/cities
+          sparse-checkout: ${{ steps.in.outputs.cities_path }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ steps.in.outputs.peer0_repo }}
@@ -69,17 +76,24 @@ jobs:
           ref: ${{ steps.in.outputs.peer2_ref }}
           path: ${{ steps.in.outputs.peer2_dir }}
           sparse-checkout: data
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: pbf
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ steps.in.outputs.people_repo }}
+          ref: ${{ steps.in.outputs.people_ref }}
+          path: inputs/people
+          sparse-checkout: ${{ steps.in.outputs.people_path }}
+      - name: The country file kept with this branch (the run stops when it is gone; nothing is fetched from the publisher here)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: work/osm
           key: osm-${{ steps.in.outputs.file }}
-      - if: steps.pbf.outputs.cache-hit != 'true'
-        run: python3 -I pipeline/00_fetch.py download "${{ steps.in.outputs.file }}" "work/osm/${{ steps.in.outputs.file }}"
+          fail-on-cache-miss: true
       - name: Check its SHA-256
         run: echo "${{ steps.in.outputs.sha }}  work/osm/${{ steps.in.outputs.file }}" | sha256sum -c -
       - name: Compute
-        run: bash pipeline/run_all.sh "work/osm/${{ steps.in.outputs.file }}" "inputs/frames/${{ steps.in.outputs.frames_path }}" "inputs/road/${{ steps.in.outputs.road_path }}" inputs/peers ${{ matrix.n == 1 && 'timing' || '' }}
+        run: bash pipeline/run_all.sh "work/osm/${{ steps.in.outputs.file }}" "inputs/frames/${{ steps.in.outputs.frames_path }}" "inputs/road/${{ steps.in.outputs.road_path }}" inputs/peers "inputs/people/${{ steps.in.outputs.people_path }}" inputs/cities/data ${{ matrix.n == 1 && 'timing' || '' }}
+      - name: The road release comes out as it is in the repository
+        run: git diff --exit-code --stat -- data ':!data/access' ':!data/freshness.json'
       - name: The Yolk pack answers like the release at every test point, read by another language
         run: |
           (cd yolk && npm install --silent --no-audit --no-fund)
@@ -112,7 +126,7 @@ jobs:
         run: |
           diff -r /tmp/pass/pass-1/data /tmp/pass/pass-2/data
           diff -r /tmp/pass/pass-1/yolk /tmp/pass/pass-2/yolk
-          for f in graph-qa coverage release first-look calibration backtest yolk-pack; do cmp /tmp/pass/pass-1/receipts/$f.json /tmp/pass/pass-2/receipts/$f.json; done
+          for f in graph-qa coverage release first-look calibration backtest yolk-pack access; do cmp /tmp/pass/pass-1/receipts/$f.json /tmp/pass/pass-2/receipts/$f.json; done
       - name: Keep data and receipts on the branch ra-data
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -3,8 +3,9 @@
  * Layout audit: views of the page are opened in a real browser and measured. A view fails when the panel, the legend, the
  * table, the help, the map credit or the page scrolls sideways, when an element leaves the panel or its card, when text
  * runs past its box or is cut, when a word or a figure is broken over two lines, when text is smaller than 12 px, or when a
- * control is smaller than 44 px high. Folds (<details>) and the legend are opened first; the length of roads, the table of
- * an area and of a place, the help and a pasted place in the search box are views of their own. Run it before a release at
+ * control is smaller than 44 px high. Folds (<details>) and the legend are opened first; every reading of the map, the
+ * lists of cities, a municipality, one pattern alone, the tables of areas, of all cities and of a place, a side pressed open,
+ * leaving the place, the help and a pasted place in the search box are views of their own. Run it before a release at
  * 320, 360 and 393 px and on a desktop, in Thai and English, light and dark; it must report 0 issues.
  *
  *   node scripts/dev/serve.mjs --sibling administrativearea=<dir> --sibling pharmacy=<dir>    # the page and its siblings
@@ -78,7 +79,7 @@ await page.evaluate(() => {
         if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1 && !svg && !['auto', 'scroll'].includes(cs.overflowX) && !el.closest('.trend-plot')) found.push({k: 'text-runs-past-box', el: name(el), by: el.scrollWidth - el.clientWidth});
         if (el.matches('button, select, input, summary, a.btn') && !el.matches('.link-button, .crumb') && r.height < 43.5) found.push({k: 'small-target', el: name(el), by: Math.round(r.height)});
       }
-      for (const card of root.querySelectorAll('.finding, .answer, .side, .bar-row, .tp-tile, .kind-button, .fact, .inside-list, .reach-row, .rose-box')) {
+      for (const card of root.querySelectorAll('.finding, .answer, .side, .side-row, .city-card, .pattern-guide > *, .pair-row, .spot-row, .bar-row, .tp-tile, .kind-button, .fact, .inside-list, .reach-row, .rose-box')) {
         if (skip(card)) continue;
         const c = card.getBoundingClientRect(), out = [...card.querySelectorAll('*')].find(el => { const r = el.getBoundingClientRect(); return !skip(el) && !el.ownerSVGElement && r.width && Math.max(r.right - c.right, c.left - r.left, r.bottom - c.bottom) > 1.5 && !el.matches('.ref, .median'); });
         if (out) found.push({k: 'leaves-card', el: name(card), inside: name(out)});
@@ -89,20 +90,26 @@ await page.evaluate(() => {
 });
 const provinces = await page.evaluate(() => window.__citymeter.state.areas.provinces), views = (cfg.areas || ['TH', ...provinces.filter((_, i) => i % 7 === 0)]).map(at => ({at})).concat(cfg.picks.map(([lat, lng]) => ({pick: [lng, lat]})));
 const first = cfg.picks[0];
-views.push({at: 'TH', density: true}, {at: 'TH', table: true}, {at: 'KBI', table: true, only: 'FT3'}, ...(first ? [{pick: [first[1], first[0]], table: true}] : []), {at: 'TH', paste: '13.7563, 100.5018'}, {at: 'TH', help: true});
+for (const measure of ['road', 'density', 'share', 'people']) views.push({at: 'TH', measure}, {at: 'BKK', measure});
+for (const group of ['city', 'town', 'khet']) views.push({at: 'TH', group});
+views.push({at: 'CMI/M/03500102'}, {at: 'NBI'}, {at: 'TH', only: 'grid'}, {at: 'BKK', only: 'gated'}, {at: 'TH', table: true}, {at: 'TH', cityTable: true}, {at: 'KBI', table: true, only: 'mixed'}, {at: 'KBI', table: true, measure: 'road', only: 'C5'}, ...(first ? [{pick: [first[1], first[0]], table: true}, {pick: [first[1], first[0]], press: 'sector'}, {pick: [first[1], first[0]], press: 'way"][data-id="out'}] : []), {at: 'TH', paste: '13.7563, 100.5018'}, {at: 'TH', help: true});
 const issues = [];
 for (const v of views) {
   await page.evaluate(async v => {
     const c = window.__citymeter, help = document.getElementById('usage-help'), search = document.getElementById('search');
-    c.set({legendOpen: true, tableOpen: Boolean(v.table), only: v.only || '', measure: v.density ? 'density' : 'type'});
+    c.set({legendOpen: true, tableOpen: Boolean(v.table), only: v.only || '', measure: v.measure || 'type'});
     if (v.pick) await c.pick(v.pick); else await c.open(v.at);
     if (search.value || v.paste) { search.value = v.paste || ''; search.dispatchEvent(new Event('input')); }
+    const press = q => document.querySelector(`#panel-view [data-action="${q}"]`)?.click();
+    if (v.group) document.querySelector(`#panel-view [data-action="cities"][data-id="${v.group}"]`)?.click();
+    if (v.cityTable) press('city-table');
+    if (v.press) press(v.press);
     if (v.help) help.showModal(); else if (help.open) help.close();
   }, v);
   await page.waitForTimeout(250);
   await page.evaluate(() => document.querySelectorAll('#panel-view details').forEach(d => { d.open = true; }));
   await page.waitForTimeout(120);
-  for (const f of await page.evaluate(() => window.__audit())) issues.push({view: `${v.at || v.pick.join(',')}${['density', 'table', 'paste', 'help'].filter(k => v[k]).map(k => ` ${k}`).join('')}`, ...f});
+  for (const f of await page.evaluate(() => window.__audit())) issues.push({view: `${v.at || v.pick.join(',')}${['measure', 'group', 'only', 'table', 'cityTable', 'paste', 'help', 'press'].filter(k => v[k]).map(k => ` ${v[k] === true ? k : v[k]}`).join('')}`, ...f});
 }
 const missing = await page.evaluate(() => [...(window.__citymeterI18n?.missing || [])]);
 if (cfg.lang === 'en') for (const text of missing) issues.push({view: 'language', k: 'thai-left', el: text});

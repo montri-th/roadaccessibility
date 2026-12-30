@@ -131,7 +131,7 @@ td.is-number, th.is-number { text-align: end; white-space: nowrap; }
    ========================================================================== */
 /* A kind keeps its series and its shape everywhere (js/kinds.js). Text and shapes on a data fill take the one ink LDS
    gives for a fill, on both themes. */
-.s1 { --fill: var(--series-1-fill); } .s2 { --fill: var(--series-2-fill); } .s3 { --fill: var(--series-3-fill); } .s4 { --fill: var(--series-4-fill); }
+.s1 { --fill: var(--series-1-fill); } .s2 { --fill: var(--series-2-fill); } .s3 { --fill: var(--series-3-fill); } .s4 { --fill: var(--series-4-fill); } .s5 { --fill: var(--series-5-fill); }
 .s6 { --fill: var(--series-6-fill); } .s7 { --fill: var(--series-7-fill); } .s8 { --fill: var(--series-8-fill); } .s9 { --fill: var(--series-9-fill); }
 .swatch { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border: 1px solid var(--border-emphasis); border-radius: 4px; background: var(--fill); color: var(--chart-on-fill); }
 .swatch svg, .cue { width: 12px; height: 12px; fill: currentColor; flex: none; }
@@ -140,7 +140,13 @@ td.is-number, th.is-number { text-align: end; white-space: nowrap; }
 .nodata-key { flex: none; display: inline-block; width: 20px; height: 20px; border: 1px solid var(--border-emphasis); border-radius: 4px; background: repeating-linear-gradient(135deg, var(--data-zero-outline) 0 1.5px, var(--data-no-data) 1.5px 5px); }
 .service-key { flex: none; display: inline-block; width: 20px; height: 20px; border: 1px solid var(--border-emphasis); border-radius: 4px; background: radial-gradient(circle, var(--data-zero-outline) 0 1.2px, transparent 1.4px) 0 0 / 5px 5px, var(--surface-soft); }
 
-/* The legend: a title that folds it, the two-axis table of the eight kinds, or a list, or the density ramp */
+/* The drawing of a pattern: its streets in ink on the colour the map gives it */
+.scheme { display: block; flex: none; width: 40px; height: 40px; border: 1px solid var(--border-emphasis); border-radius: 6px; background: var(--fill); }
+.scheme path { fill: none; stroke: var(--chart-on-fill); stroke-width: 2; stroke-linecap: round; }
+.scheme .road { stroke-width: 5; }
+.scheme.is-large { width: 64px; height: 64px; border-radius: 8px; }
+
+/* The legend: a title that folds it, then the six patterns, or a list, or a ramp */
 .map-legend { position: absolute; left: 8px; bottom: 12px; z-index: 4; width: 416px; max-width: calc(100% - 16px); padding: 2px 10px 10px; background: color-mix(in srgb, var(--surface-card) 95%, transparent); border: 1px solid var(--border-default); border-radius: var(--radius-sm); font-size: 12px; }
 .map-panel.is-legend-lifted .map-legend { bottom: calc(var(--attrib-height, 32px) + 12px); }
 .legend-toggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 2px; border: 0; border-radius: 6px; background: none; text-align: start; white-space: normal; }
@@ -159,20 +165,17 @@ td.is-number, th.is-number { text-align: end; white-space: nowrap; }
 .key-toggle[aria-pressed="true"] { border-color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--text-primary); }
 .key-line { display: inline-flex; align-items: center; gap: 8px; color: var(--text-secondary); }
 
-.tp { display: grid; grid-template-columns: minmax(58px, min-content) repeat(4, minmax(0, 1fr)); gap: 3px; }
-.tp-axis { grid-row: 1; grid-column: 2 / -1; font-size: 12px; line-height: 1.4; color: var(--text-metadata); }
-.tp-corner { grid-row: 1 / span 2; grid-column: 1; align-self: end; font-size: 12px; line-height: 1.3; color: var(--text-metadata); }
-.tp-head { font-size: 12px; line-height: 1.3; font-weight: 600; color: var(--text-secondary); align-self: end; overflow-wrap: anywhere; }
-.tp-row { font-size: 12px; line-height: 1.3; font-weight: 600; color: var(--text-secondary); align-self: center; }
-.tp-tile { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; min-height: 46px; padding: 4px 7px; border: 1px solid transparent; border-radius: 6px; background: var(--fill); color: var(--chart-on-fill); font-size: 12px; font-weight: 600; line-height: 1.25; text-align: start; white-space: normal; overflow-wrap: anywhere; }
-.tp-tile:hover { background: var(--fill); border-color: var(--text-primary); }
-.tp-tile[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--text-primary); z-index: 1; }
-.tp.has-only .tp-tile[aria-pressed="false"] { background: var(--surface-soft); color: var(--text-secondary); }
 
+.pattern-key { container: keys / inline-size; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.pattern-key .kind-button { min-height: 52px; padding: 5px; }
+.pattern-key .key-name { min-width: 0; overflow-wrap: anywhere; }
+.pattern-key .swatch { display: none; }
+@container keys (max-width: 309px) { .pattern-key .scheme { width: 28px; height: 28px; } }
 .kind-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
 .kind-button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; line-height: 1.3; text-align: start; white-space: normal; }
 .kind-button[aria-pressed="true"] { border-color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--text-primary); }
-.has-only .kind-button[aria-pressed="false"] .swatch { background: var(--surface-soft); color: var(--text-secondary); }
+.has-only .kind-button[aria-pressed="false"] :is(.swatch, .scheme) { background: var(--surface-soft); color: var(--text-secondary); }
+.has-only .kind-button[aria-pressed="false"] .scheme path { stroke: var(--text-secondary); }
 
 .legend-ramp { position: relative; padding-bottom: 18px; }
 .ramp-bar { display: flex; height: 14px; border: 1px solid var(--border-default); }
@@ -276,6 +279,123 @@ td.is-number, th.is-number { text-align: end; white-space: nowrap; }
 .bar-track { grid-area: track; position: relative; display: block; height: 8px; border-radius: 3px; background: var(--surface-soft); }
 .bar-track > i { position: absolute; inset: 0 auto 0 0; min-width: 2px; border: 1px solid var(--border-emphasis); border-radius: 3px; background: var(--fill, var(--text-secondary)); }
 .bar-track > .ref { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text-primary); }
+.bar-row.is-static { cursor: default; }
+.bar-row.is-static:hover { background: transparent; }
+
+/* How a place is reached. What a drive reaches takes one ink everywhere: the bar, the sides and the outline on the map; what
+   it does not reach is hatched, so the two never differ by colour alone. */
+.segmented { display: flex; padding: 2px; border: 1px solid var(--border-default); border-radius: 999px; background: var(--surface-raised); }
+.segmented button { flex: 1 1 0; min-width: 0; padding: 4px 10px; border: 0; background: transparent; color: var(--text-secondary); font-size: 13px; font-weight: 600; line-height: 1.3; white-space: normal; }
+.segmented button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-canvas); }
+.segmented small { font-size: 12px; font-weight: 400; }
+.people-bar { display: flex; height: 16px; border: 1px solid var(--border-emphasis); border-radius: 4px; overflow: hidden; }
+.people-bar i { min-width: 2px; }
+.people-bar i + i { border-left: 1px solid var(--surface-card); }
+.is-in { background: var(--map-selected-stroke); }
+.is-near { background: repeating-linear-gradient(135deg, var(--map-selected-stroke) 0 2px, var(--surface-card) 2px 6px); }
+.is-far { background: var(--surface-soft); }
+.people-key { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; line-height: 1.45; }
+.people-key li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 8px; color: var(--text-secondary); }
+.people-key i { width: 16px; height: 12px; border: 1px solid var(--border-emphasis); border-radius: 3px; }
+.people-key b { color: var(--text-primary); }
+
+/* Opportunities, obstacles, what to check: words and a sign, no colour of good or bad */
+.says { display: grid; gap: 4px; }
+.says h4 { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.says h4::before { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--text-primary); border-radius: 50%; font: 700 14px/1 var(--font-body); }
+.says.is-opportunity h4::before { content: "+"; }
+.says.is-obstacle h4::before { content: "–"; }
+.says.is-check h4::before { content: "?"; }
+.says ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.say { display: block; width: 100%; padding: 8px 8px 8px 28px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; font-size: 13px; line-height: 1.6; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+.say:hover { background: var(--surface-alt); }
+
+/* The six sides */
+.side-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.side-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name value" "track track" "cut cut"; align-items: center; gap: 4px 10px; width: 100%; padding: 8px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; text-align: start; white-space: normal; }
+.side-row:hover { background: var(--surface-alt); }
+.side-row[aria-pressed="true"] { background: var(--surface-alt); border-color: var(--border-emphasis); }
+.side-name { grid-area: name; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.side-name small, .side-value small { display: block; font: 400 12px/1.45 var(--font-body); color: var(--text-metadata); }
+.side-value { grid-area: value; font-size: 15px; font-weight: 600; text-align: end; white-space: nowrap; }
+/* the whole track is everyone on that side: filled, those who can come; hatched, those who have to go round */
+.side-track { grid-area: track; display: block; height: 12px; border: 1px solid var(--map-selected-stroke); border-radius: 3px; overflow: hidden; background: repeating-linear-gradient(135deg, var(--map-selected-stroke) 0 1.5px, var(--surface-card) 1.5px 6px); }
+.side-track i { display: block; height: 100%; background: var(--map-selected-stroke); }
+.sides-sum { font-size: 14px; }
+.side-cut { grid-area: cut; font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
+.side-detail { display: grid; gap: 6px; padding: 4px 8px 12px; font-size: 13px; line-height: 1.6; }
+.side-detail ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.side-detail li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; }
+.same-shop { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); font-size: 13px; line-height: 1.6; }
+.same-shop label { display: grid; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+.same-shop select { font-size: 14px; }
+
+/* The streets: the mix of an area as one bar, the way they run as a rose, a city as a card */
+.mix-bar { display: flex; width: 100%; height: 16px; border: 1px solid var(--border-emphasis); border-radius: 4px; overflow: hidden; }
+.mix-bar i { flex: 0 1 0; min-width: 1px; background: var(--fill); }
+.mix-bar i + i { box-shadow: -1px 0 0 var(--surface-card); }
+.city-rose { display: block; flex: none; width: 60px; height: 60px; }
+.city-rose circle { fill: none; stroke: var(--border-default); }
+.city-rose path { fill: var(--text-secondary); }
+.city-rose.is-large { width: 100%; max-width: 150px; height: auto; }
+.city-rose text { font: 600 12px/1 var(--font-body); fill: var(--text-metadata); text-anchor: middle; }
+.city-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.city-card { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; align-content: start; gap: 6px; width: 100%; height: 100%; padding: 10px; border-radius: var(--radius-sm); text-align: start; white-space: normal; }
+.city-card .city-rose { width: 72px; height: 72px; justify-self: center; }
+.city-card .mix-bar { height: 12px; }
+.city-name { font-size: 14px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.city-name small { display: block; font-size: 12px; font-weight: 400; color: var(--text-metadata); }
+.city-lead { font-size: 12px; line-height: 1.4; color: var(--text-secondary); }
+.city-lead b { color: var(--text-primary); }
+.rose-pair { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); align-items: center; gap: 8px 14px; font-size: 13px; line-height: 1.6; }
+.rose-pair > div { display: grid; gap: 6px; }
+.pair { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.pair-row { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); align-items: center; gap: 4px 10px; width: 100%; padding: 4px 6px; border: 1px solid transparent; border-radius: 6px; background: transparent; font-size: 13px; font-weight: 600; text-align: start; white-space: normal; }
+.pair-row:hover { background: var(--surface-card); }
+.pair-lead { grid-column: 2; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 400; color: var(--text-secondary); }
+.pair-lead b { color: var(--text-primary); }
+.pattern-list .scheme { grid-area: mark; width: 36px; height: 36px; }
+.pattern-words { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px; font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+.pattern-words > div, .pattern-guide li > div { display: grid; gap: 4px; min-width: 0; }
+.pattern-words strong { color: var(--text-primary); }
+.pattern-guide { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.pattern-guide li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px; font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+.pattern-guide h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 14px; line-height: 1.4; color: var(--text-primary); }
+.pattern-guide h4 small { font-size: 12px; font-weight: 400; color: var(--text-metadata); }
+.pattern-guide .actions { gap: 4px 16px; }
+.pattern-guide .link-button { min-height: 28px; font-size: 12px; }
+.why { display: grid; gap: 10px; }
+.why dt { font-size: 13px; font-weight: 600; line-height: 1.5; }
+.why dd { font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+.part-key { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; line-height: 1.45; }
+.part-key li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 10px; color: var(--text-secondary); }
+.part-key b { color: var(--text-primary); }
+.example-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.example-list .spot-row { grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: "n name"; }
+.example-list .scheme { grid-area: n; }
+
+/* Places in a list, numbered as on the map */
+.spot-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.spot-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "n name value" ". track track"; align-items: center; gap: 4px 10px; width: 100%; padding: 8px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; text-align: start; white-space: normal; }
+.spot-row:hover { background: var(--surface-alt); }
+.spot-n { grid-area: n; display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--text-primary); border-radius: 50%; font-size: 12px; }
+.spot-name { grid-area: name; min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.spot-name small { display: block; font-size: 12px; font-weight: 400; color: var(--text-metadata); }
+.spot-value { grid-area: value; font-size: 14px; white-space: nowrap; }
+
+/* The key of a picked place */
+.line-keys { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
+.line-keys li { display: flex; align-items: center; gap: 8px; }
+.line-keys i { flex: none; width: 22px; height: 14px; }
+.reach-key { border: 2.5px solid var(--map-selected-stroke); border-radius: 3px; }
+.far-key { border: 1px solid var(--border-emphasis); border-radius: 3px; background: repeating-linear-gradient(135deg, var(--text-primary) 0 1.5px, transparent 1.5px 5px); }
+.line-keys .cut-key { height: 5px; background: var(--text-primary); border-radius: 2px; }
+.neighborhood-label.is-example { gap: 6px; padding: 2px 8px 2px 3px; border-color: var(--text-primary); background: var(--surface-card); }
+.neighborhood-label.has-note { flex-direction: column; gap: 0; padding: 3px 9px; border-radius: 10px; line-height: 1.3; }
+.neighborhood-label.has-note .label-name { max-width: 100%; }
+.neighborhood-label.is-example.has-note { flex-direction: row; gap: 6px; padding: 2px 8px 2px 3px; }
+.label-note { font-size: 13px; font-weight: 600; }
+
 .inside-list { padding: 10px 12px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); }
 .metric-switch { display: flex; padding: 2px; border: 1px solid var(--border-default); border-radius: 999px; background: var(--surface-raised); }
 .metric-switch button { flex: 1 1 0; min-width: 0; padding: 2px 12px; border: 0; background: transparent; color: var(--text-secondary); font-weight: 600; white-space: normal; line-height: 1.3; }
@@ -296,14 +416,9 @@ td.is-number, th.is-number { text-align: end; white-space: nowrap; }
   :root { --panel-width: min(max(300px, 36%), 400px); }
   .map-legend { width: 348px; }
 }
-/* A narrow key puts the shape above the name, so a word is never cut */
-@media (max-width: 1100px) {
-  .tp-tile { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 4px 5px; }
-}
 @media (max-width: 760px) and (orientation: landscape) {
   :root { --panel-width: min(max(280px, 44%), 440px); }
   .topbar .text-link { display: none; }
-  .tp-tile { padding: 4px 2px; }
 }
 /* A short map (a phone on its side): the key opens below the toolbar and scrolls in what is left */
 @media (max-height: 520px) and (orientation: landscape) {
@@ -312,8 +427,8 @@ td.is-number, th.is-number { text-align: end; white-space: nowrap; }
 }
 /* A narrow panel stacks what stands side by side */
 @container panel (max-width: 309px) {
-  .rose-box, .sides { grid-template-columns: minmax(0, 1fr); }
-  .rose { margin-inline: auto; }
+  .rose-box, .sides, .rose-pair { grid-template-columns: minmax(0, 1fr); }
+  .rose, .city-rose.is-large { margin-inline: auto; }
 }
 @media (min-width: 761px), (orientation: landscape) {
   .panel button.mobile-close, .map-toolbar button#mobile-panel { display: none; }
@@ -343,7 +458,6 @@ td.is-number, th.is-number { text-align: end; white-space: nowrap; }
   .legend-title small { display: none; }
   .legend-toggle[aria-expanded="true"] .legend-title small { display: block; }
   .legend-toggle[aria-expanded="false"] .legend-peek { display: inline-flex; }
-  .tp { grid-template-columns: minmax(44px, min-content) repeat(4, minmax(0, 1fr)); }
   .crumbs-nav { margin-bottom: 0; }
   .crumbs.is-collapsible:not(.is-expanded) .is-collapsible { display: none; }
   .crumbs.is-collapsible:not(.is-expanded) .crumb-ellipsis { display: inline-flex; }
@@ -373,7 +487,4 @@ td.is-number, th.is-number { text-align: end; white-space: nowrap; }
   .results { padding: 8px 10px; max-height: min(78%, calc(100% - 8px)); }
   .results-heading h2 { font-size: 14px; }
   .map-failure { inset: 25% 12px; }
-}
-@media (max-width: 345px) and (orientation: portrait) {
-  .tp-tile { padding: 4px 2px; }
 }

@@ -5,14 +5,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readText} from './helpers.js';
-import {LIMIT, MIN_ZOOM, thailandShift} from '../js/bounds.js';
+import {LIMIT, MIN_ZOOM, thailandShift} from '../js/map-layers.js';
 
 const css = readText('styles.css');
-const rule = selector => { const at = css.indexOf(`${selector} {`); assert.ok(at >= 0, `rule ${selector}`); return css.slice(at, css.indexOf('}', at)); };
+const rule = selector => { const at = css.indexOf(`\n${selector} {`); assert.ok(at >= 0, `rule ${selector}`); return css.slice(at, css.indexOf('}', at)); };
 
 test('buttons that hold sentences wrap; the panel is one column that can shrink', () => {
   assert.match(css, /^button \{[^}]*white-space: nowrap/m, 'the family default this guards against');
-  for (const selector of ['.tp-tile', '.bar-row', '.kind-button', '.legend-toggle', '.row-name']) assert.match(rule(selector), /white-space: normal/, selector);
+  for (const selector of ['.city-card', '.pair-row', '.spot-row', '.side-row', '.bar-row', '.kind-button', '.legend-toggle', '.row-name']) assert.match(rule(selector), /white-space: normal/, selector);
   assert.match(rule('.panel-view'), /grid-template-columns: minmax\(0, 1fr\)/);
 });
 
