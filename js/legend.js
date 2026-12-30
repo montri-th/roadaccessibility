@@ -42,7 +42,7 @@ function titleOf({level, measure}) {
   if (measure === 'share') return [L('คนรอบข้างมาถึงได้กี่ %', 'How much of the 3 km circle can come'), level === 9 ? L(`% ต่อทำเล · ช่องกว้าง${cellWidth(9)}`, `%, by place · cells ${cellWidth(9)}`) : L(`% · ทำเลกลาง ๆ ในช่องกว้าง${cellWidth(level)}`, `% · the middle place of cells ${cellWidth(level)}`)];
   if (measure === 'density') return [L('ความยาวถนนต่อพื้นที่', 'Road length per area'), `${unit()} · ${L('ช่องกว้าง', 'cells ')}${cellWidth(level)}`];
   if (measure === 'road') return level === 10 ? [L('ถนนที่ผ่านแต่ละช่อง', 'The road through each cell'), L(`ช่องกว้าง${cellWidth(10)}`, `cells ${cellWidth(10)}`)] : [L('ถนนใหญ่สุดที่ผ่าน', 'Biggest road that passes'), L(`ช่องกว้าง${cellWidth(level)} · ซูมเข้าเพื่อดูถนนหน้าทำเล`, `cells ${cellWidth(level)} · zoom in for the road in front of a place`)];
-  return [L('รูปแบบถนน', 'Pattern of the streets'), level === 9 ? L(`ช่องกว้าง${cellWidth(9)} กับช่องรอบ ๆ`, `cells ${cellWidth(9)} with those around`) : L(`แบบที่มีถนนยาวที่สุดในช่องกว้าง${cellWidth(level)}`, `the one with the most street in cells ${cellWidth(level)}`)];
+  return [L('รูปแบบถนน', 'Pattern of the streets'), level === 9 ? L(`ช่องกว้าง${cellWidth(9)} กับช่องรอบ ๆ`, `cells ${cellWidth(9)} with those around`) : L(`แบบที่พบมากที่สุดในช่องกว้าง${cellWidth(level)} ไม่นับย่านถนนไม่กี่เส้น`, `the most common in cells ${cellWidth(level)}, areas with few roads left out`)];
 }
 
 /** The key for the level and the measure on view: {title, body} in HTML. `circle` is the picked place on view, when its map is drawn; `chips`: the names on the map are cities. */

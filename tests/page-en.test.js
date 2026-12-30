@@ -67,10 +67,10 @@ test('no Thai is left in any view but names marked as Thai', () => {
 
 test('the pattern of the streets reads as English: the share, what it makes of passing by, the way a city points', () => {
   assert.match(plain(views.country), /^63% of the streets in the city of Chiang Mai lie in a street grid; in Bangkok, 8%/);
-  assert.match(plain(views.country), /Of 3 cities, in 1 most streets lead through, in 0 most are dead-end lanes or lie behind one entrance, and in 2 neither side reaches 60%/);
+  assert.match(plain(views.country), /Of 3 cities, in 2 most streets lead through, in 0 most are dead-end lanes or lie behind one entrance, and in 1 neither side reaches 60%/);
   assert.match(plain(panel('KBI/D/8101')), /55% of the streets of Mueang Krabi District lie in a street grid/);
   assert.match(plain(panel('KBI/S/810101')), /No pattern makes up half of|45% of the streets/);
-  assert.match(plain(throughWords(streetsOf({deadends: 40, gated: 40, grid: 20}))), /^80% of the streets lie in dead-end lanes or behind one entrance, so people who pass by gather on the few that lead through/);
+  assert.match(plain(throughWords(streetsOf({deadends: 40, gated: 40, grid: 20}, [10, 5, 5, 40, 40]))), /^80% of the streets are dead ends or lie behind one entrance, so people who pass by gather on the few that lead through/);
   assert.match(plain(axisWords(ROSE)), /^\d+% of the streets run along two lines, north–south and east–west$/);
   assert.match(plain(views['streets 1']), /^The streets around form a grid About 39 streets lead on out of it/);
 });
@@ -102,7 +102,7 @@ test('the answers about the road in English', () => {
   assert.equal(placeSentence(place(BLANK)), 'No road in the source around this point · the nearest road is about 660 m away · one way out · about 24% of the 3 km circle within reach (estimate)');
   assert.equal(day(asOf), '25 December 2026, 04:21 Thai time');
   assert.equal(plain(areaSentence(ctx('KBI/D/8101'))), '55% of the streets of Mueang Krabi District lie in a street grid');
-  assert.match(limitsText({smallLoopM: 1000, largeLoopM: 2000, groupMinM: 500, groupMaxM: 50000, majorityPct: 50, gridMinBlocks: 4, fewJunctions: 3, fewMetres: 500}), /over 50% .* up to 1 km, a large one of up to 2 km .* at least 4 small blocks .* fewer than 3 junctions/);
+  assert.match(limitsText({smallLoopM: 1000, largeLoopM: 2000, groupMinM: 500, groupMaxM: 50000, majorityPct: 60, gridMinBlocks: 4, fewJunctions: 3, fewMetres: 3500}), /under 3\.5 km of street around, or fewer than 3 junctions, .* with 60% of the length or more .* up to 1 km .* at least 4 small blocks/);
 });
 
 test('no kind and no view is called good or bad', () => {

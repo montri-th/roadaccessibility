@@ -17,4 +17,4 @@ export function streetsOverviewFile(levels) {
   return pack({schema: CONTRACT, release: '0.2.0', part: 0}, layout, rows);
 }
 /** The totals of an area as the release writes them, in kilometres. */
-export const streetsOf = ({grid = 0, blocks = 0, mixed = 0, deadends = 0, gated = 0, few = 0}, parts = [40, 20, 20, 10, 10], divided = 0) => ({k: [grid, blocks, mixed, deadends, gated, few].map(v => Math.round(v * 10)), p: parts.map(v => Math.round(v * 10)), d: Math.round(divided * 10)});
+export const streetsOf = ({grid = 0, blocks = 0, mixed = 0, deadends = 0, gated = 0, few = 0}, parts = [grid, blocks, few + mixed / 2, deadends + mixed / 2, gated], divided = 0) => ({k: [grid, blocks, mixed, deadends, gated, few].map(v => Math.round(v * 10)), p: parts.map(v => Math.round(v * 10)), d: Math.round(divided * 10)});

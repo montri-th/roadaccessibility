@@ -767,7 +767,7 @@ function tipHtml(cell, at, pickable) {
   }
   const words = !cell ? '' : cell.empty ? L('ไม่มีถนนในแหล่งข้อมูล', 'No road in the source') : cell.service ? L('มีเฉพาะทางบริการหรือทางลูกรัง', 'Service ways or tracks only')
     : state.measure === 'density' ? `${num(cell.density, 1)} ${L('กม./ตร.กม.', 'km/km²')}` : cell.kind?.name() || '';
-  const of = cell?.around ? L(`ถนนรอบช่องกว้าง${cellWidth(state.level)}`, `the streets round a cell ${cellWidth(state.level)}`) : cell?.share !== undefined ? L(`${pct(cell.share)} ของถนนในช่องกว้าง${cellWidth(state.level)}`, `${pct(cell.share)} of the streets in a cell ${cellWidth(state.level)}`) : `${L('ช่องกว้าง', 'cell ')}${cellWidth(state.level)}`;
+  const of = cell?.around ? L(`ถนนรอบช่องกว้าง${cellWidth(state.level)}`, `the streets round a cell ${cellWidth(state.level)}`) : cell?.share !== undefined ? (cell.kind?.code === 'few' ? L(`ทั้งช่องกว้าง${cellWidth(state.level)}`, `all of a cell ${cellWidth(state.level)}`) : L(`${pct(cell.share)} ของถนนในช่องกว้าง${cellWidth(state.level)} ไม่นับย่านถนนไม่กี่เส้น`, `${pct(cell.share)} of the streets in a cell ${cellWidth(state.level)}, areas with few roads left out`)) : `${L('ช่องกว้าง', 'cell ')}${cellWidth(state.level)}`;
   const go = pickable ? L('กดเพื่อเลือกเป็นทำเล', 'Press to choose this place') : at === state.at ? '' : `${L('กดเพื่อเปิด', 'Press to open ')}${state.areas.html(at, {word: true})}`;
   return `${words ? `<strong>${esc(words)}</strong><span>${of}</span>` : ''}${go ? `<span>${go}</span>` : words ? '' : `<span>${state.areas.html(at, {word: true})}</span>`}`;
 }
