@@ -51,6 +51,13 @@ def test_the_streets_of_a_province_read_back_as_they_were_counted(tmp_path):
     _, wide = decode(gzip.decompress(split((out / "TH.bin").read_bytes(), index["files"]["TH.bin"]["parts"])[0])); assert set(wide["cells6"]["kind"].tolist()) <= {1, 2, 3, 4, 5, 6} and wide["cells7"]["share"].max() <= 100 and wide["cells6"]["kind"][np.argmax(wide["cells6"]["share"])] >= 1
 
 
+def test_a_wide_cell_says_how_its_towns_and_villages_join_up_not_that_the_country_between_them_is_open():
+    wide = [h3.str_to_int(x) for x in sorted(h3.grid_disk(h3.latlng_to_cell(15, 101, 6), 1))[:2]]; kids = lambda c, n: sorted(h3.str_to_int(x) for x in h3.cell_to_children(h3.int_to_str(c), 9))[:n]
+    cell = np.array([*kids(wide[0], 5), *kids(wide[1], 2)], dtype=np.uint64); kind = np.array([1, 2, 6, 6, 6, 6, 6]); own = np.zeros((7, 5)); own[:, 0] = [600, 200, 5000, 5000, 5000, 900, 900]; two = np.array([0, 200.0, 0, 0, 0, 0, 0]); o = np.argsort(cell)
+    v = K.street_view({"cell": cell[o], "kind": kind[o], "own_m": own[o], "own_two_m": two[o]}, np.ones(7, dtype=bool)); at = {int(c): (int(k), int(s)) for c, k, s in zip(child_from_pos(np.repeat(v["parents6"]["cell"], np.diff(np.append(v["parents6"]["start"], len(v["cells6"]["pos"])))), v["cells6"]["pos"], 5, 6), v["cells6"]["kind"], v["cells6"]["share"])}
+    assert at == {wide[0]: (1, 60), wide[1]: (6, 100)}
+
+
 def test_a_province_file_answers_like_the_national_arrays(tmp_path):
     r, qa, out = build(tmp_path); index = json.loads((out / "index.json").read_text()); assert qa["samples"] and set(index["provinces"]) == {"AAA", "BBB"} and index["files"]["AAA.bin"]["bytes"] == (out / "AAA.bin").stat().st_size
     for code in ("AAA", "BBB"):

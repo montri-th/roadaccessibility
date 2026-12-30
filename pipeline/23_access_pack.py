@@ -92,11 +92,13 @@ def street_totals(group, n, s):
 
 
 def street_view(s, home):
-    """The country view of the streets: for every wide cell the pattern that holds the most street length, and its share."""
+    """The country view of the streets: how the towns and villages of every wide cell join up. The pattern most of the street length lies in, among the areas of the
+    wide cell with enough streets, and its share of that length; `few` with all of it where a wide cell has no such area. Counted over all of the streets instead,
+    the lanes between the villages would name nine of ten wide cells `few`, whatever the villages are."""
     out = {}
     for level in (6, 7):
-        cells, g = np.unique(h3_parent(s["cell"][home], level), return_inverse=True); m = s["own_m"][home].sum(axis=1) + s["own_two_m"][home]; per = np.bincount(g * 7 + s["kind"][home], weights=m, minlength=7 * len(cells)).reshape(-1, 7)[:, 1:]; tot = per.sum(axis=1); k = tot > 0; cells, per, tot = cells[k], per[k], tot[k]
-        par, start = np.unique(h3_parent(cells, 5), return_index=True); out[f"parents{level}"] = {"cell": par, "start": start}; out[f"cells{level}"] = {"pos": child_pos(cells, level, 5), "kind": per.argmax(axis=1) + 1, "share": half_up(100 * per.max(axis=1) / tot)}
+        cells, g = np.unique(h3_parent(s["cell"][home], level), return_inverse=True); m = s["own_m"][home].sum(axis=1) + s["own_two_m"][home]; per = np.bincount(g * 7 + s["kind"][home], weights=m, minlength=7 * len(cells)).reshape(-1, 7)[:, 1:]; k = per.sum(axis=1) > 0; cells, per = cells[k], per[k]; few = KINDS.index("few"); town = per[:, :few - 1]; held = town.sum(axis=1); some = held > 0
+        par, start = np.unique(h3_parent(cells, 5), return_index=True); out[f"parents{level}"] = {"cell": par, "start": start}; out[f"cells{level}"] = {"pos": child_pos(cells, level, 5), "kind": np.where(some, town.argmax(axis=1) + 1, few), "share": np.where(some, half_up(100 * town.max(axis=1) / np.where(some, held, 1)), 100)}
     return out
 
 
