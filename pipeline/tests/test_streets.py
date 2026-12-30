@@ -55,10 +55,14 @@ def test_large_blocks_lanes_estates_and_single_roads():
     _, f, r = solve([("C2", [(3000, 12), (-3000, 12)], ("oneway",)), ("C2", [(-3000, -12), (3000, -12)], ("oneway",))]); i = at(f); assert r["kind"][i] == K["few"] and r["window_m"][i] == 0 and [r[x][i] for x in S.PARTS] == [0] * 5
 
 
-def test_no_majority_is_mixed_and_shares_are_whole():
-    sh = np.array([[51, 0, 0, 49, 0], [50, 0, 0, 50, 0], [30, 21, 0, 49, 0], [51, 0, 0, 49, 0], [0, 0, 49, 26, 25], [0, 0, 49, 25, 26], [20, 20, 20, 20, 20], [0, 0, 51, 49, 0], [100, 0, 0, 0, 0]]); m = np.full(len(sh), 5000.0); j = np.full(len(sh), 20); b = np.array([4, 9, 9, 3, 9, 9, 9, 9, 9])
-    assert S.name(sh, m, j, b, Q).tolist() == [K[x] for x in ("grid", "mixed", "blocks", "blocks", "deadends", "gated", "mixed", "few", "grid")]
-    assert S.name(sh[:1], m[:1], np.array([2]), b[:1], Q).tolist() == [K["few"]] and S.name(sh[:1], np.array([499.0]), j[:1], b[:1], Q).tolist() == [K["few"]]
+def test_how_much_street_then_through_or_not_then_how_long_the_round_is():
+    named = lambda parts, blocks=9, metres=5000.0, junctions=20: S.name(np.array([parts]), np.array([metres]), np.array([junctions]), np.array([blocks]), Q)[0]
+    for parts, blocks, kind in (([60, 0, 0, 40, 0], 4, "grid"), ([59, 0, 0, 41, 0], 9, "mixed"), ([60, 0, 0, 40, 0], 3, "blocks"), ([30, 20, 10, 40, 0], 4, "grid"), ([29, 21, 10, 40, 0], 9, "blocks"), ([48, 12, 0, 30, 10], 9, "grid"), ([20, 20, 20, 20, 20], 9, "blocks"),
+                                ([0, 0, 60, 40, 0], 0, "blocks"), ([0, 0, 59, 41, 0], 0, "mixed"), ([0, 0, 40, 35, 25], 0, "deadends"), ([0, 0, 40, 30, 30], 0, "deadends"), ([0, 0, 40, 29, 31], 0, "gated"), ([41, 0, 0, 30, 29], 9, "mixed"), ([0, 0, 0, 0, 100], 0, "gated")):
+        assert named(parts, blocks) == K[kind], (parts, blocks, kind)
+    assert named([100, 0, 0, 0, 0], metres=3499.0) == K["few"] and named([100, 0, 0, 0, 0], metres=3500.0) == K["grid"] and named([100, 0, 0, 0, 0], junctions=2) == K["few"]
+    coast = S.name(np.array([[100, 0, 0, 0, 0]] * 2), np.array([2000.0, 1999.0]), np.array([9, 9]), np.array([9, 9]), Q, np.array([4 / 7, 4 / 7])); assert coast.tolist() == [K["grid"], K["few"]]      # four of seven cells are land: 2 km there are as much as 3.5 km inland
+    around = np.array([[10, 11, 12], [11, 10, 13]], dtype=np.uint64); assert np.allclose(S.on_land(around, np.array([[0, 1, -1], [1, 0, -1]]), np.array([5, 10, 13], dtype=np.uint64)), [2 / 3, 1])
     x = S.shares(np.array([[1.0, 1, 1, 0, 0], [0, 0, 0, 0, 0], [2, 1, 0, 0, 0]])); assert x.tolist() == [[34, 33, 33, 0, 0], [0] * 5, [67, 33, 0, 0, 0]]
 
 

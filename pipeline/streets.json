@@ -1,15 +1,15 @@
 {
  "schema": "roadaccessibility-streets-parameters/1",
- "version": "2026-12-30",
- "status": "set by the author from what the words mean: more than half of the street length, a round of one and of two kilometres, four blocks. Looked at on maps of known old towns, estates and lanes; not fitted to a share of the country",
+ "version": "2026-12-30.2",
+ "status": "the second set of limits, from what the words mean: most is 60% of the street length, the limit the page also uses for a whole city; a short round is one kilometre; a grid has four blocks beside one another; few roads is under 3.5 km of street in the area, about as much as a road every 500 m either way. The first set (2026-12-30) called areas of small blocks large blocks when small rounds were under half of the length. A reading of 96 places off a map, made without our answers, showed where the words failed; how both sets compare with it is in DATA_METHOD.md",
  "smallLoopM": 1000,
  "largeLoopM": 2000,
  "groupMinM": 500,
  "groupMaxM": 50000,
- "majorityPct": 50,
+ "majorityPct": 60,
  "gridMinBlocks": 4,
  "fewJunctions": 3,
- "fewMetres": 500,
+ "fewMetres": 3500,
  "dividedNearM": 45,
  "squareDeg": 20
 }
