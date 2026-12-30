@@ -70,14 +70,9 @@ class Table:
         return self.at[pair]
 
 
-def metres(lon, lat):
-    k = np.radians(1) * EARTH_R_M; lat = np.asarray(lat); return np.asarray(lon) * k * np.cos(np.radians(lat)), lat * k
-
-
 def simplify(lon, lat):
     """The points that stay when the line may move by TOLERANCE_M."""
-    x, y = metres(lon, lat); m = np.cos(np.radians(np.mean(lat)))                      # one scale per line, so that points come back exactly
-    x = np.asarray(lon) * m * np.radians(1) * EARTH_R_M; s = shapely.simplify(shapely.linestrings(np.column_stack([x, y])), TOLERANCE_M, preserve_topology=False)
+    k = np.radians(1) * EARTH_R_M; x, y = np.asarray(lon) * k * np.cos(np.radians(np.mean(lat))), np.asarray(lat) * k; s = shapely.simplify(shapely.linestrings(np.column_stack([x, y])), TOLERANCE_M, preserve_topology=False)
     keep = {tuple(p) for p in shapely.get_coordinates(s)}; k = np.array([tuple(p) in keep for p in np.column_stack([x, y])]); k[0] = k[-1] = True
     return np.asarray(lon)[k], np.asarray(lat)[k]
 
@@ -87,6 +82,20 @@ def km2(rings):
     lat0 = float(np.mean(rings[0][1])); k = np.radians(1) * EARTH_R_M / 1000
     lines = [shapely.linestrings(np.column_stack([np.asarray(lo) * k * np.cos(np.radians(lat0)), np.asarray(la) * k])) for lo, la in rings if len(lo) > 1]
     return float(shapely.area(shapely.polygonize(lines))) if lines else 0.0
+
+
+def turns(path):
+    """Turns that are not allowed all day: (from way, via node, to way, 1 when it is the only turn allowed). Others are counted, not used."""
+    rows, out = [], {"via_way": 0, "sometimes_only": 0, "not_for_cars": 0, "incomplete": 0}
+    for r in osmium.FileProcessor(path, osmium.osm.RELATION).with_filter(osmium.filter.TagFilter(("type", "restriction"))):
+        what = r.tags.get("restriction") or r.tags.get("restriction:motorcar") or ""
+        if not what.startswith(("no_", "only_")): out["sometimes_only" if r.tags.get("restriction:conditional") else "not_for_cars"] += 1; continue
+        if set((r.tags.get("except") or "").replace(" ", "").split(";")) & {"motorcar", "motor_vehicle", "vehicle"}: out["not_for_cars"] += 1; continue
+        m = {k: [(x.type, x.ref) for x in r.members if x.role == k] for k in ("from", "via", "to")}
+        if any(t == "w" for t, _ in m["via"]): out["via_way"] += 1; continue
+        if len(m["via"]) != 1 or not m["from"] or not m["to"] or any(t != "w" for t, _ in m["from"] + m["to"]): out["incomplete"] += 1; continue
+        rows += [(f, m["via"][0][1], t, int(what.startswith("only_"))) for _, f in m["from"] for _, t in m["to"]]
+    return np.array(sorted(set(rows)), dtype=np.int64).reshape(-1, 4), out
 
 
 def context(path, way_id):
@@ -138,7 +147,7 @@ def context(path, way_id):
 
 if __name__ == "__main__":
     src, work = sys.argv[1], sys.argv[2]; w = np.load(os.path.join(work, "ways.npz")); way_id, cls = w["way_id"], w["cls"]
-    c, table = context(src, way_id); np.savez(os.path.join(work, "context.npz"), **c)
+    c, table = context(src, way_id); c["turns"], left_out = turns(src); np.savez(os.path.join(work, "context.npz"), **c)
     with open(os.path.join(work, "names.json"), "w", encoding="utf-8", newline="\n") as f: f.write(json.dumps(table, ensure_ascii=False))
-    print(json.dumps({"names": len(table) - 1, "namedWays": {f"class{k}": [int((c["way_name"][cls == k] > 0).sum()), int((cls == k).sum())] for k in range(8)},
+    print(json.dumps({"turns": len(c["turns"]), "onlyTurns": int(c["turns"][:, 3].sum()), "turnsLeftOut": left_out, "names": len(table) - 1, "namedWays": {f"class{k}": [int((c["way_name"][cls == k] > 0).sum()), int((cls == k).sum())] for k in range(8)},
                       "lines": {KINDS[k]: [int((c["kind"] == k).sum()), int(np.diff(c["offsets"])[c["kind"] == k].sum())] for k in KINDS}}, ensure_ascii=False))

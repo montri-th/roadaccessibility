@@ -189,3 +189,96 @@ int reach_sides(int64_t nn, const int64_t *rptr, const int32_t *radj, const floa
   }
   return bad;
 }
+
+/* Who can drive to a place, counted in people. Targets carry a weight; a target without a road has no node and is never reached.
+ * For each job: people inside the circles of radius rm and ro, those that can drive in within the same distance, those of the inner circle that
+ * can drive in within ro, those of the inner circle that can be driven to within rm (outbound); which targets of the inner circle are reached
+ * (one bit each, in the order of the targets, inbound and outbound); and the road they come in by: the last named main road of the shortest way
+ * in, with the direction they come from along it (eight directions from north, read `far` metres back).
+ * r*: arcs reversed, with the row of the name of each arc (0 none); f*: arcs as driven. nlat/nlon: nodes in radians.
+ * out_p per job: all_m, in_m, in_m_within_o, out_m, all_o, in_o, people who come in without any named main road; out_n: targets in the inner circle;
+ * bits: 2 * mb bytes per job; lab per job: nl pairs of (name row * 8 + direction), labp the people of each, largest first. */
+typedef struct { double *dist; int32_t *stamp; int32_t now; int32_t *prev, *arc, *lab, *anc; int8_t *dir; int32_t *list; int64_t nlist, cap; heap h; } tree;
+typedef struct { int32_t t; double q, b; } inside;
+static int by_target(const void *a, const void *b) { int32_t x = ((const inside *)a)->t, y = ((const inside *)b)->t; return (x > y) - (x < y); }
+static int eighth(double lat1, double lon1, double lat2, double lon2) {
+  double b = atan2((lon2 - lon1) * cos((lat1 + lat2) / 2), lat2 - lat1) * 57.29577951308232 + 382.5; return ((int)(b / 45.0)) & 7;
+}
+static void grow(tree *s, const int64_t *ptr, const int32_t *adj, const float *w, const int32_t *name, int64_t ns, const int32_t *src, double limit) {
+  s->now++; s->nlist = 0; s->h.n = 0;
+  for (int64_t i = 0; i < ns; i++) if (s->stamp[src[i]] != s->now) { s->stamp[src[i]] = s->now; s->dist[src[i]] = 0; s->prev[src[i]] = -1; s->arc[src[i]] = 0; push(&s->h, 0, src[i]); }
+  while (s->h.n) {
+    item t = pop(&s->h); if (t.d > s->dist[t.v]) continue;
+    if (s->nlist == s->cap) { s->cap = s->cap ? s->cap * 2 : 4096; s->list = realloc(s->list, s->cap * 4); }
+    s->list[s->nlist++] = t.v;
+    for (int64_t k = ptr[t.v]; k < ptr[t.v + 1]; k++) {
+      double nd = t.d + w[k]; int32_t x = adj[k];
+      if (nd > limit) continue;
+      if (s->stamp[x] != s->now || nd < s->dist[x]) { s->stamp[x] = s->now; s->dist[x] = nd; s->prev[x] = t.v; s->arc[x] = name ? name[k] : 0; push(&s->h, nd, x); }
+    }
+  }
+}
+int catchment(int64_t nn, const int64_t *rptr, const int32_t *radj, const float *rw, const int32_t *rname, const int64_t *fptr, const int32_t *fadj, const float *fw,
+              const double *nlat, const double *nlon, const int32_t *node_target,
+              int64_t nt, const double *txyz, const double *tlat, const double *tlon, const double *tw, const int64_t *bptr, const int32_t *bcell, double lat0, double lon0, double bin, int32_t nby, int32_t nbx,
+              int64_t njob, const double *jxyz, const double *jlat, const double *jlon, const int32_t *jself, const int64_t *jptr, const int32_t *jnode,
+              double rm, double ro, int32_t outbound, double far, double R, int32_t mb, int32_t nl, double *out_p, int32_t *out_n, uint8_t *bits, int32_t *lab, double *labp, double *tightest) {
+  double a = 2 * sin(rm / (2 * R)), b2 = 2 * sin(ro / (2 * R)); const double lm = a * a, lo = b2 * b2, span = ro / R; int bad = 0; double closest = 1;
+#pragma omp parallel reduction(min : closest)
+  {
+    tree s; memset(&s, 0, sizeof s); s.dist = malloc(nn * 8); s.stamp = calloc(nn, 4); s.prev = malloc(nn * 4); s.arc = malloc(nn * 4); s.lab = malloc(nn * 4); s.anc = malloc(nn * 4); s.dir = malloc(nn);
+    int32_t *seen = malloc(nt * 4), *slot = malloc(nt * 4); int64_t cap = 4096, ncode = 0, ccap = 256; inside *in = malloc(cap * sizeof(inside)); int32_t *code = malloc(ccap * 4); double *cp = malloc(ccap * 8);
+    if (!s.dist || !s.stamp || !s.prev || !s.arc || !s.lab || !s.anc || !s.dir || !seen || !slot || !in || !code || !cp) bad = 1; else { memset(seen, 0xff, nt * 4); memset(slot, 0xff, nt * 4); }
+#pragma omp for schedule(dynamic, 64)
+    for (int64_t j = 0; j < njob; j++) {
+      if (bad) continue;
+      double *o = out_p + 7 * j; memset(o, 0, 7 * 8); int64_t m = 0; ncode = 0; int32_t self = jself[j];
+      const double *c = jxyz + 3 * j; double cl = cos(jlat[j]), sl = span / (cl > 0.2 ? cl : 0.2);
+      int32_t y0 = (int32_t)floor((jlat[j] - span - lat0) / bin), y1 = (int32_t)floor((jlat[j] + span - lat0) / bin);
+      int32_t x0 = (int32_t)floor((jlon[j] - sl - lon0) / bin), x1 = (int32_t)floor((jlon[j] + sl - lon0) / bin);
+      y0 = y0 < 0 ? 0 : y0; x0 = x0 < 0 ? 0 : x0; y1 = y1 >= nby ? nby - 1 : y1; x1 = x1 >= nbx ? nbx - 1 : x1;
+      if (x0 <= x1) for (int32_t y = y0; y <= y1; y++) for (int64_t k = bptr[(int64_t)y * nbx + x0]; k < bptr[(int64_t)y * nbx + x1 + 1]; k++) {
+        int32_t t = bcell[k]; double dx = txyz[3*t] - c[0], dy = txyz[3*t+1] - c[1], dz = txyz[3*t+2] - c[2], q = dx*dx + dy*dy + dz*dz;
+        if (q <= lo) o[4] += tw[t];
+        double e = fabs(q / lm - 1); if (e < closest) closest = e;
+        if (q > lm) continue;
+        o[0] += tw[t]; if (m == cap) { cap *= 2; in = realloc(in, cap * sizeof(inside)); } in[m].t = t; in[m].q = q; m++;
+      }
+      out_n[j] = (int32_t)m; if (mb && m > 8 * (int64_t)mb) { bad = 2; continue; }
+      if (mb) { qsort(in, m, sizeof(inside), by_target); for (int64_t i = 0; i < m; i++) slot[in[i].t] = (int32_t)i; }
+      for (int pass = 0; pass < (outbound ? 2 : 1); pass++) {
+        if (pass == 0) grow(&s, rptr, radj, rw, rname, jptr[j + 1] - jptr[j], jnode + jptr[j], ro); else grow(&s, fptr, fadj, fw, 0, jptr[j + 1] - jptr[j], jnode + jptr[j], rm);
+        int32_t mark = (int32_t)(2 * j + pass); uint8_t *bit = bits + (2 * j + pass) * (int64_t)mb;
+        for (int64_t i = 0; i < s.nlist; i++) {
+          int32_t v = s.list[i], p = s.prev[v]; double d = s.dist[v];
+          if (pass == 0 && nl) {                                      /* parents are settled first, so the label of the road is ready */
+            if (p < 0) s.lab[v] = 0;
+            else if (s.lab[p]) { s.lab[v] = s.lab[p]; s.anc[v] = s.anc[p]; s.dir[v] = s.dir[p]; }
+            else { s.lab[v] = s.arc[v]; s.anc[v] = p; s.dir[v] = -1; }
+            if (s.lab[v] && s.dir[v] < 0 && d - s.dist[s.anc[v]] >= far) s.dir[v] = (int8_t)eighth(nlat[s.anc[v]], nlon[s.anc[v]], nlat[v], nlon[v]);
+          }
+          int32_t t = node_target[v]; if (t < 0 || seen[t] == mark) continue; seen[t] = mark;
+          double dx = txyz[3*t] - c[0], dy = txyz[3*t+1] - c[1], dz = txyz[3*t+2] - c[2], q = dx*dx + dy*dy + dz*dz;
+          if (pass == 1) { if (q <= lm && d <= rm) { o[3] += tw[t]; if (mb) bit[slot[t] >> 3] |= (uint8_t)(1 << (slot[t] & 7)); } continue; }
+          if (q <= lo && d <= ro) o[5] += tw[t];
+          if (q > lm) continue;
+          if (d <= ro) o[2] += tw[t];
+          if (d > rm) continue;
+          o[1] += tw[t]; if (mb) bit[slot[t] >> 3] |= (uint8_t)(1 << (slot[t] & 7));
+          if (!nl || tw[t] <= 0) continue;
+          if (t == self || !s.lab[v]) { o[6] += tw[t]; continue; }
+          int32_t dir = s.dir[v] >= 0 ? s.dir[v] : eighth(nlat[s.anc[v]], nlon[s.anc[v]], nlat[v], nlon[v]), key = s.lab[v] * 8 + dir; int64_t k = 0;
+          while (k < ncode && code[k] != key) k++;
+          if (k == ncode) { if (ncode == ccap) { ccap *= 2; code = realloc(code, ccap * 4); cp = realloc(cp, ccap * 8); } code[ncode] = key; cp[ncode++] = 0; }
+          cp[k] += tw[t];
+        }
+      }
+      for (int32_t r = 0; r < nl; r++) {                              /* the largest first; equal shares in the order of the names */
+        int64_t top = -1; for (int64_t k = 0; k < ncode; k++) if (cp[k] > 0 && (top < 0 || cp[k] > cp[top] || (cp[k] == cp[top] && code[k] < code[top]))) top = k;
+        lab[nl * j + r] = top < 0 ? 0 : code[top]; labp[nl * j + r] = top < 0 ? 0 : cp[top]; if (top >= 0) cp[top] = 0;
+      }
+    }
+    free(s.dist); free(s.stamp); free(s.prev); free(s.arc); free(s.lab); free(s.anc); free(s.dir); free(s.list); free(s.h.a); free(seen); free(slot); free(in); free(code); free(cp);
+  }
+  *tightest = closest; return bad;
+}

@@ -86,6 +86,33 @@ def reach(net, targets, jobs, radius_m, n_undirected, sector_radius, earth_r):
     return {"got": out_n[:, :nr], "all": out_n[:, nr:2 * nr], "got_any_direction": out_n[:, 2 * nr:k], "sector_got": out_n[:, k:k + 6], "sector_all": out_n[:, k + 6:k + 12], "drive_m": out_d[:, 0], "straight_m": out_d[:, 1]}
 
 
+def bins(lat, lon, size):
+    """Targets (radians) sorted into the cells of a lat/lon grid of `size` radians."""
+    lat0, lon0 = lat.min() - size, lon.min() - size; iy, ix = np.floor((lat - lat0) / size).astype(np.int64), np.floor((lon - lon0) / size).astype(np.int64)
+    ny, nx = int(iy.max()) + 1, int(ix.max()) + 1; b = iy * nx + ix; ptr = np.zeros(ny * nx + 1, dtype=np.int64); np.cumsum(np.bincount(b, minlength=ny * nx), out=ptr[1:])
+    return lat0, lon0, ny, nx, ptr, np.argsort(b, kind="stable").astype(np.int32)
+
+
+def catchment(net, targets, jobs, inner, outer, earth_r, outbound=True, mask_bytes=0, labels=0, far=150.0):
+    """See ra_native.c. net: rptr, radj, rw, rname, fptr, fadj, fw, lat, lon (nodes, degrees), node_target. targets: lat, lon, people. jobs: lat, lon, self, ptr, node.
+
+    Returns people (jobs x 7), n (targets in the inner circle), inbound and outbound bits, the names and directions people come in by, and how near
+    to the edge of the inner circle the closest target lies, as a share of its radius.
+    """
+    lat, lon = np.radians(targets["lat"]), np.radians(targets["lon"]); jlat, jlon = np.radians(jobs["lat"]), np.radians(jobs["lon"]); nj = len(jlat); size = outer / 2 / earth_r
+    lat0, lon0, ny, nx, bptr, bcell = bins(lat, lon, size); txyz, jxyz = _xyz(lat, lon), _xyz(jlat, jlon); w = targets["people"].astype(np.float64); near = ctypes.c_double(0)
+    P = np.zeros((nj, 7)); n = np.zeros(nj, dtype=np.int32); bits = np.zeros((nj, 2, max(mask_bytes, 1)), dtype=np.uint8); lab = np.zeros((nj, max(labels, 1)), dtype=np.int32); labp = np.zeros((nj, max(labels, 1)))
+    js, jp, jn = jobs["self"].astype(np.int32), jobs["ptr"].astype(np.int64), jobs["node"].astype(np.int32); la, lo = np.radians(net["lat"]), np.radians(net["lon"])
+    I, D, i4 = ctypes.c_int64, ctypes.c_double, ctypes.c_int32
+    bad = lib().catchment(I(len(net["rptr"]) - 1), _p(net["rptr"]), _p(net["radj"]), _p(net["rw"]), _p(net["rname"]), _p(net["fptr"]), _p(net["fadj"]), _p(net["fw"]), _p(la), _p(lo), _p(net["node_target"]),
+                          I(len(lat)), _p(txyz), _p(lat), _p(lon), _p(w), _p(bptr), _p(bcell), D(lat0), D(lon0), D(size), i4(ny), i4(nx),
+                          I(nj), _p(jxyz), _p(jlat), _p(jlon), _p(js), _p(jp), _p(jn), D(inner), D(outer), i4(int(outbound)), D(far), D(earth_r), i4(mask_bytes), i4(labels),
+                          _p(P), _p(n), _p(bits), _p(lab), _p(labp), ctypes.byref(near))
+    if bad:
+        raise MemoryError(f"catchment returned {bad}")
+    return {"people": P, "n": n, "bits_in": bits[:, 0], "bits_out": bits[:, 1], "label": lab, "label_people": labp, "tightest": near.value / 2}
+
+
 def reach_sides(net, targets, jobs, a, b, radius, limit, earth_r):
     """jobs: lat, lon, self of the places on a divided road; a, b: start node of each side. Returns counts and distances from the other side, per side."""
     lat, lon = np.radians(targets["lat"]), np.radians(targets["lon"]); txyz = _xyz(lat, lon); jxyz = _xyz(np.radians(jobs["lat"]), np.radians(jobs["lon"])); nj = len(jxyz)

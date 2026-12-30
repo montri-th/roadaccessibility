@@ -44,15 +44,15 @@ def build(w):
             "len": length, "cls": w["cls"][way], "flags": fl, "dir": direction, "way": way.astype(np.int32), "c0": a.astype(np.int64), "c1": b.astype(np.int64)}
 
 
-def contract(n, u, v, length, direction, keep):
+def contract(n, u, v, length, direction, keep, chains=False):
     """Join edges through nodes that only link two of them in a compatible direction; kept nodes always stay.
 
-    Returns new u, v, length, direction. The sum of the lengths does not change.
+    Returns new u, v, length, direction; chains: also the new edge each old one went into. The sum of the lengths does not change.
     """
     u, v, length, direction = u.astype(np.int64), v.astype(np.int64), np.asarray(length, dtype=np.float64), direction.astype(np.int64)
     keep = keep.copy(); m = len(u)
     if m == 0:
-        return u, v, length, direction
+        return (u, v, length, direction, np.zeros(0, dtype=np.int64)) if chains else (u, v, length, direction)
     end_node = np.concatenate([u, v]); end_edge = np.concatenate([np.arange(m)] * 2); end_side = np.repeat([0, 1], m)
     order = np.argsort(end_node, kind="stable"); deg = np.bincount(end_node, minlength=n)
     start = np.concatenate([[0], np.cumsum(deg)])[:-1]
@@ -78,7 +78,8 @@ def contract(n, u, v, length, direction, keep):
     o = t[np.lexsort((end_side[t], end_edge[t], lab[end_edge[t]]))]; a, b = o[0::2], o[1::2]
     out_a = np.where(end_side[a] == 0, direction[end_edge[a]] >= 0, direction[end_edge[a]] <= 0)
     one = direction[end_edge[a]] != 0
-    return end_node[a], end_node[b], np.bincount(lab, weights=length, minlength=k), np.where(one, np.where(out_a, 1, -1), 0)
+    new = (end_node[a], end_node[b], np.bincount(lab, weights=length, minlength=k), np.where(one, np.where(out_a, 1, -1), 0))
+    return (*new, lab) if chains else new
 
 
 def sample_edges(w, net, step_m, chunk=300000):
