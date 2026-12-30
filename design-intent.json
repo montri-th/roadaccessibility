@@ -1,6 +1,6 @@
 {
   "artifact": "CityMETER Road Accessibility — how the streets of every city in Thailand join up, city beside city, and for any place from which sides and by which roads people can come; from the whole country down to cells about 143 m wide",
-  "productVersion": "0.2.0",
+  "productVersion": "0.2.1",
   "updatedOn": "2026-12-30",
   "group": "Living",
   "ldsVersion": "0.9.7",
@@ -49,5 +49,5 @@
     "reduced motion respected",
     "Thai names marked lang=th on the English page"
   ],
-  "status": "release 0.2.0: streets first, people as support; what was checked where is in handoff/VERIFICATION.md"
+  "status": "release 0.2.1: streets first, people as support; what was checked where is in handoff/VERIFICATION.md"
 }

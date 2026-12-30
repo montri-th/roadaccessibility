@@ -31,7 +31,7 @@ test('an area adds up in kilometres of street; without streets there is no share
   assert.equal(patternShare(s, 'no such pattern'), null);
 });
 
-test('what the mix makes of people passing by is said only from the author’s share on, and always as read off the streets', () => {
+test('what the mix makes of people passing by is said only from the author’s share on, and always as a conclusion from the streets', () => {
   assert.equal(MOST, 60);
   assert.deepEqual(throughOf(streetsOf({grid: 50, blocks: 12, mixed: 20, deadends: 8, gated: 10})), {through: 62, closed: 18, few: 0});
   assert.match(plain(throughWords(streetsOf({grid: 50, blocks: 12, mixed: 20, gated: 18}))), /^ถนน 62% อยู่ในย่านตารางหรือบล็อกใหญ่ที่ขับทะลุถึงกันได้ คนผ่านทางจึงกระจายไปหลายเส้น/);

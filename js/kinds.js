@@ -21,7 +21,7 @@ const pattern = (id, code, series, draw, th, en, shortTh, shortEn, readTh, readE
 export const PATTERNS = freeze([
   pattern(1, 'grid', 8, ['M8 4V44M18 4V44M28 4V44M38 4V44M4 9H44M4 19H44M4 29H44M4 39H44', ''], 'ตาราง', 'Street grid', 'ตาราง', 'Grid',
     'ถนนต่อกันเป็นบล็อกเล็ก ออกไปแล้ววนกลับทางอื่นได้ภายใน 1 กม.', 'Streets join in small blocks: a car can go round and come back within 1 km',
-    'มีหลายเส้นให้ผ่าน เลยแล้ววนกลับได้ใกล้ เส้นหนึ่งปิดก็ยังมีเส้นอื่น', 'Several streets lead through, a missed turn is soon mended, and when one street closes others remain'),
+    'มีหลายเส้นให้ผ่าน เลยแล้ววนกลับได้ใกล้ เส้นหนึ่งปิดก็ยังมีเส้นอื่น', 'There are several ways through. Miss a turn and you are soon back; if one street closes, others remain'),
   pattern(2, 'blocks', 6, ['M8 4V44M40 4V44M4 9H44M4 39H44', ''], 'บล็อกใหญ่', 'Large blocks', 'บล็อกใหญ่', 'Large blocks',
     'ถนนทะลุถึงกัน แต่บล็อกใหญ่ ต้องวน 1–2 กม.', 'Streets lead through, but the blocks are large: going round takes 1 to 2 km',
     'มีคนผ่านทางได้ แต่เลยแล้วต้องวนไกล อยู่ฝั่งไหนของถนนจึงสำคัญ', 'People pass through, but a missed turn costs a long way round, so the side of the road matters'),

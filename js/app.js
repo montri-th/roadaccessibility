@@ -27,7 +27,7 @@ import {cellWidth, legendHtml} from './legend.js';
 import {areaHead, areaPanel, areaSentence, areaTable, cityTable, contextSection, limitsText, nearTable, noDataHtml, peopleTable, provenance} from './panel.js';
 import {canEnter, cellAt, cellsAround, centreOf, provincesOf, readPlace} from './place.js';
 import {circleCard, placeSentence, RADII, roadCard} from './site-card.js';
-import {between, INNER_M, LEAST_PEOPLE, linesNear, peersOf, placesAround, POINTS, POINTS_INDEX, readSite, shareOf, sideNames, topPlaces} from './catchment.js';
+import {between, INNER_M, LEAST_PEOPLE, linesNear, metresBetween, peersOf, placesAround, POINTS, POINTS_INDEX, readSite, shareOf, sideNames, topPlaces} from './catchment.js';
 import {namedSides, peopleCard, persons, reachCard} from './drive-in.js';
 import {cityChips, examplesOf, placeStreets, roundWords} from './streets.js';
 import {docFor, setById, trendHtml} from './trend-view.js';
@@ -160,8 +160,9 @@ async function choosePlace({cell = '', point = null}, {fromHistory = false, move
   try {
     const h3 = await readyH3();
     if (late()) return;
-    const id = cell || cellAt(h3, point), spot = point || centreOf(h3, id);
-    const same = state.pick?.cell === id && fromHistory;
+    // the point says where it is when an address names a cell elsewhere; the cell stands while the point is on its edge
+    const id = cell && (!point || metresBetween(centreOf(h3, cell)[1], centreOf(h3, cell)[0], point[1], point[0]) < 250) ? cell : cellAt(h3, point), spot = point || centreOf(h3, id);
+    const same = (!state.pick?.cell || state.pick.cell === id) && fromHistory;
     Object.assign(state, {pick: {cell: id, point}, place: null, streets: null, site: null, files: null, reading: 'loading', ring: 0, sector: null, page: 0, spots: null, examples: null, at: state.areas.provinceAt(spot) || state.at}, same || fromHistory ? {} : {bank: null});
     openMobilePanel();
     update({fromHistory: true, top: true});
@@ -329,7 +330,7 @@ function update({fit = false, fromHistory = false, top = false} = {}) {
   renderTable();
   fillTrend();
   const named = areas.isThaiOnly(at) ? parentOf(at) || at : at; // an English tab title names the district when the subdistrict has no English name
-  document.title = pageTitle(pick ? L(`ทำเลใน${areas.name(at)}`, `Place in ${areas.name(named)}`) : at === 'TH' ? 'Road Accessibility' : areas.name(at));
+  document.title = pageTitle(pick ? (at === 'TH' ? L('ทำเลที่เลือก', 'The chosen place') : L(`ทำเลใน${areas.name(at, {word: true})}`, `Place in ${areas.name(named)}`)) : at === 'TH' ? 'Road Accessibility' : areas.name(at));
   const said = !state.release || state.reading ? '' : state.place ? esc(placeSentence(state.place, state.streets ? roundWords(state.streets.kind) : '')) : areaSentence(context());
   $('announcement').innerHTML = said;
   // a phone with its sheet closed: what the page is about on the first view, the answer of the view after that
