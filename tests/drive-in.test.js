@@ -35,7 +35,9 @@ test('what the streets around are is said before anything about people: a grid i
   const ctx = read({live: () => 400, into: north}), of = streets => signals({...ctx, streets});
   assert.deepEqual([of(GRID).opportunity[0].id, of(LANES).obstacle[0].id], ['pattern', 'pattern']);
   assert.match(plain(of(GRID).opportunity[0].html), /เป็นตาราง มีถนนทะลุออกนอกย่านราว 39 เส้น/);
-  assert.match(plain(of(LANES).obstacle[0].html), /65% ของถนนรอบทำเลอยู่หลังทางเข้าเดียว/);
+  assert.match(plain(of(LANES).obstacle[0].html), new RegExp(`${LANES.parts[3] + LANES.parts[4]}% ของถนนรอบทำเลเป็นซอยตันหรืออยู่หลังทางเข้าเดียว`));
+  const large = parts => plain(of({...GRID, kind: 2, parts}).opportunity[0].html);
+  assert.deepEqual([large([20, 45, 10, 25, 0]), large([10, 20, 45, 25, 0]), large([50, 10, 10, 30, 0])].map(t => t.replace('ถนนรอบทำเลทะลุถึงกัน มีคนผ่านทางได้ ', '')), ['แต่เลยแล้วมักต้องวนเกิน 1 กม.', 'แต่เลยแล้วมักต้องวนเกิน 2 กม.', 'แต่มีบล็อกเล็กไม่กี่บล็อก']);
   assert.equal(signals({...read({live: () => 1}), streets: GRID}).opportunity.length, 1, 'where hardly anyone lives the streets still speak');
 });
 

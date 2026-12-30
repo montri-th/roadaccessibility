@@ -29,7 +29,7 @@ test('every cell of the file comes back: once by its centre, and in each tile it
   assert.deepEqual([...new Set(centres.map(f => f.properties.k))].sort(), [1, 2, 3, 4, 5, 6, SERVICE_ONLY], 'the six patterns');
 });
 
-test('from farther out a wide cell carries the pattern with the most street; the length of road has no place among the streets', async () => {
+test('from farther out a wide cell carries one pattern; the length of road has no place among the streets', async () => {
   const tiler = createTiler({h3: lib, source}), far = [], roads = [];
   for (const tile of around(8)) { far.push(...(read(await tiler.make(7, tile)).c || [])); }
   for (const tile of around(12)) roads.push(...(read(await tiler.make(9, tile, {what: 'roads'})).c || []));

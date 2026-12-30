@@ -10,9 +10,9 @@ import {existsSync, readdirSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {join} from 'node:path';
 import {h3, plain, readBytes, readJSON, readText, ROOT, sha256} from './helpers.js';
-import {hexOf, readRac, splitOf} from '../js/cells.js';
+import {hexOf, parentId, readRac, splitOf} from '../js/cells.js';
 import {between, KINDS, LEAST_PEOPLE, linesNear, openPeople, openPeopleOverview, openRoutes, readSite} from '../js/catchment.js';
-import {cityCounts, FIRST_CITIES, leading, openStreets, openStreetsOverview, patternShare, streetKm} from '../js/streets.js';
+import {cityCounts, FIRST_CITIES, leading, MOST, openStreets, openStreetsOverview, patternShare, regionsOf, streetKm} from '../js/streets.js';
 import {limitsText, PATTERN_PLACES} from '../js/panel.js';
 import {patternOf, PATTERNS, PARTS} from '../js/kinds.js';
 import {pct} from '../js/format.js';
@@ -59,29 +59,35 @@ test('the release names its sources, their dates and their licence, the same roa
   for (const name of ['index.json', 'areas.json']) assert.doesNotMatch(readText(DIR + name), /google\.com|\/Users\/|\/home\/|file:\/\//, name);
 });
 
-test('the pattern of every cell follows from its own shares: more than half names it, a grid has its blocks', needs(), async () => {
-  const {majorityPct: half, gridMinBlocks} = index.streets.limits, wrong = {}, count = Array(7).fill(0), no = what => { wrong[what] = (wrong[what] || 0) + 1; };
+test('the pattern of every cell follows from its own shares and the limits of the release', needs(), async () => {
+  const {majorityPct: most, gridMinBlocks, fewMetres} = index.streets.limits, wrong = {}, count = Array(7).fill(0), no = what => { wrong[what] = (wrong[what] || 0) + 1; };
+  let few = 0, long = 0;
   for (const code of Object.keys(index.provinces)) {
     const s = await streetsOf(code), c = s.cells;
     assert.equal(s.release, index.release);
     for (let r = 0; r < s.n; r++) {
-      const kind = c.kind[r] & 7, all = c.small[r] + c.large[r] + c.wide[r] + c.stub[r] + c.group[r], through = c.small[r] + c.large[r], closed = c.stub[r] + c.group[r];
+      const kind = c.kind[r] & 7, all = c.small[r] + c.large[r] + c.wide[r] + c.stub[r] + c.group[r], longer = c.large[r] + c.wide[r], ends = c.stub[r] + c.group[r];
       count[kind]++;
       if (kind > 6 || (kind === 0 && !(c.kind[r] & 8))) no('kind'); // without any street around, the cell itself has none
       if (all !== 0 && all !== 100) no('shares');
       if (!all || !kind) continue;
-      // whole percentages: a share printed as half can be a little over it
-      if (kind === 1 && !(c.small[r] >= half && c.blocks[r] >= gridMinBlocks)) no('grid');
-      if (kind === 2 && through < half) no('blocks');
-      if (kind === 3 && (through > half || closed > half || c.wide[r] > half)) no('mixed');
-      if (kind === 4 && !(closed >= half && c.stub[r] >= c.group[r])) no('deadends');
-      if (kind === 5 && !(closed >= half && c.group[r] >= c.stub[r])) no('gated');
-      if (kind === 6 && c.wide[r] < half && c.length[r] > 5 && c.blocks[r] > 2) no('few');
+      if (kind === 6) { few++; long += c.length[r] * 100 > fewMetres + 50; continue; }
+      if (c.length[r] * 100 < fewMetres / 7 - 50) no('length'); // at least one of the seven cells is land
+      if (kind !== (c.small[r] + longer >= most ? (c.small[r] >= longer && c.blocks[r] >= gridMinBlocks ? 1 : 2) : ends >= most ? (c.group[r] > c.stub[r] ? 5 : 4) : 3)) no(PATTERNS[kind - 1].code);
     }
   }
+  assert.ok(long < few / 1000, `${long} of ${few} cells with few roads hold more street than the limit: they have fewer junctions than it asks for`);
   assert.deepEqual(wrong, {});
   if (has('receipts/access.json')) assert.equal(sum(count), readJSON('receipts/access.json').streets.cells);
   if (has('receipts/access.json')) assert.deepEqual(Object.fromEntries(PATTERNS.map(k => [k.code, count[k.id]])), Object.fromEntries(PATTERNS.map(k => [k.code, readJSON('receipts/access.json').streets.cellsByKind[k.code]])));
+});
+
+test('what the page says of the limits is what the release used', needs(), () => {
+  const {majorityPct, fewMetres} = index.streets.limits, html = readText('index.html'), said = [...html.matchAll(/ถ้าถนนตั้งแต่ (\d+)% ทะลุออกไปได้|ถ้าตั้งแต่ (\d+)% เป็นทางตัน/g)].map(m => +(m[1] || m[2]));
+  assert.deepEqual(said, [majorityPct, majorityPct]); assert.equal(MOST, majorityPct, 'a place and a city mean the same by most');
+  const [, , mixed, , , few] = PATTERNS; assert.match(mixed.th + mixed.read(), new RegExp(`ไม่มีฝั่งไหนถึง ${majorityPct}%`));
+  const spacing = +few.read().match(/ทุก (\d+) ม\./)[1]; // a road at that distance both ways, over the area of the seven cells, from the south of the country to the north
+  for (const [lat, lng] of [[6.5, 101.3], [13.75, 100.5], [20, 100]]) { const area = 7 * h3().cellArea(h3().latLngToCell(lat, lng, 9), 'km2'), metres = (2 * 1000 * 1000 / spacing) * area; assert.ok(Math.abs(metres / fewMetres - 1) < 0.1, `${lat} ${area} ${metres}`); }
 });
 
 test('old towns, Suan Luang to Sam Yan and the markets of Roi Et are grids, whatever main road runs through; estates and orchards are not', needs(), async () => {
@@ -182,13 +188,27 @@ test('areas: places add up to provinces and the country, middle values keep thei
   assert.ok(areas.national.top.every((t, i, all) => t.in3 <= t.all3 && (!i || t.in3 <= all[i - 1].in3)));
 });
 
-test('the country view: the pattern with the most street and the middle place of each wide cell, a share only where enough people live around', needs(), async () => {
+test('the country view: how the towns and villages of each wide cell join up, and its middle place, a share only where enough people live around', needs(), async () => {
   const streets = openStreetsOverview(await part('TH.bin', 0)), far = openPeopleOverview(await part('TH.bin', 1)), count = t => t.places.reduce((s, v) => s + v, 0);
-  for (const level of [6, 7]) assert.ok(streets[level].kind.every(k => k >= 1 && k <= 6) && streets[level].share.every(v => v > 16 && v <= 100), `level ${level}: the largest of six`);
+  const settled = {6: new Set(), 7: new Set()};
+  for (const code of Object.keys(index.provinces)) { const s = await streetsOf(code); for (let r = 0; r < s.n; r++) if (s.kindAt(r) % 6) for (const level of [6, 7]) settled[level].add(hexOf(parentId(s.id(r), level))); }
+  for (const level of [6, 7]) {
+    const t = streets[level], few = t.kind.filter(k => k === 6).length; let odd = 0;
+    for (let r = 0; r < t.n; r++) { assert.ok(t.kind[r] >= 1 && t.kind[r] <= 6 && t.share[r] >= (t.kind[r] === 6 ? 100 : 20) && t.share[r] <= 100, `level ${level}: the largest of five, or few roads all over`); odd += (t.kind[r] === 6) === settled[level].has(hexOf(t.id(r))); }
+    assert.ok(odd <= t.n / 200 && few < t.n * 0.6, `level ${level}: ${odd} of ${t.n} say few roads beside a town or the other way round; ${few} have few roads`);
+  }
   assert.equal(count(far[6]), count(far[7]));
   assert.ok(far[7].n > far[6].n && far[6].n > 1000);
   for (const t of [far[6], far[7]]) for (let r = 0; r < t.n; r++) { assert.ok(t.in3[r] <= t.all3[r] && (t.share[r] <= 100 || t.share[r] === 255)); if (t.all3[r] > LEAST_PEOPLE * 1.005) assert.notEqual(t.share[r], 255); } // the share is the middle of the places with enough people, the figures that of all places
   assert.equal(typeof hexOf(streets[7].id(0)), 'string');
+});
+
+test('the reading of places off a map: the names of this release are the ones it is held against, and the document prints its shares', needs('receipts/pattern-eye-check.json'), async () => {
+  const {places} = readJSON('receipts/pattern-eye-check.json'), now = index.release, side = {grid: 'T', blocks: 'T', deadends: 'E', gated: 'E', mixed: 'M', few: 'F'}, method = readText('DATA_METHOD.md'), first = places.filter(p => p.round < 3), fresh = places.filter(p => p.round === 3 && !p.again), again = places.filter(p => p.again);
+  for (const p of places) { assert.ok(side[p.read] && side[p.names[now]], p.id); assert.equal(sum(p.parts), 100); }
+  for (const p of places) assert.equal(await patternAt([p.lng, p.lat], p.province), p.names[now], p.id);
+  const row = (list, name, near = p => p.second) => { const share = f => `${Math.round((100 * list.filter(f).length) / list.length)}%`; return `| ${list.length} | ${share(p => name(p) === p.read)} | ${share(p => name(p) === p.read || near(p) === name(p) || (p.again && near(places.find(q => q.id === p.again)) === p.read))} |`; };
+  for (const want of [row(first, p => p.names['0.2.0']), row(first, p => p.names[now]), row(fresh, p => p.names[now]), row(again, p => places.find(q => q.id === p.again).read)]) assert.ok(method.includes(want), want);
 });
 
 test('the figures printed in the documents are the ones of this release', needs('receipts/access.json'), () => {
@@ -198,6 +218,9 @@ test('the figures printed in the documents are the ones of this release', needs(
   // how the streets join
   for (const k of PATTERNS) assert.deepEqual(rows(method, k.th, 3), [share(nation.streets, k.code), share(chiangMai, k.code), share(capital, k.code)], k.code);
   for (const [name, text] of [['DATA_METHOD.md', method], ['PRODUCT_STATEMENT.md', statement]]) for (const v of [`${num(Math.round(streetKm(nation.streets)))} กม.`, `${n.all} เมือง`, `${n.through} เมือง`, `${n.closed} เมือง`, `${n.rest} เมือง`]) assert.ok(text.includes(v), `${name}: ${v}`);
+  const regions = regionsOf(code => areas.provinces.find(p => p.code === code)?.streets), lead = id => { const r = regions.find(x => x.id === id); return [r.lead.code, pct(r.share)]; };
+  assert.deepEqual(regions.map(r => rows(method, r.th, 5)), regions.map(r => r.k.map(v => pct((100 * v) / r.all))), 'the table of the regions'); assert.deepEqual([lead('northeast')[0], lead('centre')[0], lead('capital')[0]], ['grid', 'blocks', 'gated']);
+  assert.match(statement, new RegExp(`ภาคอีสานเป็นตาราง ${lead('northeast')[1]} ภาคกลางเป็นบล็อกใหญ่ ${lead('centre')[1]} กรุงเทพฯ และปริมณฑลใช้ทางเข้าเดียว ${lead('capital')[1]}`)); for (const id of ['northeast', 'centre', 'capital']) assert.ok(llms.includes(lead(id)[1]), id);
   assert.match(statement, new RegExp(`ถนน ${share(chiangMai, 'grid')} ในเทศบาลนครเชียงใหม่.*กรุงเทพฯ มี ${share(capital, 'grid')}`));
   assert.match(llms, new RegExp(`${share(chiangMai, 'grid')} of the streets in the city of Chiang Mai.*in Bangkok ${share(capital, 'grid')}`));
   for (const v of [n.all, n.through, n.closed, n.rest]) assert.ok(llms.includes(` ${v} `), `llms.txt: ${v}`);

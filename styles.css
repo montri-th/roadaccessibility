@@ -354,6 +354,9 @@ td.is-number, th.is-number { text-align: end; white-space: nowrap; }
 .pair-row:hover { background: var(--surface-card); }
 .pair-lead { grid-column: 2; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 400; color: var(--text-secondary); }
 .pair-lead b { color: var(--text-primary); }
+.is-regions .pair-row { grid-template-columns: minmax(0, 1fr) auto; }
+.is-regions .pair-lead { grid-area: 1 / 2; }
+.is-regions .mix-bar { grid-column: 1 / -1; }
 .pattern-list .scheme { grid-area: mark; width: 36px; height: 36px; }
 .pattern-words { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px; font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
 .pattern-words > div, .pattern-guide li > div { display: grid; gap: 4px; min-width: 0; }

@@ -2,9 +2,9 @@
  * CityMETER · Road Accessibility — the kinds this page names (pure): the 6 patterns of the streets round a place, the 7 kinds
  * of frontage, the road classes, and the colour and shape each one keeps everywhere.
  *
- * A pattern says how the streets join, never that a main road passes: a street grid stays a grid beside a highway. It is what
- * more than half of the street length around is (pipeline/18_streets.py; the limits stand in the release, data/access/
- * index.json `streets`). The words after “for getting here” are what follows from the way the streets join; no pattern is
+ * A pattern says how the streets join, never that a main road passes: a street grid stays a grid beside a highway. Three questions
+ * give it (pipeline/18_streets.py; the limits stand in the release, data/access/index.json `streets`): is there much street at
+ * all, do most of the streets lead through or end, and is the way round a block short. The words after “for getting here” are what follows from the way the streets join; no pattern is
  * called better or worse than another. The kinds of frontage are the plan's (docs/access-plan/plan.json `frontageTypes`).
  *
  * Colour is identity, never a scale (LDS 0.9.7 DATAVIZ-05, landometer-series-10-v8): each kind is bound by its id to one
@@ -23,10 +23,10 @@ export const PATTERNS = freeze([
     'ถนนต่อกันเป็นบล็อกเล็ก ออกไปแล้ววนกลับทางอื่นได้ภายใน 1 กม.', 'Streets join in small blocks: a car can go round and come back within 1 km',
     'มีหลายเส้นให้ผ่าน เลยแล้ววนกลับได้ใกล้ เส้นหนึ่งปิดก็ยังมีเส้นอื่น', 'There are several ways through. Miss a turn and you are soon back; if one street closes, others remain'),
   pattern(2, 'blocks', 6, ['M8 4V44M40 4V44M4 9H44M4 39H44', ''], 'บล็อกใหญ่', 'Large blocks', 'บล็อกใหญ่', 'Large blocks',
-    'ถนนทะลุถึงกัน แต่บล็อกใหญ่ ต้องวน 1–2 กม.', 'Streets lead through, but the blocks are large: going round takes 1 to 2 km',
-    'มีคนผ่านทางได้ แต่เลยแล้วต้องวนไกล อยู่ฝั่งไหนของถนนจึงสำคัญ', 'People pass through, but a missed turn costs a long way round, so the side of the road matters'),
+    'ถนนทะลุถึงกัน แต่บล็อกใหญ่หรือมีไม่กี่บล็อก มักต้องวนเกิน 1 กม.', 'Streets lead through, but the blocks are large or few: going round often takes over 1 km',
+    'มีคนผ่านทางได้ แต่มีเส้นให้เลือกน้อย เลยแล้วมักต้องวนไกล อยู่ฝั่งไหนของถนนจึงสำคัญ', 'People pass through on fewer streets, and a missed turn often costs a long way round, so the side of the road matters'),
   pattern(3, 'mixed', 5, ['M8 4V44M4 9H44M4 25H26M26 9V25M8 39H22M34 9V20M40 9V30', ''], 'ทะลุบ้าง ตันบ้าง', 'Mixed', 'ผสม', 'Mixed',
-    'บางซอยทะลุ บางซอยตัน ไม่มีแบบไหนเกินครึ่ง', 'Some streets lead through, some end; no pattern makes up half',
+    'บางซอยทะลุ บางซอยตัน ไม่มีฝั่งไหนถึง 60%', 'Some streets lead through, some end; neither side reaches 60%',
     'ต่างกันไปทีละซอย ต้องดูว่าทำเลอยู่ซอยไหน', 'It differs from street to street: look at the one the place stands on'),
   pattern(4, 'deadends', 3, ['M12 6V24M20 6V24M28 6V24M36 6V24M8 24V42M16 24V42M24 24V42M32 24V42M40 24V42', 'M4 24H44'], 'ซอยตัน', 'Dead-end lanes', 'ซอยตัน', 'Dead ends',
     'ส่วนใหญ่เป็นซอยสั้นที่เข้าทางไหนต้องออกทางนั้น', 'Mostly short lanes with one way in and out',
@@ -35,7 +35,7 @@ export const PATTERNS = freeze([
     'ส่วนใหญ่เป็นหมู่บ้านหรือซอยลึกที่ถนนทั้งกลุ่มใช้ปากทางเดียว', 'Mostly estates and deep lanes, where a whole group of streets shares one entrance',
     'รถทุกคันของทั้งกลุ่มผ่านปากทางเดียวกัน ข้างในไม่มีคนผ่านไปที่อื่น', 'Every car of the group passes the same entrance; nobody drives through to somewhere else'),
   pattern(6, 'few', 9, ['M30 24C34 32 32 38 36 44', 'M4 18C16 20 30 26 44 22'], 'ถนนไม่กี่เส้น', 'Few roads', 'ไม่กี่เส้น', 'Few roads',
-    'มีถนนไม่กี่เส้น หรือทางอื่นอยู่ไกลเกิน 2 กม.', 'Hardly any road, or the next way round is over 2 km',
+    'มีถนนไม่กี่เส้น น้อยกว่ามีถนนทุก 500 ม.', 'Hardly any road: less than a road every 500 m',
     'เข้าออกได้ไม่กี่ทาง เส้นหนึ่งปิดต้องอ้อมไกล', 'There are few ways in: when one road closes, the way round is long'),
 ]);
 /** What a street around a place is, in the order of the data: [id, series, words]. The five add up to all of its street length. */

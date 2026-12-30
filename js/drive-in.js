@@ -71,13 +71,14 @@ const side = s => L(`ฝั่ง${s.html}`, s.hasName ? `the side of ${s.html}`
 const heading = (bearing, sides) => { const s = sides[Math.floor((((bearing + 30) % 360) + 360) % 360 / 60)]; return s.hasName ? L(`ฝั่งรถไปทาง${s.html}`, `Traffic towards ${s.html}`) : L(`ฝั่งรถไปทาง${s.html}`, `Traffic heading ${compass(bearing)}`); };
 
 /* ---------- opportunities, obstacles, what to check ---------- */
+const shut = ({parts}) => { const v = strong(pct(parts[3] + parts[4])); return L(`${v} ของถนนรอบทำเลเป็นซอยตันหรืออยู่หลังทางเข้าเดียว ข้างในไม่มีคนผ่านทาง`, `${v} of the streets around are dead ends or lie behind one entrance, where nobody passes by`); };
 /** What the pattern of the streets is worth saying first: [the list it goes to, its line]. */
 const PATTERN_LINE = Object.freeze({
   grid: ['opportunity', x => L(`ถนนรอบทำเลเป็นตาราง มีถนนทะลุออกนอกย่านราว ${strong(num(x.ways))} เส้น คนผ่านทางมาได้หลายเส้น`, `The streets around form a grid: about ${strong(num(x.ways))} of them lead on out, so people pass on several`)],
-  blocks: ['opportunity', x => L(`ถนนรอบทำเลทะลุถึงกัน มีคนผ่านทางได้${x.loop ? ` แต่เลยแล้วต้องวนราว ${distance(x.loop)}` : ''}`, `The streets around lead through, so people pass by${x.loop ? `; a missed turn costs about ${distance(x.loop)}` : ''}`)],
+  blocks: ['opportunity', ({parts: [small, large, wide]}) => { const far = wide > small + large ? 2 : large + wide > small ? 1 : 0; return L(`ถนนรอบทำเลทะลุถึงกัน มีคนผ่านทางได้ ${far ? `แต่เลยแล้วมักต้องวนเกิน ${far} กม.` : 'แต่มีบล็อกเล็กไม่กี่บล็อก'}`, `The streets around lead through, so people pass by; ${far ? `a missed turn often costs over ${far} km` : 'they form few blocks, though'}`); }],
   mixed: ['check', () => L('ถนนรอบทำเลทะลุบ้าง ตันบ้าง ดูว่าซอยที่ร้านจะอยู่ทะลุหรือตัน', 'Some streets around lead through, some end: look which the shop would stand on')],
-  deadends: ['obstacle', x => L(`${strong(pct(x.parts[3]))} ของถนนรอบทำเลเป็นซอยตัน ในซอยไม่มีคนผ่านทาง`, `${strong(pct(x.parts[3]))} of the streets around are dead-end lanes, where nobody passes by`)],
-  gated: ['obstacle', x => L(`${strong(pct(x.parts[4]))} ของถนนรอบทำเลอยู่หลังทางเข้าเดียว ข้างในไม่มีคนผ่านทาง`, `${strong(pct(x.parts[4]))} of the streets around lie behind one entrance, where nobody passes by`)],
+  deadends: ['obstacle', x => shut(x)],
+  gated: ['obstacle', x => shut(x)],
   few: ['obstacle', () => L('รอบทำเลมีถนนไม่กี่เส้น เส้นหนึ่งปิดต้องอ้อมไกล', 'There are few roads around: when one closes, the way round is long')],
 });
 /**

@@ -19,14 +19,15 @@ areas.addCities(CITIES);
 const ROADS = {TH: roadsOf({road: 1000, f: [3, 187, 337, 619, 2288, 883, 2031], reach: [34, 44, 54, 1050]}), BKK: roadsOf(), CMI: roadsOf(), KBI: roadsOf(), 'KBI/D/8101': roadsOf({reach: [10, 22, 40, 90]}), 'KBI/D/8102': roadsOf({road: 12}), 'KBI/S/810101': roadsOf({road: 0, only: 4, none: 9, ft: [], f: [], reach: null})};
 const STREETS = {TH: streetsOf({grid: 160, blocks: 150, mixed: 120, deadends: 20, gated: 90, few: 460}), BKK: CITIES[3].streets, CMI: streetsOf({grid: 30, blocks: 20, mixed: 20, gated: 10, few: 20}), KBI: streetsOf({grid: 15, blocks: 10, mixed: 20, gated: 5, few: 50.1}), 'KBI/D/8101': streetsOf({grid: 55, blocks: 10, mixed: 20, gated: 15}), 'KBI/D/8102': streetsOf({few: 4}), 'KBI/S/810101': null};
 const release = {release: '0.1.0', asOf: '2026-12-24T21:21:14Z'}, accessHead = {release: '0.2.0', asOf: {people: '2026-11'}};
-const LIMITS = {smallLoopM: 1000, largeLoopM: 2000, groupMinM: 500, groupMaxM: 50000, majorityPct: 50, gridMinBlocks: 4, fewJunctions: 3, fewMetres: 500};
+const LIMITS = {smallLoopM: 1000, largeLoopM: 2000, groupMinM: 500, groupMaxM: 50000, majorityPct: 60, gridMinBlocks: 4, fewJunctions: 3, fewMetres: 3500};
 const ctx = (at, more = {}) => ({at, areas, entry: a => ROADS[a] || null, totals: a => (STREETS[a] ? {streets: STREETS[a]} : null), cities: CITIES, cityGroup: 'first', allCities: false, examples: null, spots: null, measure: 'type', only: '', list: '', none: false, folds: {}, release, accessHead, day: '25 ธันวาคม 2569 เวลา 04:21 น.', monthOf: m => m, ...more});
 const panel = (at, more) => areaPanel(ctx(at, more));
 
 test('the country opens with two cities whose streets join differently, says how many cities are like each, then sets every city beside the others', () => {
   const html = panel('TH'), text = plain(html);
   assert.match(text, /^ถนน 63% ในเทศบาลนครเชียงใหม่ ?อยู่ในย่านที่ถนนเป็นตาราง กรุงเทพฯ มี 8% เชียงใหม่ ตาราง 63% กรุงเทพฯ ทางเข้าเดียว 54%/);
-  assert.match(text, /จาก 3 เมือง ถนนส่วนใหญ่ทะลุถึงกันได้ 1 เมือง ส่วนใหญ่เป็นซอยตันหรือทางเข้าเดียว 1 เมือง อีก 1 เมืองปนกัน ไม่มีฝั่งไหนถึง 60%/);
+  assert.match(text, /จาก 3 เมือง ถนนส่วนใหญ่ทะลุถึงกันได้ 1 เมือง ส่วนใหญ่เป็นซอยตันหรืออยู่หลังทางเข้าเดียว 1 เมือง อีก 1 เมืองปนกัน ไม่มีฝั่งไหนถึง 60%/);
+  assert.match(text, /ในกรุงเทพฯ ถนน 77% เป็นซอยตันหรืออยู่หลังทางเข้าเดียว คนผ่านทางจึงรวมกันบนถนนที่ทะลุได้/, 'by what each street is, not by the pattern round it');
   assert.match(text, /ข้อสรุปจากโครงสร้างถนน/);
   assert.ok(html.indexOf('id="pattern"') < html.indexOf('id="cities"') && html.indexOf('id="cities"') < html.indexOf('id="kinds"') && html.indexOf('id="kinds"') < html.indexOf('id="why"'));
   assert.equal((html.match(/class="city-card"/g) || []).length, 2, 'the known cities this copy has');
@@ -43,10 +44,11 @@ test('the page says what the streets are for, and that it does not forecast a nu
 test('an area leads with the pattern of its streets, what that makes of passing by, and the same share elsewhere', () => {
   const text = plain(panel('KBI/D/8101'));
   assert.match(text, /55% ของถนนในอำเภอเมืองกระบี่ อยู่ในย่านที่ถนนเป็นตาราง/);
-  assert.match(text, /ถนน 65% อยู่ในย่านตารางหรือบล็อกใหญ่ที่ขับทะลุถึงกันได้ .*ข้อสรุปจากโครงสร้างถนน/);
+  assert.match(text, /ถนน 75% ทะลุถึงกันได้ คนผ่านทางจึงกระจายไปหลายเส้น .*ข้อสรุปจากโครงสร้างถนน/);
   assert.match(text, /“ตาราง” ที่อื่น: กระบี่ 15% · ทั้งประเทศ 16%/);
-  assert.match(text, /% ของความยาวถนน 100 กม\. · ขีดตั้งคือทั้งประเทศ/);
-  assert.match(plain(panel('CMI')), /เชียงใหม่ไม่มีแบบไหนเกินครึ่ง มากที่สุดคือตาราง 30% และบล็อกใหญ่ 20%/, 'under half nothing is called the pattern of the area');
+  assert.match(text, /% ของความยาวถนนทั้งหมด 100 กม\. · ขีดตั้งคือทั้งประเทศ/);
+  assert.match(plain(panel('CMI')), /เมืองและชุมชนของเชียงใหม่ไม่มีแบบไหนเกินครึ่ง มากที่สุดคือตาราง 38% และบล็อกใหญ่ 25%/, 'under half nothing is called the pattern of the area');
+  assert.match(plain(panel('KBI')), /เมืองและชุมชนของกระบี่ไม่มีแบบไหนเกินครึ่ง มากที่สุดคือทะลุบ้าง ตันบ้าง 40% และตาราง 30%.*“ทะลุบ้าง ตันบ้าง” ที่อื่น: ทั้งประเทศ 22%/, 'a province speaks of its towns, and is held against the towns of the country');
 });
 
 test('a city has its outline drawn as streets that point somewhere, beside the middle of its own kind; a missing value is a dash', () => {
@@ -101,8 +103,8 @@ test('no sentence calls an area or a pattern good, bad, better or worse', () => 
 });
 
 test('the limits of the patterns come from the parameters of the release, or are not shown', () => {
-  assert.match(limitsText(LIMITS), /เกิน 50% .*วนกลับได้ใน 1 กม\. บล็อกใหญ่คือไม่เกิน 2 กม\. .*อย่างน้อย 4 บล็อก .*ไม่ถึง 500 ม\. นับเป็นซอยตัน .*ถึง 50 กม\..*ไม่ถึง 3 แห่ง/);
-  assert.match(limitsText({...LIMITS, majorityPct: 45, gridMinBlocks: 6}), /เกิน 45% .*อย่างน้อย 6 บล็อก/);
+  assert.match(limitsText(LIMITS), /ไม่ถึง 3\.5 กม\. หรือมีทางแยกไม่ถึง 3 แห่ง .*ตั้งแต่ 60% .*วนกลับได้ใน 1 กม\. .*อย่างน้อย 4 บล็อก .*ไม่ถึง 500 ม\. นับเป็นซอยตัน .*ถึง 50 กม\./);
+  assert.match(limitsText({...LIMITS, majorityPct: 45, gridMinBlocks: 6}), /ตั้งแต่ 45% .*อย่างน้อย 6 บล็อก/);
   assert.deepEqual([limitsText(null), limitsText({smallLoopM: 1000})], ['', '']);
 });
 

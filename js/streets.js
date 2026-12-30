@@ -5,14 +5,14 @@
  * The contract is docs/data-contract.md (`roadaccessibility-streets/1`), written by pipeline/18_streets.py and 19_cities.py.
  * Round a cell of about 380 m, with the six beside it, every street is one of five things (js/kinds.js PARTS): a car can go
  * round and come back within 1 km, or within 2 km; it leads through but the way round is longer; it is a dead-end lane; or it
- * lies with others behind one entrance. More than half of the length names the pattern. A main road through the middle changes
- * nothing, and neither does it matter whether blocks meet at crossroads or at T-junctions, as most Thai streets do.
+ * lies with others behind one entrance. The first three lead through, the last two end; the side with 60% of the length or
+ * more names the pattern, unless there is hardly any street at all (js/kinds.js). A main road through the middle changes nothing, and neither does it matter whether blocks meet at crossroads or at T-junctions, as most Thai streets do.
  *
  * The totals of an area are lengths of street, so they add up: `k` by the pattern round the cell a street lies in, `p` by what
  * the street itself is, `d` the divided roads, in hundreds of metres. A city also has its blocks, the way its streets point
  * (18 bearings of ten degrees, the first north–south), the middle round and the share of square corners.
  */
-import {EN, L, esc} from './areas.js';
+import {EN, L, esc, provinceOf} from './areas.js';
 import {hexOf, underParents} from './cells.js';
 import {compass, distance, num, pct} from './format.js';
 import {PARTS, patternOf, PATTERNS, scheme, swatch} from './kinds.js';
@@ -121,6 +121,13 @@ const CITY = Object.freeze({
   khet: ['เขตใน กทม.', 'Bangkok district', 'districts of Bangkok'], capital: ['เมืองหลวง', 'Capital', 'capitals'],
 });
 export const cityWord = kind => L(CITY[kind][0], CITY[kind][1]);
+/** The name of a city; while the names of Bangkok's districts are on their way a mark stands in for them, never a code. */
+export const cityTitle = (city, areas) => (areas.known(city.id) ? areas.html(city.id) : '…');
+/** The kind of a city and its province, unless its own name says the province: two towns are called Kamphaeng Phet. */
+export function cityPlace(city, areas) {
+  const province = provinceOf(city.id), told = ['khet', 'capital'].includes(city.kind) || areas.name(city.id) === areas.name(province);
+  return `${esc(cityWord(city.kind))}${told ? '' : ` · ${areas.html(province)}`}`;
+}
 /** The cities a city is read beside, by its kind; Bangkok and Pattaya stand beside the city municipalities. */
 export function peersOfCity(city, cities) { const kind = CITY[city.kind] && ['city', 'town', 'khet'].includes(city.kind) ? city.kind : 'city', list = cities.filter(c => c.kind === kind && sum(c.streets.k) > 0); return {kind, list, word: L(CITY[kind][0], CITY[kind][2])}; }
 
@@ -131,7 +138,7 @@ export const CITY_GROUPS = Object.freeze([['first', 'เมืองเด่น
 /** One city as a card to press: where its streets point, its name, its mix and the pattern it is read for. */
 export function cityCard(city, {areas, code = ''}) {
   const k = code ? PATTERNS.find(p => p.code === code) : leading(city.streets), v = k ? patternShare(city.streets, k.code) : null;
-  return `<li><button type="button" class="city-card" data-action="open" data-id="${esc(city.id)}">${cityRose(city.rose)}<span class="city-name">${areas.html(city.id)}<small>${esc(cityWord(city.kind))}</small></span>${mixBar(city.streets.k, PATTERN_SERIES)}<span class="city-lead">${k ? `<b class="data-number">${v ? pct(v) : '0%'}</b> ${esc(k.short())}` : ''}</span></button></li>`;
+  return `<li><button type="button" class="city-card" data-action="open" data-id="${esc(city.id)}">${cityRose(city.rose)}<span class="city-name">${cityTitle(city, areas)}<small>${cityPlace(city, areas)}</small></span>${mixBar(city.streets.k, PATTERN_SERIES)}<span class="city-lead">${k ? `<b class="data-number">${v ? pct(v) : '0%'}</b> ${esc(k.short())}` : ''}</span></button></li>`;
 }
 /** The cities of a group in the order the page shows them: by the share of the chosen pattern, else of the grid; the first ones as listed. */
 export function citiesOf(group, cities, code = '') {
@@ -178,26 +185,71 @@ export function cityFacts(city, cities) {
 <dl class="facts">${facts.join('')}</dl></section>`;
 }
 
+/* ---------- regions ---------- */
+/** The six regions of the National Geographic Committee, with Bangkok and its five neighbours taken out of the centre: [id, Thai, English, provinces]. */
+export const REGIONS = Object.freeze([
+  ['north', 'ภาคเหนือ', 'North', 'CMI CRI LPG LPN MSN NAN PRE PYO UTT'],
+  ['northeast', 'ภาคอีสาน', 'Northeast', 'ACR BKN BRM CPM KKN KSN LEI MDH MKM NBP NKI NMA NPM RET SNK SRN SSK UBN UDN YST'],
+  ['centre', 'ภาคกลาง', 'Centre', 'ATG AYA CNT KPT LRI NSN NYK PCT PLK PNB SBR SKM SPB SRI STI UTI'],
+  ['capital', 'กรุงเทพฯ และปริมณฑล', 'Bangkok area', 'BKK NBI NPT PTE SKN SPK'],
+  ['east', 'ภาคตะวันออก', 'East', 'CBI CCO CTI PRI RYG SKW TRT'],
+  ['west', 'ภาคตะวันตก', 'West', 'KRI PBI PKN RBR TAK'],
+  ['south', 'ภาคใต้', 'South', 'CPN KBI NST NWT PKT PLG PNA PTN RNG SKA SNI STN TRG YLA'],
+].map(([id, th, en, codes]) => Object.freeze({id, th, en, codes: Object.freeze(codes.split(' '))})));
+/** What the towns and villages of every region are: the street length of its provinces by the first five patterns, areas with few roads left out; the regions of one pattern together, the highest share first. */
+export function regionsOf(streetsAt) {
+  const list = REGIONS.map(r => { const k = [0, 0, 0, 0, 0]; for (const code of r.codes) { const s = streetsAt(code); if (s) k.forEach((_, i) => { k[i] += s.k[i]; }); } const all = sum(k), lead = k.indexOf(Math.max(...k)); return {...r, k, all, lead: PATTERNS[lead], share: all ? (100 * k[lead]) / all : 0}; });
+  return list.every(r => r.all > 0) ? list.sort((a, b) => a.lead.id - b.lead.id || b.share - a.share) : [];
+}
+const JOINS = Object.freeze({grid: ['เป็นตาราง', 'grids'], blocks: ['เป็นบล็อกใหญ่', 'large blocks'], mixed: ['ทะลุบ้าง ตันบ้าง', 'mixed'], deadends: ['เป็นซอยตัน', 'dead-end lanes'], gated: ['ใช้ทางเข้าเดียว', 'one way in']});
+/** Region beside region: what the colours of the country map say. */
+export function regionsSection({streetsAt, only = ''}) {
+  const list = regionsOf(streetsAt);
+  if (!list.length) return '';
+  const first = list.filter((r, i) => i === 0 || r.lead !== list[i - 1].lead), title = first.map(r => L(r.th + JOINS[r.lead.code][0], `${r.en}: ${JOINS[r.lead.code][1]}`)).join(L(' ', ' · '));
+  return `<section class="section" id="regions"><div class="section-heading"><h3>${first.length > 1 ? title : L('ถนนของแต่ละภาค', 'The streets of every region')}</h3></div>
+<p>${L('สีบนแผนที่คือแบบที่พบมากที่สุดของเมืองและชุมชนในแต่ละช่อง แถบข้างล่างรวมเป็นรายภาค', 'The colours of the map are the most common pattern of the towns and villages in each cell; the bars add them up by region')}</p>
+<ul class="pair is-regions">${list.map(r => `<li><button type="button" class="pair-row" data-action="only" data-id="${r.lead.code}" aria-pressed="${only === r.lead.code}"><span class="pair-name">${L(r.th, r.en)}</span>${mixBar(r.k, PATTERN_SERIES)}<span class="pair-lead">${swatch(r.lead.series)}<span>${esc(r.lead.short())} <b class="data-number">${pct(r.share)}</b></span></span></button></li>`).join('')}</ul>
+<p class="hint">${L('% ของความยาวถนนในย่านที่มีถนนพอ ไม่นับย่านที่มีถนนไม่กี่เส้น · แบ่ง 6 ภาคตามคณะกรรมการภูมิศาสตร์แห่งชาติ แยกกรุงเทพฯ กับ 5 จังหวัดรอบ ๆ จากภาคกลาง · กดหนึ่งแถวเพื่อดูแบบนั้นบนแผนที่', '% of the street length in areas with enough streets, areas with few roads left out · the six regions of the National Geographic Committee, with Bangkok and five provinces around it taken out of the Centre · press a row to see its pattern on the map')}</p></section>`;
+}
+
 /* ---------- an area ---------- */
-/** Two sums of an area's street length: in grids and large blocks, where cars lead through; in dead-end lanes and behind one entrance, where they do not. */
-export function throughOf(s) { const all = s ? sum(s.k) : 0; return all ? {through: (100 * (s.k[0] + s.k[1])) / all, closed: (100 * (s.k[3] + s.k[4])) / all, few: (100 * s.k[5]) / all} : null; }
+/** An area's streets by what each one is: those that lead through, divided roads with them, and those that end; the two make 100%. `few` is the share that lies where there are few roads. */
+export function throughOf(s) { const all = s && sum(s.k) ? sum(s.p) + (s.d || 0) : 0, closed = all ? (100 * (s.p[3] + s.p[4])) / all : 0; return all ? {through: 100 - closed, closed, few: patternShare(s, 'few'), town: patternShare(s, 'grid') + patternShare(s, 'blocks')} : null; }
 /** What the mix makes of people passing by: an inference from how the streets join, said as one. */
 export function throughWords(s) {
   const t = throughOf(s);
   if (!t) return '';
-  if (t.through >= MOST) return L(`ถนน ${strong(pct(t.through))} อยู่ในย่านตารางหรือบล็อกใหญ่ที่ขับทะลุถึงกันได้ คนผ่านทางจึงกระจายไปหลายเส้น ทำเลที่ไม่ติดถนนใหญ่ก็ยังอยู่บนทางผ่านได้`, `${strong(pct(t.through))} of the streets lie in grids or large blocks that lead through, so people who pass by spread over many of them, and a place off the main road can still lie on their way`);
-  if (t.closed >= MOST) return L(`ถนน ${strong(pct(t.closed))} อยู่ในย่านซอยตันหรือทางเข้าเดียว คนผ่านทางจึงรวมกันบนถนนที่ทะลุได้ไม่กี่เส้น ทำเลบนถนนเหล่านั้นกับทำเลในซอยต่างกันมาก`, `${strong(pct(t.closed))} of the streets lie in dead-end lanes or behind one entrance, so people who pass by gather on the few that lead through: a place on one of those and a place in a lane differ widely`);
   if (t.few >= MOST) return L(`ถนน ${strong(pct(t.few))} อยู่ในย่านที่มีถนนไม่กี่เส้น คนผ่านทางอยู่บนถนนไม่กี่สายที่เชื่อมชุมชน`, `${strong(pct(t.few))} of the streets lie where there are few roads: people who pass by keep to the few that join the settlements`);
-  return L(`ถนน ${strong(pct(t.through))} ขับทะลุถึงกันได้ อีก ${strong(pct(t.closed))} อยู่ในย่านซอยตันหรือทางเข้าเดียว คนผ่านทางจึงต่างกันมากตามว่าทำเลอยู่ส่วนไหน`, `${strong(pct(t.through))} of the streets lead through and ${strong(pct(t.closed))} lie in dead-end lanes or behind one entrance, so who passes by depends much on which part a place stands in`);
+  if (t.closed >= MOST) return L(`ถนน ${strong(pct(t.closed))} เป็นซอยตันหรืออยู่หลังทางเข้าเดียว คนผ่านทางจึงรวมกันบนถนนที่ทะลุได้ไม่กี่เส้น ทำเลบนถนนเหล่านั้นกับทำเลในซอยต่างกันมาก`, `${strong(pct(t.closed))} of the streets are dead ends or lie behind one entrance, so people who pass by gather on the few that lead through: a place on one of those and a place in a lane differ widely`);
+  if (t.through >= MOST && t.few > t.town) return L(`ถนน ${strong(pct(t.through))} ทะลุถึงกันได้ แต่ ${strong(pct(t.few))} อยู่ในย่านที่มีถนนไม่กี่เส้น คนผ่านทางจึงมีหลายเส้นให้เลือกเฉพาะในชุมชน`, `${strong(pct(t.through))} of the streets lead through, but ${strong(pct(t.few))} lie where there are few roads, so people have several ways to pass only inside the settlements`);
+  if (t.through >= MOST) return L(`ถนน ${strong(pct(t.through))} ทะลุถึงกันได้ คนผ่านทางจึงกระจายไปหลายเส้น ทำเลที่ไม่ติดถนนใหญ่ก็ยังอยู่บนทางผ่านได้`, `${strong(pct(t.through))} of the streets lead through, so people who pass by spread over many of them, and a place off the main road can still lie on their way`);
+  return L(`ถนน ${strong(pct(t.through))} ทะลุถึงกันได้ อีก ${strong(pct(t.closed))} เป็นซอยตันหรืออยู่หลังทางเข้าเดียว คนผ่านทางจึงต่างกันมากตามว่าทำเลอยู่ส่วนไหน`, `${strong(pct(t.through))} of the streets lead through and ${strong(pct(t.closed))} are dead ends or lie behind one entrance, so who passes by depends much on which part a place stands in`);
 }
-/** The finding of an area: its patterns in the order of their share, what the mix makes of passing by, and the same share elsewhere. */
-export function streetsFinding({s, name, beside = []}) {
-  const k = leading(s);
-  if (!k) return `<section class="finding" id="pattern"><h3>${L(`ไม่มีถนนในแหล่งข้อมูลของ${name}`, `The source has no street in ${name}`)}</h3></section>`;
-  const v = patternShare(s, k.code), next = PATTERNS.map(x => ({x, v: patternShare(s, x.code)})).sort((a, b) => b.v - a.v)[1], compare = beside.map(b => { const x = patternShare(b.streets, k.code) ?? b.value; return x === null || x === undefined ? '' : `${b.name} ${strong(pct(x))}`; }).filter(Boolean);
-  const says = v > 50 ? L(`${pct(v)} ของถนนใน${name} อยู่ใน${inPattern(k.code)}`, `${pct(v)} of the streets of ${name} lie ${inPattern(k.code)}`)
-    : L(`${name}ไม่มีแบบไหนเกินครึ่ง มากที่สุดคือ${esc(k.name())} ${pct(v)} และ${esc(next.x.name())} ${pct(next.v)}`, `No pattern makes up half of ${name}: the most are ${esc(k.name().toLowerCase())}, ${pct(v)}, and ${esc(next.x.name().toLowerCase())}, ${pct(next.v)}`);
-  return `<section class="finding" id="pattern"><h3 tabindex="-1">${says}</h3>
+/** Where more than this share of an area's streets lies where there are few roads, as in any province, the page speaks of its towns and villages and leaves those out: the author's judgement. */
+export const OPEN = 10;
+/** The share of a pattern among an area's streets where there are enough of them. */
+export const townShare = (s, code) => { const held = s ? sum(s.k) - s.k[5] : 0, i = PATTERNS.findIndex(k => k.code === code); return held > 0 && i >= 0 && i < 5 ? (100 * s.k[i]) / held : null; };
+/** The pattern an area is said to have: {k, v: its share, next: the second, towns: whether areas with few roads are left out}. A city is always read whole, and so is an area with next to no town (under 2 km, or a twentieth of its streets). */
+export function mainOf(s, {whole = false} = {}) {
+  if (!leading(s)) return null;
+  const all = sum(s.k), held = all - s.k[5], towns = !whole && patternShare(s, 'few') > OPEN && held >= Math.max(20, all / 20), of = towns ? townShare : patternShare;
+  const list = PATTERNS.slice(0, towns ? 5 : 6).map(k => ({k, v: of(s, k.code)})).sort((a, b) => b.v - a.v || a.k.id - b.k.id);
+  return {...list[0], next: list[1], towns, of};
+}
+/** The same as a sentence. */
+export function mainWords(main, name) {
+  const {k, v, next, towns} = main, where = inPattern(k.code);
+  if (v > 50) return towns ? L(`ในเมืองและชุมชนของ${name} ถนน ${pct(v)} อยู่ใน${where}`, `In the towns and villages of ${name}, ${pct(v)} of the streets lie ${where}`) : L(`${pct(v)} ของถนนใน${name} อยู่ใน${where}`, `${pct(v)} of the streets of ${name} lie ${where}`);
+  const most = [L(`มากที่สุดคือ${esc(k.name())} ${pct(v)} และ${esc(next.k.name())} ${pct(next.v)}`, `the most are ${esc(k.name().toLowerCase())}, ${pct(v)}, and ${esc(next.k.name().toLowerCase())}, ${pct(next.v)}`)];
+  return towns ? L(`เมืองและชุมชนของ${name}ไม่มีแบบไหนเกินครึ่ง ${most}`, `No pattern makes up half of the towns and villages of ${name}: ${most}`) : L(`${name}ไม่มีแบบไหนเกินครึ่ง ${most}`, `No pattern makes up half of ${name}: ${most}`);
+}
+/** The finding of an area: the pattern of its towns, what the mix makes of passing by, and the same share elsewhere. */
+export function streetsFinding({s, name, beside = [], whole = false}) {
+  const main = mainOf(s, {whole});
+  if (!main) return `<section class="finding" id="pattern"><h3>${L(`ไม่มีถนนในแหล่งข้อมูลของ${name}`, `The source has no street in ${name}`)}</h3></section>`;
+  const {k} = main, compare = beside.map(b => { const x = (b.streets ? main.of(b.streets, k.code) : null) ?? b.value; return x === null || x === undefined ? '' : `${b.name} ${strong(pct(x))}`; }).filter(Boolean);
+  return `<section class="finding" id="pattern"><h3 tabindex="-1">${mainWords(main, name)}</h3>
 ${mixBar(s.k, PATTERN_SERIES)}<p>${throughWords(s)} <span class="tag is-model">${L('ข้อสรุปจากโครงสร้างถนน', 'inferred from the streets')}</span></p>${patternWords(k)}${compare.length ? `<p class="hint">${L(`“${k.th}” ที่อื่น`, `“${k.en}” elsewhere`)}: ${compare.join(' · ')}</p>` : ''}</section>`;
 }
 /** Its patterns, one by one: a press keeps one on the map and lists where it is. */
@@ -205,7 +257,7 @@ export function patternsSection({s, beside = null, besideName = '', only = '', t
   if (!leading(s)) return '';
   const chosen = PATTERNS.find(k => k.code === only);
   return `<section class="section" id="kinds"><div class="section-heading"><h3>${title || L('รูปแบบถนนทั้งหกแบบ', 'The six patterns')}</h3></div>${patternRows({s, beside, only})}
-<p class="hint">${L(`% ของความยาวถนน ${num(streetKm(s))} กม.`, `% of ${num(streetKm(s))} km of street`)}${beside ? L(` · ขีดตั้งคือ${besideName}`, ` · the upright mark is ${besideName}`) : ''} · ${L('กดหนึ่งแบบเพื่อดูบนแผนที่', 'press one to see it on the map')}</p>${chosen ? patternWords(chosen) : ''}${more}</section>`;
+<p class="hint">${L(`% ของความยาวถนนทั้งหมด ${num(streetKm(s))} กม.`, `% of all ${num(streetKm(s))} km of street`)}${beside ? L(` · ขีดตั้งคือ${besideName}`, ` · the upright mark is ${besideName}`) : ''} · ${L('กดหนึ่งแบบเพื่อดูบนแผนที่', 'press one to see it on the map')}</p>${chosen ? patternWords(chosen) : ''}${more}</section>`;
 }
 /** Places of an area where a pattern is plain to see: [{code, cell, at}]. */
 export function examplesHtml(list, areas) {
@@ -228,6 +280,12 @@ const ROUND = Object.freeze({
 /** The pattern of a place in a few words, for the tip, the table and the closed sheet of a phone. */
 export const roundWords = kind => { const k = patternOf(kind); return k ? L(...ROUND[k.code]) : L('มีเฉพาะทางบริการหรือทางลูกรัง', 'Service ways or tracks only'); };
 
+/** From this share on, the streets of the other side are worth a line beside the name: the author's judgement. */
+export const OTHER = 20;
+/** The share of the streets round a place that its name leaves out: those that end where most lead through, or lead through where most end. Null where it is small, or where the name says it all. */
+export function otherShare({kind, parts}) { const ends = parts[3] + parts[4], v = kind === 1 || kind === 2 ? ends : kind === 4 || kind === 5 ? 100 - ends : 0; return sum(parts) && v >= OTHER ? v : null; }
+const otherWords = (x, v) => (x.kind < 3 ? L(`แต่ถนนอีก ${strong(pct(v))} เป็นซอยตันหรืออยู่หลังทางเข้าเดียว ดูว่าถนนตรงทำเลเป็นแบบไหน`, `Yet ${strong(pct(v))} of the streets are dead ends or lie behind one entrance: look which kind the place stands on`)
+  : L(`แต่ถนนอีก ${strong(pct(v))} ทะลุออกไปได้ ดูว่าถนนตรงทำเลเป็นแบบไหน`, `Yet ${strong(pct(v))} of the streets lead through: look which kind the place stands on`));
 /** The first answer about a place: the pattern round it, what the streets are made of, and the ways that lead on. */
 export function placeStreets(x) {
   const k = x && patternOf(x.kind);
@@ -236,7 +294,8 @@ export function placeStreets(x) {
   const fact = (name, value, note = '') => `<div class="fact"><dt>${name}${note ? `<small>${note}</small>` : ''}</dt><dd class="data-number">${value}</dd></div>`;
   const facts = [x.blocks ? fact(L('บล็อกเล็กในย่าน', 'Small blocks around'), num(x.blocks)) : '', x.loop ? fact(L('วนรอบบล็อกหนึ่ง', 'Round one block'), about(distance(x.loop)), L('ค่ากลางของถนนที่วนกลับได้ใน 2 กม.', 'middle of the streets that come back within 2 km')) : '',
     x.blocks >= 4 ? fact(L('แยกที่ตัดเป็นมุมฉาก', 'Junctions that meet square'), pct(x.square)) : '', fact(L('ถนนรวมในย่าน', 'Streets around'), `${num(x.km, 1)} ${L('กม.', 'km')}`, L('ไม่นับถนนที่มีเกาะกลาง', 'divided roads left out'))].join('');
-  return `<section class="finding" id="pattern"><h3 tabindex="-1">${roundWords(x.kind)}</h3><p>${ways} · ${esc(k.means())}</p>
+  const other = otherShare(x), title = x.kind === 2 && x.parts[0] >= x.parts[1] + x.parts[2] ? L('ถนนรอบทำเลนี้ทะลุถึงกัน แต่มีบล็อกเล็กไม่กี่บล็อก', 'The streets around lead through, but form few blocks') : roundWords(x.kind);
+  return `<section class="finding" id="pattern"><h3 tabindex="-1">${title}</h3><p>${ways} · ${esc(k.means())}</p>${other === null ? '' : `<p>${otherWords(x, other)}</p>`}
 ${total ? `${mixBar(x.parts, PARTS.map(p => p[1]))}<ul class="part-key">${PARTS.map(([, series, words], i) => (x.parts[i] ? `<li>${swatch(series)}<span>${words()}</span><b class="data-number">${pct(x.parts[i])}</b></li>` : '')).join('')}</ul>` : `<p class="hint">${L('ในย่านนี้มีแต่ถนนที่มีเกาะกลาง', 'Only divided roads run here')}</p>`}
 <dl class="facts">${facts}</dl><p class="hint">${L('ย่าน คือช่องกว้างราว 380 ม. ที่ทำเลอยู่ กับอีก 6 ช่องที่ล้อมรอบ นับจากเส้นถนนในแหล่งข้อมูล ถนนส่วนบุคคลและซอยที่แหล่งยังไม่วาดอาจขาดไป', 'Around: the cell about 380 m wide that holds the place, and the six beside it. Counted from the lines of the source, which can miss private roads and small lanes')}</p></section>`;
 }

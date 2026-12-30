@@ -4,7 +4,7 @@
  "dataUpTo": "2026-12-24T21:21:14Z",
  "source": "OpenStreetMap contributors (ODbL 1.0), country file by Geofabrik",
  "release": "0.1.0",
- "accessRelease": "0.2.0",
+ "accessRelease": "0.3.0",
  "areaOutlines": {
   "repository": "montri-th/pharmacy",
   "commit": "d23ef7d0b05f9051e04055f073dd75bc6e73fcc8",

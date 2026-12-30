@@ -13,7 +13,7 @@ test('each level names what it shows and how wide its cells are', () => {
   assert.deepEqual(SUBJECTS.streets.map(level => kindsOf('streets', level).length), [6, 6, 6]);
   assert.deepEqual([6, 7, 8, 9, 10].map(level => kindsOf('roads', level).length), [5, 5, 5, 0, 7]);
   assert.deepEqual(kindsOf('people', 9), [], 'a number of people is a scale, not a kind');
-  assert.match(legendTitle({level: 6, measure: 'type'}).join(' '), /รูปแบบถนน แบบที่มีถนนยาวที่สุดในช่องกว้างราว 7 กม\./);
+  assert.match(legendTitle({level: 6, measure: 'type'}).join(' '), /รูปแบบถนน แบบที่พบมากที่สุดในช่องกว้างราว 7 กม\./);
   assert.match(legendTitle({level: 9, measure: 'type'}).join(' '), /รูปแบบถนน ช่องกว้างราว 380 ม\. กับช่องรอบ ๆ/);
   assert.match(legendTitle({level: 10, measure: 'road'}).join(' '), /ถนนที่ผ่านแต่ละช่อง ช่องกว้างราว 143 ม\./);
   assert.match(legendTitle({level: 9, measure: 'type', alone: 'กระบี่'})[1], /เฉพาะกระบี่$/, 'neighbours that are not drawn are not “no road”');
