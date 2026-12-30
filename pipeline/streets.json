@@ -1,0 +1,15 @@
+{
+ "schema": "roadaccessibility-streets-parameters/1",
+ "version": "2026-12-30",
+ "status": "set by the author from what the words mean: more than half of the street length, a round of one and of two kilometres, four blocks. Looked at on maps of known old towns, estates and lanes; not fitted to a share of the country",
+ "smallLoopM": 1000,
+ "largeLoopM": 2000,
+ "groupMinM": 500,
+ "groupMaxM": 50000,
+ "majorityPct": 50,
+ "gridMinBlocks": 4,
+ "fewJunctions": 3,
+ "fewMetres": 500,
+ "dividedNearM": 45,
+ "squareDeg": 20
+}

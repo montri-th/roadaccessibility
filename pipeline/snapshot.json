@@ -4,12 +4,19 @@
  "dataUpTo": "2026-12-24T21:21:14Z",
  "source": "OpenStreetMap contributors (ODbL 1.0), country file by Geofabrik",
  "release": "0.1.0",
- "catchmentRelease": "0.2.0",
+ "accessRelease": "0.2.0",
  "areaOutlines": {
   "repository": "montri-th/pharmacy",
   "commit": "d23ef7d0b05f9051e04055f073dd75bc6e73fcc8",
   "path": "data/frames",
   "content": "outlines of 928 districts and 7,436 subdistricts used by the CityMETER demos"
+ },
+ "cityOutlines": {
+  "repository": "montri-th/administrativearea",
+  "commit": "9ebad733df1370d5f122f9081b2002baf5f75568",
+  "path": "data/frames",
+  "asOf": "2026-12-02",
+  "content": "outlines and types of 30 city municipalities, 195 town municipalities and the City of Pattaya, as CityMETER draws them"
  },
  "agencyLines": {
   "repository": "montri-th/road",

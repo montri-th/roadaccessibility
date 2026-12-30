@@ -18,6 +18,21 @@ ORDER = [2, 3, 4, 5, 6, 7, 1]          # the best accessible road decides the ty
 NONE16 = 65535
 
 
+def entrances(net, limit):
+    """Per edge: metres of road behind the one entrance it lies behind, 0 when it lies behind none of up to `limit` metres. Per node: lies behind none.
+
+    Groups behind one road: parts joined only by bridges form a forest hanging on the largest part.
+    """
+    n, u, v, L = len(net["node_lat"]), net["u"], net["v"], net["len"]; g = np.nonzero(net["cls"] != CODE["U"])[0]; br = nat.bridges(n, u[g], v[g]); solid, cut = g[~br], g[br]
+    nc, part = connected_components(coo_matrix((np.ones(len(solid), dtype=np.int8), (u[solid], v[solid])), shape=(n, n)), directed=False)
+    own = np.bincount(part[u[solid]], weights=L[solid], minlength=nc); a, b = part[u[cut]], part[v[cut]]
+    _, tree = connected_components(coo_matrix((np.ones(len(cut), dtype=np.int8), (a, b)), shape=(nc, nc)), directed=False)
+    inc = np.bincount(np.concatenate([a, b]), weights=np.concatenate([L[cut], L[cut]]), minlength=nc)
+    o = np.lexsort((np.arange(nc), -inc, -own, tree)); roots = o[np.concatenate([[True], tree[o][1:] != tree[o][:-1]])]
+    group = nat.single_entrance(nc, a, b, L[cut], own, roots, limit)
+    enc = np.zeros(len(u)); enc[solid] = group[part[u[solid]]]; enc[cut] = np.maximum(group[a], group[b]); return enc, group[part] == 0
+
+
 def passes(net, sm, P):
     """Measures that one walk over the whole network gives: distance to a main road, to an interchange, to the next junction, dead ends."""
     n, u, v, L, cls, fl = len(net["node_lat"]), net["u"], net["v"], net["len"], net["cls"], net["flags"]
@@ -34,16 +49,8 @@ def passes(net, sm, P):
     real = np.nonzero((of >= 0) & (np.where(of >= 0, j["arms_c5"][of] if len(j["arms_c5"]) else 0, 0) >= 3))[0]
     mg = (cls >= CODE["C2"]) & (cls <= CODE["C4"])
     d_junc = near(mg, real)
-    # groups behind one road: parts joined only by bridges form a forest hanging on the largest part
-    g = np.nonzero(drive)[0]; br = nat.bridges(n, u[g], v[g]); solid, cut = g[~br], g[br]
-    nc, part = connected_components(coo_matrix((np.ones(len(solid), dtype=np.int8), (u[solid], v[solid])), shape=(n, n)), directed=False)
-    own = np.bincount(part[u[solid]], weights=L[solid], minlength=nc); a, b = part[u[cut]], part[v[cut]]
-    _, tree = connected_components(coo_matrix((np.ones(len(cut), dtype=np.int8), (a, b)), shape=(nc, nc)), directed=False)
-    inc = np.bincount(np.concatenate([a, b]), weights=np.concatenate([L[cut], L[cut]]), minlength=nc)
-    o = np.lexsort((np.arange(nc), -inc, -own, tree)); roots = o[np.concatenate([[True], tree[o][1:] != tree[o][:-1]])]
-    group = nat.single_entrance(nc, a, b, L[cut], own, roots, P["singleEntranceMaxKm"] * 1000)
-    enc = np.zeros(len(u)); enc[solid] = group[part[u[solid]]]; enc[cut] = np.maximum(group[a], group[b])
-    d_exit = near(drive, np.nonzero(group[part] == 0)[0])
+    enc, free = entrances(net, P["singleEntranceMaxKm"] * 1000)
+    d_exit = near(drive, np.nonzero(free)[0])
     code = np.full(len(u), 7, dtype=np.int8)
     code[main] = np.where(fl[main] & F_ONEWAY > 0, 2, 3); code[(cls == CODE["C5"])] = 4
     c6 = cls == CODE["C6"]; code[c6] = np.where(enc[c6] > 0, 6, 5)

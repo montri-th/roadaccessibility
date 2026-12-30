@@ -289,3 +289,28 @@ int catchment(int64_t nn, const int64_t *rptr, const int32_t *radj, const float 
   }
   *tightest = closest; return bad;
 }
+
+/* for every wanted edge of an undirected multigraph: the length of the shortest round that uses it once and comes back by other edges (infinite beyond limit) */
+int circuits(int64_t n, const int64_t *ptr, const int32_t *adj, const int32_t *eid, const double *w, int64_t m, const int32_t *u, const int32_t *v, const double *len, const uint8_t *want, double limit, double *out) {
+  int bad = 0;
+#pragma omp parallel
+  {
+    double *dist = malloc(n * 8); int32_t *stamp = calloc(n, 4), now = 0; heap h = {0}; if (!dist || !stamp) bad = 1;
+#pragma omp for schedule(dynamic, 256)
+    for (int64_t e = 0; e < m; e++) {
+      out[e] = INFINITY; if (bad || !want[e]) continue;
+      if (u[e] == v[e]) { if (len[e] <= limit) out[e] = len[e]; continue; }
+      double lim = limit - len[e]; if (lim < 0) continue;
+      now++; h.n = 0; dist[u[e]] = 0; stamp[u[e]] = now; push(&h, 0, u[e]);
+      while (h.n) {
+        item t = pop(&h); if (t.d > dist[t.v]) continue; if (t.v == v[e]) { out[e] = t.d + len[e]; break; }
+        for (int64_t k = ptr[t.v]; k < ptr[t.v + 1]; k++) {
+          if (eid[k] == e) continue; double d = t.d + w[k]; int32_t x = adj[k]; if (d > lim) continue;
+          if (stamp[x] != now || d < dist[x]) { stamp[x] = now; dist[x] = d; push(&h, d, x); }
+        }
+      }
+    }
+    free(dist); free(stamp); free(h.a);
+  }
+  return bad;
+}

@@ -50,6 +50,15 @@ def bridges(n, u, v):
     return out.astype(bool)
 
 
+def circuits(n, u, v, length, want, limit):
+    """Length of the shortest round through each wanted edge that comes back by other edges; inf where none is within limit."""
+    m = len(u); e = np.arange(m, dtype=np.int32); length = np.asarray(length, dtype=np.float64); u, v = np.asarray(u, dtype=np.int32), np.asarray(v, dtype=np.int32)
+    ptr, adj, eid, w = csr(n, np.concatenate([u, v]), np.concatenate([v, u]), np.concatenate([e, e]), np.concatenate([length, length])); out = np.empty(m, dtype=np.float64); want = np.asarray(want, dtype=np.uint8)
+    if lib().circuits(ctypes.c_int64(n), _p(ptr), _p(adj), _p(eid), _p(w), ctypes.c_int64(m), _p(u), _p(v), _p(length), _p(want), ctypes.c_double(limit), _p(out)):
+        raise MemoryError("circuits")
+    return out
+
+
 def single_entrance(nc, a, b, blen, own, roots, limit):
     ptr, adj, bl = csr(nc, np.concatenate([a, b]), np.concatenate([b, a]), np.concatenate([blen, blen]).astype(np.float64))
     own = own.astype(np.float64); roots = np.asarray(roots, dtype=np.int32); out = np.empty(nc, dtype=np.float64)

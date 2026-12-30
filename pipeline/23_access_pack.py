@@ -1,13 +1,16 @@
 # -*- coding: utf-8 -*-
-"""RA-53: the people who can drive in to every place, as files the page reads: one per province, a country view and totals by area.
+"""RA-53, RA-61: how every place is reached, as files the page reads: one per province, a country view and totals by area.
 
-usage: python3 -I pipeline/23_catchment_pack.py <work_dir> <snapshot.json> <out_dir = data/catchment> <receipts/catchment.json> <release>
+usage: python3 -I pipeline/23_access_pack.py <work_dir> <snapshot.json> <streets.json> <out_dir = data/access> <receipts/access.json> <release>
 
-A province file is two gzip parts one after the other, so the page can answer from the first while the second still arrives:
+A province file is three gzip parts one after the other, so the page can answer from the first while the others still arrive:
+  0  the streets round every cell with a road (18_streets.py): the pattern, the five shares, the blocks, the round, the ways out
   1  parents, ground (every cell that counts in a circle of the province, with its people) and places (the totals the map shows)
   2  the rest of the totals, the two sides of divided roads, the roads people come in by, where the place is entered (`sx` east and
      `sy` north of the middle of its cell, in steps of 2 m), which cells are reached, and the lines that can lie between two places
-Both are RAC1 (ra_pack.py). See docs/data-contract.md, `roadaccessibility-catchment/1`.
+areas.json has the totals of the country, the provinces and the cities (19_cities.py), units.json those of districts and subdistricts. The
+country view TH.bin has a part of the streets and one of the people. All parts are RAC1 (ra_pack.py). See docs/data-contract.md,
+`roadaccessibility-access/1` (the folder), `roadaccessibility-streets/1` and `roadaccessibility-catchment/1` (the parts).
 """
 import sys, os, json, gzip, hashlib
 
@@ -19,7 +22,10 @@ import ra_land
 from ra_common import EARTH_R_M, h3_parent, haversine_m
 from ra_pack import child_pos, encode
 
-SCHEMA, LEAST_PEOPLE, INNER_M, NONE16 = "roadaccessibility-catchment/1", 1000, 3000, 65535
+FOLDER, STREETS, SCHEMA, LEAST_PEOPLE, INNER_M, NONE16 = "roadaccessibility-access/1", "roadaccessibility-streets/1", "roadaccessibility-catchment/1", 1000, 3000, 65535
+KINDS, SHARES, NO_STREET = ["", "grid", "blocks", "mixed", "deadends", "gated", "few"], ["small", "large", "wide", "stub", "group"], 8      # 8: added to the kind of a cell that has no ordinary road of its own
+PART0 = {"parents": [("cell", "uint64"), ("start", "uint32")], "cells": [("pos", "uint8"), ("kind", "uint8")] + [(k, "uint8") for k in (*SHARES, "blocks", "loop", "square", "ways", "length")]}
+WIDE = {"parents": [("cell", "uint64"), ("start", "uint32")], "cells": [("pos", "uint8"), ("kind", "uint8"), ("share", "uint8")]}
 PART1 = {"parents": [("cell", "uint64"), ("start", "uint32")], "ground": [("pos", "uint8"), ("tenths", "uint16"), ("unit", "uint16"), ("place", "uint8")],
          "places": [("all3", "uint32"), ("in3", "uint32"), ("front", "uint16"), ("cls", "uint8")]}
 JOBS = [(k, "uint32") for k in ("in3", "near3", "out3", "all5", "in5", "all1", "in1")] + [("n3", "uint16"), ("dirs", "uint16")] + [(f"road{i}", "uint16") for i in range(4)] + [(f"part{i}", "uint8") for i in range(5)] + [("sx", "int8"), ("sy", "int8")]
@@ -72,6 +78,28 @@ def pieces(c, most=60):
 def gz(raw): return gzip.compress(raw, compresslevel=9, mtime=0)
 
 
+def street_part(s, rows, head):
+    """Part 0: the cells of a province (rows of the national arrays, ascending). `loop` in steps of 20 m, `length` in steps of 100 m."""
+    par, start = np.unique(h3_parent(s["cell"][rows], 7), return_index=True); cap = lambda x: np.minimum(half_up(x), 255); none = ~s["road"][rows] | (s["kind"][rows] == 0)
+    return gz(encode({"schema": STREETS, **head, "kinds": KINDS}, {"parents": {"cell": par, "start": start}, "cells": {"pos": child_pos(s["cell"][rows], 9, 7), "kind": s["kind"][rows] + NO_STREET * none, **{k: s[k][rows] for k in SHARES}, "blocks": cap(s["blocks"][rows]),
+                     "loop": cap(s["loop_m"][rows] / 20), "square": s["square"][rows], "ways": cap(s["ways"][rows]), "length": cap(s["window_m"][rows] / 100)}}, PART0))
+
+
+def street_totals(group, n, s):
+    """Street length of each area, in hundreds of metres: by the pattern round the cell it lies in (`k`), by what the street itself is (`p`), and of divided roads (`d`)."""
+    ok = group >= 0; g = group[ok]; own = s["own_m"][ok]; two = s["own_two_m"][ok]; m = own.sum(axis=1) + two; per = np.bincount(g * 7 + s["kind"][ok], weights=m, minlength=7 * n).reshape(n, 7); part = np.stack([np.bincount(g, weights=own[:, i], minlength=n) for i in range(5)], axis=1); d = np.bincount(g, weights=two, minlength=n)
+    return [{"k": half_up(per[i, 1:] / 100).tolist(), "p": half_up(part[i] / 100).tolist(), "d": int(half_up(d[i] / 100))} for i in range(n)]
+
+
+def street_view(s, home):
+    """The country view of the streets: for every wide cell the pattern that holds the most street length, and its share."""
+    out = {}
+    for level in (6, 7):
+        cells, g = np.unique(h3_parent(s["cell"][home], level), return_inverse=True); m = s["own_m"][home].sum(axis=1) + s["own_two_m"][home]; per = np.bincount(g * 7 + s["kind"][home], weights=m, minlength=7 * len(cells)).reshape(-1, 7)[:, 1:]; tot = per.sum(axis=1); k = tot > 0; cells, per, tot = cells[k], per[k], tot[k]
+        par, start = np.unique(h3_parent(cells, 5), return_index=True); out[f"parents{level}"] = {"cell": par, "start": start}; out[f"cells{level}"] = {"pos": child_pos(cells, level, 5), "kind": per.argmax(axis=1) + 1, "share": half_up(100 * per.max(axis=1) / tot)}
+    return out
+
+
 def digest(b): return hashlib.sha256(b).hexdigest()
 
 
@@ -109,43 +137,51 @@ def samples(r, rows, codes, own_code, table):
     return out
 
 
-def run(work, snapshot, out, receipt, release):
-    load = lambda f: (lambda z: {k: z[k] for k in z.files})(np.load(os.path.join(work, f))); r, c, L = load("catchment.npz"), load("context.npz"), ra_land.load(work); table = json.load(open(os.path.join(work, "names.json"), encoding="utf-8")); meta = json.load(open(os.path.join(work, "extract_meta.json"), encoding="utf-8"))
+def run(work, snapshot, limits, out, receipt, release):
+    load = lambda f: (lambda z: {k: z[k] for k in z.files})(np.load(os.path.join(work, f))); r, c, L, S, l9 = load("catchment.npz"), load("context.npz"), ra_land.load(work), load("streets.npz"), load("l9.npz"); assert np.array_equal(S["cell"], l9["cell"]); S["road"] = l9["road"].astype(bool)
+    table = json.load(open(os.path.join(work, "names.json"), encoding="utf-8")); meta = json.load(open(os.path.join(work, "extract_meta.json"), encoding="utf-8"))
     codes = [str(x) for x in L["codes"]]; G = r["ground_cell"]; mid = np.array([cell_to_latlng(int(x)) for x in G]); r["lat"], r["lon"] = mid[:, 0], mid[:, 1]; a, b = np.radians(mid[:, 0]), np.radians(mid[:, 1]); r["xyz"] = np.stack([np.cos(a) * np.cos(b), np.cos(a) * np.sin(b), np.sin(a)], axis=1)
-    i = np.minimum(np.searchsorted(L["c9"], G), len(L["c9"]) - 1); unit = np.where(L["c9"][i] == G, L["u9"][i].astype(np.int64), -1); names = [f"{codes[p]}/S/{u}" for p, u in zip(L["unit_province"], L["unit_id"])]
-    _, p8, p8_code = ra_land.lookup8(L); e = h3_parent(G, 8); j = np.minimum(np.searchsorted(p8, e), len(p8) - 1); prov = np.where(unit >= 0, L["unit_province"][unit].astype(np.int64), np.where(p8[j] == e, p8_code[j].astype(np.int64), -1)); own_code = prov[r["place"]]
+    names = [f"{codes[p]}/S/{u}" for p, u in zip(L["unit_province"], L["unit_id"])]; _, p8, p8_code = ra_land.lookup8(L)
+    def where(cells):                                                            # the subdistrict (-1 none) and the province (-1 outside the country) of level-9 cells
+        i = np.minimum(np.searchsorted(L["c9"], cells), len(L["c9"]) - 1); unit = np.where(L["c9"][i] == cells, L["u9"][i].astype(np.int64), -1); e = h3_parent(cells, 8); j = np.minimum(np.searchsorted(p8, e), len(p8) - 1)
+        return unit, np.where(unit >= 0, L["unit_province"][unit].astype(np.int64), np.where(p8[j] == e, p8_code[j].astype(np.int64), -1))
+    (unit, prov), (s_unit, s_prov) = where(G), where(S["cell"]); own_code = prov[r["place"]];
     os.makedirs(out, exist_ok=True); files, counts = {}, {}; lines = pieces(c)
     def put(name, parts):
         blob = b"".join(parts); open(os.path.join(out, name), "wb").write(blob); files[name] = {"bytes": len(blob), "sha256": digest(blob), **({"parts": [{"bytes": len(p), "sha256": digest(p)} for p in parts]} if len(parts) > 1 else {})}
     for k, code in enumerate(codes):
-        own = np.nonzero(own_code == k)[0]
-        if len(own): p1, p2, counts[code] = province(code, r, own, unit, names, table, lines, codes, release); put(code + ".bin", [p1, p2])
+        own, rows = np.nonzero(own_code == k)[0], np.nonzero(s_prov == k)[0]
+        if len(own): p1, p2, counts[code] = province(code, r, own, unit, names, table, lines, codes, release); counts[code]["streets"] = len(rows); put(code + ".bin", [street_part(S, rows, {"part": 0, "release": release, "province": code}), p1, p2])
     # the country view: the middle place of each wide cell. Roads run on past the border: a place outside the country is in no figure of it
     n = len(r["place"]); all3, in3, near3, out3 = (r[k][:n] for k in ("all3", "in3", "near3", "out3")); home = own_code >= 0; over = {}
     for level in (6, 7):
         cells, g = np.unique(h3_parent(G[r["place"][home]], level), return_inverse=True); a3, i3 = all3[home], in3[home]; cnt, qi = quartiles(g, half_up(i3), len(cells)); _, qa = quartiles(g, half_up(a3), len(cells)); m = a3 >= LEAST_PEOPLE; some, qs = quartiles(g[m], half_up(100 * i3[m] / np.maximum(a3[m], 1)), len(cells))
         par, start = np.unique(h3_parent(cells, 5), return_index=True); over[f"parents{level}"] = {"cell": par, "start": start}
         over[f"cells{level}"] = {"pos": child_pos(cells, level, 5), "in3": printed(qi[:, 1]), "all3": printed(qa[:, 1]), "share": np.where(some > 0, qs[:, 1] if len(qs) else 255, 255), "places": cnt}
-    put("TH.bin", [gz(encode({"schema": SCHEMA, "release": release, "least": LEAST_PEOPLE}, over, {f"{k}{level}": v for level in (6, 7) for k, v in OVER.items()}))])
+    put("TH.bin", [gz(encode({"schema": STREETS, "release": release, "kinds": KINDS}, street_view(S, s_prov >= 0), {f"{k}{level}": v for level in (6, 7) for k, v in WIDE.items()})), gz(encode({"schema": SCHEMA, "release": release, "least": LEAST_PEOPLE}, over, {f"{k}{level}": v for level in (6, 7) for k, v in OVER.items()}))])
     # totals by area
-    ids = [(codes[p], str(d), str(u)) for p, d, u in zip(L["unit_province"], L["unit_district"], L["unit_id"])]; dk = sorted({(p, d) for p, d, _ in ids}); of_d = {x: q for q, x in enumerate(dk)}; ug = unit[r["place"]]; pick = lambda m: np.where(ug >= 0, m[ug], -1)
-    T = lambda g, size: totals(g, size, all3, in3, near3, out3); nation = T(np.where(home, 0, -1), 1)[0]; per = T(own_code, len(codes)); ds = T(pick(np.array([of_d[(p, d)] for p, d, _ in ids])), len(dk)); us = T(ug, len(ids))
+    ids = [(codes[p], str(d), str(u)) for p, d, u in zip(L["unit_province"], L["unit_district"], L["unit_id"])]; dk = sorted({(p, d) for p, d, _ in ids}); of_d = {x: q for q, x in enumerate(dk)}; ug = unit[r["place"]]; d_of = np.array([of_d[(p, d)] for p, d, _ in ids]); pick = lambda u: np.where(u >= 0, d_of[u], -1)
+    T = lambda g, h, size: [{**a, "streets": b} for a, b in zip(totals(g, size, all3, in3, near3, out3), street_totals(h, size, S))]
+    nation = T(np.where(home, 0, -1), np.where(s_prov >= 0, 0, -1), 1)[0]; per = T(own_code, s_prov, len(codes)); ds = T(pick(ug), pick(s_unit), len(dk)); us = T(ug, s_unit, len(ids))
     lat, lon = r["lat"][r["place"]], r["lon"][r["place"]]; big = np.argsort(-in3, kind="stable")[:200000]; spot = lambda q: {"cell": f"{int(G[r['place'][q]]):x}", "in3": int(half_up(in3[q])), "all3": int(half_up(all3[q])), "at": names[ug[q]] if ug[q] >= 0 else codes[own_code[q]], "road": table[r["front"][q]]}
     nation["top"] = [spot(q) for q in apart(big[own_code[big] >= 0], in3, lat, lon, 5000, 10)]
     for k in range(len(codes)):
         rows = np.nonzero(own_code == k)[0]
         if len(rows): per[k]["top"] = [spot(q) for q in apart(rows, in3, lat, lon, 1000, 1)]
-    P = snapshot["people"]; head = {"schema": SCHEMA, "release": release, "asOf": {"roads": meta["input"]["osmReplicationTimestamp"], "people": P["asOf"]}, "least": LEAST_PEOPLE}; text = lambda doc: (json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
-    put("areas.json", [text({**head, "national": nation, "provinces": [{"code": x, **y} for x, y in zip(codes, per)]})]); put("units.json", [text({**head, "districts": {f"{p}/D/{d}": x for (p, d), x in zip(dk, ds)}, "subdistricts": {f"{p}/S/{u}": x for (p, _, u), x in zip(ids, us)}})])
-    index = {**head, "source": ["© OpenStreetMap contributors (ODbL 1.0)", "registered people placed in homes: CityMETER · Resident (ODbL 1.0)"], "inputs": {"roads": meta["input"], "people": P}, "innerM": INNER_M, "outerM": 5000, "nearM": 1000, "kinds": ["", "river", "canal", "rail", "motorway", "coast", "water", "airfield", "military", "campus", "park"],
+    P = snapshot["people"]; head = {"schema": FOLDER, "release": release, "asOf": {"roads": meta["input"]["osmReplicationTimestamp"], "people": P["asOf"]}, "least": LEAST_PEOPLE}; text = lambda doc: (json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+    put("areas.json", [text({**head, "national": nation, "provinces": [{"code": x, **y} for x, y in zip(codes, per)], "cities": json.load(open(os.path.join(work, "cities.json"), encoding="utf-8"))})]); put("units.json", [text({**head, "districts": {f"{p}/D/{d}": x for (p, d), x in zip(dk, ds)}, "subdistricts": {f"{p}/S/{u}": x for (p, _, u), x in zip(ids, us)}})])
+    index = {**head, "source": ["© OpenStreetMap contributors (ODbL 1.0)", "registered people placed in homes: CityMETER · Resident (ODbL 1.0)"], "inputs": {"roads": meta["input"], "people": P, "cities": snapshot["cityOutlines"]}, "streets": {"kinds": KINDS, "shares": SHARES, "limits": {k: v for k, v in limits.items() if k not in ("schema", "status")}}, "innerM": INNER_M, "outerM": 5000, "nearM": 1000, "lines": ["", "river", "canal", "rail", "motorway", "coast", "water", "airfield", "military", "campus", "park"],
              "directions": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"], "provinces": counts, "files": dict(sorted(files.items()))}
     open(os.path.join(out, "index.json"), "wb").write(text(index)); m = home & (all3 >= LEAST_PEOPLE); side = np.nonzero(home[r["side_place"]])[0]; q = lambda v: [round(float(x), 4) for x in np.percentile(v, [5, 25, 50, 75, 95])] if len(v) else []; rng = np.random.default_rng(2026); some = np.nonzero(m)[0]
-    qa = {"schema": "roadaccessibility-catchment-qa/1", "release": release, "inputs": index["inputs"], "peoplePlaced": int(r["ground_tenths"].sum()) / 10, "peopleOfPlacesWithoutRoad": int(np.delete(r["ground_tenths"], r["place"]).sum()) / 10, "places": int(home.sum()), "placesWithPeople": int(m.sum()), "divided": len(side), "dividedEnteredFromIt": int(r["side_own"][side].sum()), "placesOutsideTheCountry": int((~home).sum()), "placesOutsideSubdistricts": int((home & (ug < 0)).sum()),
-          "share3": q(in3[m] / all3[m]), "near3": q(near3[m] / all3[m]), "outToIn": q(out3[m] / np.maximum(in3[m], 1)), "all3": q(all3[m]), "in3": q(in3[m]), "bytes": sum(f["bytes"] for f in files.values()), "firstParts": sum(f["parts"][0]["bytes"] for f in files.values() if "parts" in f), "files": len(files) + 1, "samples": samples(r, np.sort(rng.choice(some, min(160, len(some)), replace=False)), codes, own_code, table)}
+    w = np.nonzero((s_prov >= 0) & (S["kind"] > 0))[0]; pickw = np.sort(rng.choice(w, min(160, len(w)), replace=False))
+    qa = {"schema": "roadaccessibility-access-qa/1", "release": release, "inputs": index["inputs"], "streets": {"cells": int((s_prov >= 0).sum()), "withStreets": len(w), "cellsByKind": dict(zip(KINDS[1:], np.bincount(S["kind"][w], minlength=7)[1:].tolist())), **{k: nation["streets"][k] for k in ("k", "p", "d")}, "blocksOver255": int((S["blocks"][w] > 255).sum()),
+            "samples": [{"cell": f"{int(S['cell'][i]):x}", "province": codes[s_prov[i]], "kind": int(S["kind"][i]), "own": bool(S["road"][i]), **{k: int(S[k][i]) for k in (*SHARES, "blocks", "loop_m", "square", "ways")}, "length": int(half_up(S["window_m"][i] / 100))} for i in pickw.tolist()]},
+           "peoplePlaced": int(r["ground_tenths"].sum()) / 10, "peopleOfPlacesWithoutRoad": int(np.delete(r["ground_tenths"], r["place"]).sum()) / 10, "places": int(home.sum()), "placesWithPeople": int(m.sum()), "divided": len(side), "dividedEnteredFromIt": int(r["side_own"][side].sum()), "placesOutsideTheCountry": int((~home).sum()), "placesOutsideSubdistricts": int((home & (ug < 0)).sum()),
+          "share3": q(in3[m] / all3[m]), "near3": q(near3[m] / all3[m]), "outToIn": q(out3[m] / np.maximum(in3[m], 1)), "all3": q(all3[m]), "in3": q(in3[m]), "bytes": sum(f["bytes"] for f in files.values()), "streetParts": sum(f["parts"][0]["bytes"] for f in files.values() if "parts" in f), "firstParts": sum(f["parts"][-2]["bytes"] for f in files.values() if "parts" in f), "files": len(files) + 1, "samples": samples(r, np.sort(rng.choice(some, min(160, len(some)), replace=False)), codes, own_code, table)}
     if len(side):
         x, y = r["in3"][n + side], r["in3"][n + len(r["side_place"]) + side]; k = np.maximum(x, y) >= LEAST_PEOPLE; qa["weakerSide"] = q(np.minimum(x, y)[k] / np.maximum(x, y)[k])
     open(receipt, "w", encoding="utf-8", newline="\n").write(json.dumps(qa, ensure_ascii=False, indent=1, sort_keys=True) + "\n"); return qa
 
 
 if __name__ == "__main__":
-    qa = run(sys.argv[1], json.load(open(sys.argv[2], encoding="utf-8")), sys.argv[3], sys.argv[4], sys.argv[5]); print(json.dumps({k: v for k, v in qa.items() if k not in ("samples", "inputs")}, ensure_ascii=False))
+    qa = run(sys.argv[1], *(json.load(open(f, encoding="utf-8")) for f in sys.argv[2:4]), *sys.argv[4:7]); print(json.dumps({k: v for k, v in qa.items() if k not in ("samples", "inputs", "streets")} | {"streets": {k: v for k, v in qa["streets"].items() if k != "samples"}}, ensure_ascii=False))
