@@ -39,6 +39,8 @@ import {budgetPixelRatio, guardElevationFreeze, guardRetainedTiles, mapBudget, w
 import {buildBreadcrumb, renderBreadcrumb} from './shell/breadcrumb.js';
 import {createCodec, createNavigator} from './shell/url.js';
 import {pageTitle} from './shell/title.js';
+import {installFinder} from './shell/finder.js';
+import * as FIND from './find.js';
 import {pageFreshness} from './shell/fresh-line.js';
 import {decodePoints} from './shell/market.js';
 import {periodLabel} from './shell/trend.js';
@@ -893,6 +895,8 @@ async function start() {
     restore(nav.read());
     applyTheme();
     wire();
+    // A name typed opens what it names (js/shell/finder.js; the names of this page: js/find.js).
+    state.finder = installFinder({register: FIND, context: () => ({})});
     // a link to an area opens on that area: its outlines and names first (the launch card stands), eight seconds at most
     if (state.at !== 'TH') await Promise.race([Promise.all([ensureProvince(provinceOf(state.at)), ensureUnits(), ensureCity(state.at)]), new Promise(done => setTimeout(done, 8000))]);
     if (state.at !== 'TH' && !state.areas.known(state.at)) state.at = state.areas.known(provinceOf(state.at)) ? provinceOf(state.at) : 'TH';

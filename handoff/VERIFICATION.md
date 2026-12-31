@@ -1,5 +1,7 @@
 # CityMETER Road Accessibility — ผลตรวจ
 
+**Release 0.3.3 (2026-12-31, cache tag `20261231-r1`):** citymeter-shell 0.11.0: a name typed opens what it means, every view has a short link to send, a place can be kept and set beside another, and the market section says its findings as cards with the people who live round a point. No data file changes. This demo's own tests pass.
+
 รุ่น 0.3.2 · cache tag `20261230-r5` · ข้อมูลรุ่น 0.1.0 และ 0.3.0 (OpenStreetMap ณ 25 ธ.ค. 2569 เวลา 04:21 น.) · ตรวจเมื่อ 30 ธ.ค. 2569
 
 ## ผ่าน (ในเครื่อง)
