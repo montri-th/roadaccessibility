@@ -1,6 +1,6 @@
 # CityMETER · Road Accessibility — Product statement
 
-รุ่น 0.3.3 · 31 ธ.ค. 2569 · กลุ่ม Living
+รุ่น 0.3.4 · 31 ธ.ค. 2569 · กลุ่ม Living
 
 ## 0. Metadata
 
