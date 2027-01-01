@@ -1,6 +1,6 @@
 {
   "name": "citymeter-roadaccessibility",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "private": true,
   "type": "module",
   "description": "CityMETER Road Accessibility: how the streets of every city in Thailand join up, and how that lets people reach a place",
