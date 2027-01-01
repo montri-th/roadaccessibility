@@ -35,7 +35,7 @@ import {EMPTY, collection, installAreaLabels, installCells, installCircle, insta
 import {PEOPLE, peopleIndex} from './scales.js';
 import {loadMapLibrary} from './shell/vendors.js';
 import {buildMapStyle} from './shell/map-style.js';
-import {budgetPixelRatio, guardElevationFreeze, guardRetainedTiles, mapBudget, watchContext} from './shell/maplibre-guard.js';
+import {budgetPixelRatio, guardElevationFreeze, guardRetainedTiles, mapBudget, watchContext, mapTrouble} from './shell/maplibre-guard.js';
 import {buildBreadcrumb, renderBreadcrumb} from './shell/breadcrumb.js';
 import {createCodec, createNavigator} from './shell/url.js';
 import {pageTitle} from './shell/title.js';
@@ -258,8 +258,10 @@ function magnetsOf(site) {
   if (points === 'loading') return {state: 'loading'};
   const set = id => index.datasets?.[id] || {};
   site.found ||= placesAround(state.h3, points, site);
-  return {found: site.found, has: id => Boolean(points.sets[id]), nameOf: id => L(set(id).th || id, set(id).en || id), unitOf: (id, n) => L(set(id).unitTh || 'แห่ง', n === 1 && EN ? 'record' : set(id).unitEn || 'places'), dayOf: id => dayShort(set(id).asOf) || String(set(id).asOf || '')};
+  return {found: site.found, has: id => Boolean(points.sets[id]), nameOf: id => L(set(id).th || id, set(id).en || id), unitOf: (id, n) => L(set(id).unitTh || 'แห่ง', n === 1 && EN ? 'record' : set(id).unitEn || 'places'), dayOf: id => dayShort(set(id).asOf) || String(set(id).asOf || ''), edgeOf: id => { const c = set(id).covers; return c?.box && !onSheet(c.box, site) ? L(c.th, c.en.charAt(0).toUpperCase() + c.en.slice(1)) : ''; }};
 }
+/** Whether the 3 km circle of a site lies on a sheet [west, south, east, north]: a register drawn on one sheet of a map knows only its chains beyond it. */
+const onSheet = ([w, s, e, n], {lat, lng}) => { const y = 3000 / 110574, x = 3000 / (111320 * Math.cos((lat * Math.PI) / 180)); return lng - x >= w && lng + x <= e && lat - y >= s && lat + y <= n; };
 /** A place of a list is a cell of level 9: the page opens on the road nearest its middle that a plot can open onto. */
 async function chooseNine(nine) {
   const h3 = await readyH3(), [lat, lng] = h3.cellToLatLng(nine), code = state.areas.provinceAt([lng, lat]) || provinceOf(state.at);
@@ -920,7 +922,7 @@ async function startMap() {
   } catch (e) {
     console.error(e);
     $('map-failure').hidden = false;
-    $('map-failure').innerHTML = `<p>${esc(L('แผนที่โหลดไม่สำเร็จ แผงข้อมูลและตารางยังใช้ได้', 'The map did not load; the panel and the table still work'))}</p>`;
+    $('map-failure').innerHTML = `<p>${esc(L('แผนที่โหลดไม่สำเร็จ แผงข้อมูลและตารางยังใช้ได้', 'The map did not load; the panel and the table still work'))}</p><p class="hint">${esc(mapTrouble(e))}</p>`;
   }
 }
 // Developer hook for live checks in a browser console (not an API; may change without notice).

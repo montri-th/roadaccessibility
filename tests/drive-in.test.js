@@ -111,6 +111,10 @@ test('places and shops round a place are records of a register out of those in t
   assert.match(text, /โรงเรียน นักเรียน 9,000 จาก 20,000 12 จาก 30 แห่ง/);
   assert.match(text, /ยังไม่พบร้านยาในทะเบียนในพื้นที่นี้ ไม่ได้แปลว่าไม่มี/);
   assert.match(text, /โรงเรียน 2\/5/, 'the open side lists what is there');
+  // a register drawn on one sheet of a map says so beyond its edge, and gives no people per shop there
+  const some = {...found, pharmacy: {all: 9, got: 4, weight: 0, weightGot: 0, sides: []}}, at = edgeOf => plain(card(read({live: () => 400, into: north}), {magnets: {...magnets, found: some, edgeOf}, shop: 'pharmacy', open: 0}));
+  assert.match(at(() => ''), /เท่ากับคนราว/);
+  assert.match(at(() => 'แผนที่ไปไม่ถึง'), /จาก 9 ในวง 3 กม\.ร?[^]*แผนที่ไปไม่ถึง/); assert.doesNotMatch(at(() => 'แผนที่ไปไม่ถึง'), /เท่ากับคนราว/);
   assert.ok(THAI.test(text));
 });
 
